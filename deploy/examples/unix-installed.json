@@ -14,5 +14,13 @@
       "file": "masters/netbsd-401.img",
       "sha256": "1864506ebba977423a166d18ca7dbdcb49f01033220bfec566b5d4ce51936abd"
     }
+  ],
+  "freebsd-351": [
+    {
+      "name": "Installed FreeBSD 3.5.1",
+      "drive": "hda",
+      "file": "masters/freebsd-351.img",
+      "readChunkSize": 262144
+    }
   ]
 }

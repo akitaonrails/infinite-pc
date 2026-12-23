@@ -10,11 +10,11 @@ The May 1998 Intel Software CD has no El Torito boot catalog. Boot the 1.44 MB M
 | `SOL_2_6_598_X86.iso` | Member of the archive above | `6d1c99d0f250563279a1062a2741256c38982b8d34decb65216133de9f781b0e` |
 | `solaris26-dca-mu3.img` | [DCA images, MU3 edition](https://drive.google.com/drive/folders/1-5WFJ7jc_E-0Flvn4gBQqXTVMh6jQp2a) | `f33358f6255945c5f7e1832a14563a7b1e170380a92df615a656b0add1998653` |
 
-On December 23, 2026, v86 0.5.494 loaded the secondary boot program and stalled before the assistant menu. PCem-WebAssembly `1a3c3de7` on the ASUS P/I-P55T2P4 reached the assistant and scanned devices. Native QEMU i440FX reached the boot device menu, then reported a PCI assertion when handing off to the CD. Native QEMU with `-M isapc -cpu 486` reached the Solaris Interactive installation selector without the PCI assertion. Keep Solaris out of the bootable catalog until an installed image cold-boots to a usable session in the browser.
+On December 23, 2026, v86 0.5.494 loaded the secondary boot program and stalled before the assistant menu. PCem-WebAssembly `1a3c3de7` on the ASUS P/I-P55T2P4 reached the assistant, booted from the IDE CD, and entered the text installer after bypassing window-system configuration. Native QEMU i440FX reached the boot device menu, then reported a PCI assertion when handing off to the CD. Native QEMU with `-M isapc -cpu 486` reached the Solaris Interactive installation selector without the PCI assertion. Keep Solaris out of the bootable catalog until an installed image cold-boots to a usable session in the browser.
 
 ## FreeBSD 3.5.1
 
-The July 2000 i386 installation CD boots with a 2.88 MB floppy-emulation image. A native QEMU i440FX trial on December 23, 2026 reached the installer kernel, which stalled during the IDE probe. A native ISA PC profile with the secondary IDE probe disabled advanced past disk detection. The staged archive also contains the split `kern.flp` and `mfsroot.flp`; these provide a second way to boot the installer on a period hardware profile. [FreeBSD release archive](https://archive.freebsd.org/old-releases/).
+The July 2000 i386 installation CD boots with a 2.88 MB floppy-emulation image. A native QEMU i440FX trial on December 23, 2026 reached the installer kernel, which stalled during the IDE probe. A native ISA PC profile with the secondary IDE probe disabled completed the base installation, and the installed disk reached the v86 console with the CD detached. The staged archive also contains the split `kern.flp` and `mfsroot.flp`; these provide a second way to boot the installer on a period hardware profile. [FreeBSD release archive](https://archive.freebsd.org/old-releases/).
 
 ## Version checks
 

@@ -223,7 +223,7 @@ sync
 /sbin/mount -u -r /
 ```
 
-Pause the PC and use **Personal storage → Export hard disk**. Save the result as `masters/386bsd-10.img` in the private collection. Use the export for the manifest.
+Pause the PC and use **Personal storage → Export hard disk**. Save the result as `masters/386bsd-10.img` in the private collection. Use the export for the manifest. Prepare the FreeBSD disk below before importing the full example manifest. To provision a subset, remove entries for disks you have not prepared from the copied manifest.
 
 ```sh
 cp deploy/examples/unix-installed.json "$root/unix-installed.json"
@@ -232,3 +232,16 @@ python3 scripts/media.py --media "$root/media" --update-index \
 ```
 
 The 386BSD image starts at a console login for `visitor` with a blank password. The NetBSD image starts at a console login. Sign in as `root` with a blank password and run `startx` for X11. Both exhibits start from a read-only master and use the browser’s personal disk overlay. [386BSD release notes](https://386bsd.org/releases), [NetBSD image provenance](https://github.com/copy/v86/issues/350).
+
+### Prepare a FreeBSD 3.5.1 disk
+
+Obtain the [i386 installation CD](https://archive.freebsd.org/old-releases/i386/ISO-IMAGES/3.5.1/3.5.1-install.iso). Its SHA-256 is `d63809bc0a318e4356819fe2bbfae315abd088bf49eef94693b7412591a05f3e`. Use a 504 MiB raw disk, QEMU’s ISA PC machine, a 486 CPU, and the primary IDE controller for both drives.
+
+```sh
+truncate -s 504M 3.5.1-work.img
+qemu-system-i386 -M isapc -cpu 486 -m 64 -nic none -boot d \
+  -drive file=3.5.1-work.img,format=raw,if=ide,index=0 \
+  -drive file=3.5.1-install.iso,media=cdrom,if=ide,index=1,readonly=on
+```
+
+At the kernel configuration menu, select CLI mode, enter `disable wdc1`, and then enter `quit`. Use the Express install with one FreeBSD slice, automatic labels, the User distribution, and CD-ROM media. For the first boot from disk, detach the CD and let FreeBSD finish checking the partitions. Shut down with `shutdown -h now`. Save the raw disk as `masters/freebsd-351.img` and import it with the Unix manifest. The saved driver settings let the browser guest boot without opening the kernel configurator.
