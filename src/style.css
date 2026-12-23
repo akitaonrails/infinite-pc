@@ -97,13 +97,15 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
     --crt-padding: clamp(9px, 2.3dvh, 28px);
     --bezel-padding: clamp(6px, 1.55dvh, 18px);
     width: min(calc(100% - 24px), 1440px,
-        max(240px, calc((100dvh - var(--dock-height) - var(--crt-padding) * 2 - var(--bezel-padding) * 2 - 64px) * 4 / 3)));
+        max(240px, calc((100dvh - var(--dock-height) - var(--crt-padding) * 2 - var(--bezel-padding) * 2 - 64px - var(--sign-in-space, 0px)) * 4 / 3)));
     min-height: 100dvh;
     margin: 0 auto;
     padding: 9px 0 calc(var(--dock-height) + 7px);
     display: grid;
     align-content: center;
 }
+#player:has(.sign-in-card) { --sign-in-space: 34px; }
+#player:has(.sign-in-card[open]) { --sign-in-space: 82px; }
 .player-stage { min-width: 0; }
 .player-stage .crt { padding: var(--crt-padding); padding-bottom: max(8px, calc(var(--crt-padding) * .65)); }
 .player-stage .bezel { padding: var(--bezel-padding); }
@@ -340,6 +342,19 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
     margin: 10px 0 0;
     overflow-wrap: anywhere;
 }
+.sign-in-card {
+    width: fit-content;
+    max-width: 100%;
+    margin: 8px auto 0;
+    padding: 6px 12px;
+    border: 1px solid #afa287;
+    border-radius: 4px;
+    background: #efe9d8;
+    color: #42392e;
+    font-size: .82rem;
+}
+.sign-in-card summary { cursor: pointer; font-weight: 700; }
+.sign-in-card p { margin: 4px 0 0; }
 .player-drawers {
     position: fixed;
     z-index: 25;

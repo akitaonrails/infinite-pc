@@ -126,6 +126,7 @@ export function fitDisplay(width, height, maxWidth, maxHeight, integer) {
 }
 
 export function diskActivity(root) {
+    const seekVolume = 0.21;
     const lamp = root.querySelector('.disk-light');
     let timeout;
     let enabled = false;
@@ -138,7 +139,7 @@ export function diskActivity(root) {
     return {
         setSound(value) {
             enabled = value;
-            if (gain) gain.gain.value = value ? 0.42 : 0;
+            if (gain) gain.gain.value = value ? seekVolume : 0;
         },
         prepareSound() {
             if (!enabled || !window.AudioContext) return;
@@ -146,7 +147,7 @@ export function diskActivity(root) {
                 if (!audio) {
                     audio = new AudioContext();
                     gain = audio.createGain();
-                    gain.gain.value = 0.42;
+                    gain.gain.value = seekVolume;
                     gain.connect(audio.destination);
                 }
                 audio.resume().catch(() => {});

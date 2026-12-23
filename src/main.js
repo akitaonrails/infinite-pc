@@ -272,8 +272,13 @@ function playerStatus(status = 'PC powered off.') {
 }
 
 function signInHint(exhibit, bootingInstalledDisk) {
-    return bootingInstalledDisk && exhibit.signIn
-        ? `<p class="player-status">${escape(exhibit.signIn)}</p>` : '';
+    if (!bootingInstalledDisk || !exhibit.signIn) return '';
+    if (exhibit.family !== 'Windows NT') return `<p class="player-status">${escape(exhibit.signIn)}</p>`;
+    return `<details class="sign-in-card" open>
+        <summary>Sign-in help</summary>
+        <p>Open <strong>Infinite PC</strong> at the bottom left of the monitor and choose <strong>Send Ctrl+Alt+Del</strong>.</p>
+        <p>${escape(exhibit.signIn)}</p>
+    </details>`;
 }
 
 async function pcemPanel(exhibit, owned, entries, hasSoftware) {
