@@ -91,7 +91,9 @@ The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOA
    }
    ```
 
-5. Re-run `scripts/media.py` with the archived collection options and the additional `--manifest /path/to/os2-installed.json`. Open a new session and confirm it reaches the desktop with empty removable drives.
+5. Re-run `scripts/media.py` with the archived collection options and the additional `--manifest /path/to/os2-installed.json`. Open a new session and confirm it reaches the desktop with the setup media ejected.
+
+For a Warp 3 Connect master that already contains `IBMIDECD.FLT`, run `python3 scripts/os2-warp3-cd.py SOURCE.img PREPARED.img` to enable the driver without changing the source. Put the prepared disk first in the manifest and keep the original disk entry if users have saved sessions. They can reopen it from **PCem tools** and add `BASEDEV=IBMIDECD.FLT` after `BASEDEV=IBM1S506.ADD` in `C:\CONFIG.SYS` before restarting. On deployments with the Library CD, Warp 3 starts with that disc in D: so it can detect the drive. Swap in the WordPerfect CD, switch to `D:` at an OS/2 command prompt, and run `USINSTAL.CMD`. [IBM’s CD-ROM configuration guide](https://www.os2site.com/sw/info/redbooks/sg244627.pdf#page=195)
 
 Use Advanced Installation with an existing FAT16 partition for the Warp 4 master. Keep the active partition within the first 1024 cylinders. Use one reserved sector if formatting outside OS/2. For a standalone partition image beginning at disk sector 63, use `mkfs.fat -a -F 16 -R 1 -h 63 -g 16/63 partition.img`, then place that filesystem at sector 63 of the prepared disk. Select **Do not format the partition** in Setup.
 

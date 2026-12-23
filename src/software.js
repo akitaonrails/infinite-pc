@@ -41,7 +41,7 @@ export const software = [
     { name: 'Netscape Navigator', families: ['Windows', 'Windows NT'], years: [1994, 2000], kind: 'Floppy or CD', source: 'netscape-navigator', note: 'A browser for the early public web. Run historical content offline.' },
     { name: 'Adobe Photoshop 5.x', families: ['Windows', 'Windows NT'], years: [1998, 2000], kind: 'CD', source: 'ad-ps/5x', note: 'Image editing from the late-1990s desktop.' },
     { name: 'Lotus SmartSuite for OS/2', families: ['OS/2'], years: [1994, 2001], kind: 'CD', source: 'lotus-smartsuite', note: 'An office suite with a native OS/2 release.' },
-    { name: 'WordPerfect 5.2 for OS/2', families: ['OS/2'], years: [1994, 1996], kind: 'CD', source: 'wordperfect/5x-os-2', note: 'Native graphical word processing for the OS/2 desktop.' },
+    { name: 'WordPerfect 5.2 for OS/2', families: ['OS/2'], years: [1994, 1996], kind: 'CD', source: 'wordperfect/5x-os-2', note: 'Mount the CD, switch to D: at an OS/2 command prompt, and run USINSTAL.CMD. For the UK or Central European edition, use UKINSTAL.CMD or CEINSTAL.CMD.' },
     { name: 'IBM Works', families: ['OS/2'], years: [1994, 1996], kind: 'CD', source: 'os-2-3x/os-2-30', note: 'Productivity tools from the Warp BonusPak.' },
     { name: 'GeoWrite and GeoDraw', families: ['Other'], years: [1992, 1992], kind: 'Floppy', source: 'geoworks', note: 'Publish and draw using the applications bundled with Ensemble.' },
     { name: 'FreeDOS packages', families: ['DOS'], years: [2025, 2025], kind: 'Floppy', source: 'freedos-floppy', url: 'https://www.freedos.org/download/', note: 'Editors, tools, and applications from the FreeDOS distribution.' },

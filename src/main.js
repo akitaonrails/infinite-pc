@@ -274,12 +274,15 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     } catch {
         return { html: '<p class="notice">This machine uses PCem. Its firmware and player are available on a prepared private deployment.</p>' };
     }
-    const master = owned.find(item => item.drive === 'hda' && libraryLink(item));
-    const installer = new URLSearchParams(location.search).get('install') === '1';
+    const masters = owned.filter(item => item.drive === 'hda' && libraryLink(item));
+    const query = new URLSearchParams(location.search);
+    const master = masters.find(item => item.sha256 === query.get('disk')) || masters[0];
+    const installer = query.get('install') === '1';
     const installerOnly = exhibit.desktopFirst && !installer && !master && owned.some(item => item.drive === 'fda' || item.drive === 'cdrom');
     const boot = installer ? null : master;
     const floppy = !boot && owned.find(item => item.drive === 'fda');
-    const optical = !boot && owned.find(item => item.drive === 'cdrom');
+    const optical = boot ? (exhibit.id === 'os2-warp3' ? workbench.libraryCD : undefined)
+        : owned.find(item => item.drive === 'cdrom');
     const params = new URLSearchParams({ system: `${runtime}profiles/${exhibit.id}.json` });
     const disk = boot || media.blank?.[exhibit.disk];
     for (const [name, item] of [['disk', disk], ['fd', floppy], ['cd', optical]]) {
@@ -301,11 +304,14 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const tools = drawer('PCem tools', `<p>
         <button class="button small" type="button" data-runtime disabled data-action="export-pcem">Export session</button></p><div class="media-buttons">
         ${master && installer ? `<a href="${exhibitPath(exhibit)}">Open installed system</a>` : ''}
+        ${!installer ? masters.filter(item => item !== master).map(item =>
+            `<a href="${exhibitPath(exhibit)}?disk=${encodeURIComponent(item.sha256)}">Open ${escape(item.name)}</a>`).join('') : ''}
         ${master && !installer && owned.some(item => item.drive === 'fda') ?
             `<a href="${exhibitPath(exhibit)}?install=1" target="_blank" rel="noopener">Boot installer ↗</a>` : ''}
         <a href="${escape(url + '&autostart=0')}" target="_blank" rel="noopener">Open PCem setup ↗</a>
         <a href="${runtime}source.tar.gz">PCem source</a></div>`, { id: 'pcem-tools' });
     const disks = drawer('Disk drives', `
+        ${boot && exhibit.id.startsWith('os2-warp') ? '<p>Open <strong>Drives → D:</strong> in OS/2 to browse the mounted CD.</p>' : ''}
         ${!boot && exhibit.id.startsWith('os2-warp') ?
             '<p>When the installer asks for Diskette 1, select it in Floppy A, then click the screen and press Enter.</p>' : ''}
         ${installer ? installerDisks(entries, owned) : ''}

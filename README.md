@@ -33,7 +33,7 @@ Display scaling, mouse sensitivity, and guest audio preferences are shared acros
 
 **Integer scaling** uses the largest whole-pixel enlargement that fits. Use it to read small bitmap text. On smaller screens the display fits inside the bezel. CGA and EGA modes still use the aspect ratio of the original monitor.
 
-**Mechanical hard drive sound** uses the same disk activity as the bezel light. The seek sample is from a [1995 Compaq hard drive recorded by jaegrover](https://freesound.org/people/jaegrover/sounds/262870/) and released under CC0. This option is off by default.
+**Mechanical hard drive sound** uses the same disk activity as the bezel light. It rotates between three write bursts recorded from a 1999 Seagate Medalist 8422. This option is off by default. [Klerrp’s CC0 recording](https://freesound.org/people/Klerrp/sounds/143217/)
 
 ## Guest disks and software
 

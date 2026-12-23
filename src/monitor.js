@@ -134,10 +134,11 @@ export function diskActivity(root) {
     let recording;
     let loading;
     let lastSeek = -Infinity;
+    let nextSeek = 0;
     return {
         setSound(value) {
             enabled = value;
-            if (gain) gain.gain.value = value ? 0.25 : 0;
+            if (gain) gain.gain.value = value ? 0.42 : 0;
         },
         prepareSound() {
             if (!enabled || !window.AudioContext) return;
@@ -145,12 +146,12 @@ export function diskActivity(root) {
                 if (!audio) {
                     audio = new AudioContext();
                     gain = audio.createGain();
-                    gain.gain.value = 0.25;
+                    gain.gain.value = 0.42;
                     gain.connect(audio.destination);
                 }
                 audio.resume().catch(() => {});
                 if (!loading && !recording) {
-                    loading = fetch('/assets/hdd-seek.wav').then(response => {
+                    loading = fetch('/assets/hdd-seagate.wav').then(response => {
                         if (!response.ok) throw new Error('Seek sound unavailable.');
                         return response.arrayBuffer();
                     }).then(bytes => audio.decodeAudioData(bytes)).then(buffer => {
@@ -166,14 +167,16 @@ export function diskActivity(root) {
             lamp.classList.toggle('lit', active);
             if (!active) return;
             timeout = setTimeout(() => lamp.classList.remove('lit'), 160);
-            if (!enabled || !recording || audio.state !== 'running' || audio.currentTime - lastSeek < 0.075) return;
+            if (!enabled || !recording || audio.state !== 'running' || audio.currentTime - lastSeek < 0.15) return;
             lastSeek = audio.currentTime;
             const seek = audio.createBufferSource();
             seek.buffer = recording;
-            seek.playbackRate.value = 0.92 + Math.random() * 0.18;
             seek.connect(gain);
             seek.onended = () => seek.disconnect();
-            seek.start();
+            // Rotate through three recorded bursts at their original pitch.
+            const duration = recording.duration / 3;
+            seek.start(0, nextSeek * duration, duration);
+            nextSeek = (nextSeek + 1) % 3;
         },
     };
 }
