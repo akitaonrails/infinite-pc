@@ -207,6 +207,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         if (display instanceof HTMLCanvasElement) {
             if (!display.width || !display.height) return;
             const height = hasLegacyPixelAspect(display) ? display.width * 3 / 4 : display.height;
+            root.style.setProperty('--guest-aspect', String(display.width / height));
             const integer = root.querySelector('.crt').dataset.scaling === 'integer';
             const size = fitDisplay(display.width, height, screen.clientWidth - edge, screen.clientHeight - edge, integer);
             display.style.transform = '';
@@ -215,13 +216,17 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             return;
         }
         const width = display.offsetWidth;
-        const scale = Math.min((screen.clientWidth - edge) / width, (screen.clientHeight - edge) / display.offsetHeight);
-        if (Number.isFinite(scale) && scale > 0) display.style.transform = `scale(${scale})`;
+        const height = display.offsetHeight;
+        if (!width || !height) return;
+        root.style.setProperty('--guest-aspect', String(width / height));
+        const scale = Math.min((screen.clientWidth - edge) / width, (screen.clientHeight - edge) / height);
+        display.style.transform = `scale(${scale})`;
     }
 
     const observer = new ResizeObserver(fit);
     const settingsObserver = new MutationObserver(fit);
     settingsObserver.observe(root.querySelector('.crt'), { attributes: true, attributeFilter: ['data-scaling'] });
+    new MutationObserver(fit).observe(screen.querySelector('canvas'), { attributeFilter: ['width', 'height'] });
     observer.observe(screen);
     for (const child of screen.children) observer.observe(child);
 

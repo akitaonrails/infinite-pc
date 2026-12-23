@@ -64,6 +64,7 @@ export function attachPCem(root, exhibit, config, entries) {
         pc = undefined;
         frame?.remove();
         frame = undefined;
+        root.style.removeProperty('--guest-aspect');
         lamp.classList.remove('lit');
         power.disabled = false;
         power.setAttribute('aria-label', 'Power on');
@@ -120,9 +121,13 @@ export function attachPCem(root, exhibit, config, entries) {
             if (canvas) {
                 const fit = () => {
                     const [width, height] = canvas.style.aspectRatio.split('/').map(Number);
-                    if (!width || !height) return;
+                    if (frame !== session || !width || !height) return;
                     const display = canvas.parentElement;
-                    display.style.setProperty('--guest-aspect', width / height);
+                    const ratio = width / height;
+                    const aspect = String(ratio);
+                    // Intermediate BIOS timings can briefly report a very wide blank raster.
+                    if (ratio <= 2.4) root.style.setProperty('--guest-aspect', aspect);
+                    display.style.setProperty('--guest-aspect', aspect);
                     const size = fitDisplay(width, height, display.clientWidth, display.clientHeight, true);
                     display.style.setProperty('--integer-width', `${size.width}px`);
                 };

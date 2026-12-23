@@ -94,16 +94,21 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
 .exhibit-page { min-height: 100dvh; }
 #player {
     --dock-height: 60px;
+    --guest-aspect: calc(4 / 3);
     --crt-padding: clamp(9px, 2.3dvh, 28px);
     --bezel-padding: clamp(6px, 1.55dvh, 18px);
+    --screen-edge: clamp(4px, .8vmin, 9px);
+    --screen-surround: calc(2 * (var(--crt-padding) + var(--bezel-padding) + var(--screen-edge)) + 6px);
     width: min(calc(100% - 24px), 1440px,
-        max(240px, calc((100dvh - var(--dock-height) - var(--crt-padding) * 2 - var(--bezel-padding) * 2 - 64px - var(--sign-in-space, 0px)) * 4 / 3)));
+        max(240px, calc((100dvh - var(--dock-height) - var(--screen-surround) - 100px - var(--sign-in-space, 0px))
+            * var(--guest-aspect) + var(--screen-surround))));
     min-height: 100dvh;
     margin: 0 auto;
     padding: 9px 0 calc(var(--dock-height) + 7px);
     display: grid;
     align-content: center;
 }
+#player:has(.player-status + .player-status) { --sign-in-space: 28px; }
 #player:has(.sign-in-card) { --sign-in-space: 34px; }
 #player:has(.sign-in-card[open]) { --sign-in-space: 82px; }
 .player-stage { min-width: 0; }
@@ -172,9 +177,9 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
     box-shadow: 0 1px 1px #fff2d6, inset 2px 3px 4px #544b3d88;
 }
 .guest-screen {
-    --screen-edge: clamp(4px, .8vmin, 9px);
     padding: var(--screen-edge);
-    aspect-ratio: 4 / 3;
+    box-sizing: content-box;
+    aspect-ratio: var(--guest-aspect);
     overflow: hidden;
     display: grid;
     place-items: center;
@@ -204,7 +209,7 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
 }
 .crt:fullscreen { display: grid; align-items: center; justify-content: center; background: #101813; border: 0; padding: 0; border-radius: 0; }
 .crt:fullscreen .bezel { padding: 0; background: none; box-shadow: none; border: 0; }
-.crt:fullscreen .guest-screen { --screen-edge: 0px; width: min(100vw, 133.33vh); border: 0; border-radius: 0; }
+.crt:fullscreen .guest-screen { --screen-edge: 0px; width: min(100vw, calc(100dvh * var(--guest-aspect))); border: 0; border-radius: 0; }
 .crt:fullscreen .guest-screen::after, .crt:fullscreen .crt-bottom { display: none; }
 .crt-bottom {
     display: grid;
