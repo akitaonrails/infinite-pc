@@ -59,6 +59,33 @@
   ],
   "library": [
     {
+      "name": "PKZIP 1.10 shareware floppy",
+      "software": "pkzip/1x",
+      "drive": "fdb",
+      "url": "https://sta.c64.org/dosprg/pkz110.zip",
+      "archive": "zip",
+      "member": "PKZ110.EXE",
+      "wrap": "floppy-360k",
+      "filename": "PKZ110.EXE",
+      "sha256": "bf4030eba471973cfa45ecd9e3eba2d4bbbfac1b5f511ae145f8a20f06faee11"
+    },
+    {
+      "name": "Microsoft Encarta ’95 CD",
+      "software": "encarta/1995",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/microsoft-encarta-95/microsoft-encarta-95.iso",
+      "sha256": "fe71b9d737bb03102a3b5f39ea727d2992d16ee115d85e0814b22351791ff219"
+    },
+    {
+      "name": "Microsoft Word 5.5 for DOS installer CD",
+      "software": "microsoft-word/55-dos",
+      "drive": "cdrom",
+      "url": "https://download.microsoft.com/download/word97win/Wd55_be/97/WIN98/EN-US/Wd55_ben.exe",
+      "wrap": "iso",
+      "filename": "WD55_BEN.EXE",
+      "sha256": "0bcc30dc4e7b48e714178e0e6c87d392c51d5b71079f7a7e319602b26f239113"
+    },
+    {
       "name": "XTree 1.06 utility disk",
       "software": "xtree/106",
       "drive": "fdb",

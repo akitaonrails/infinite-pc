@@ -141,6 +141,20 @@ function softwareCard(item, entries, drives) {
         <a href="${escape(url)}" target="_blank" rel="noreferrer">Release information <span aria-hidden="true">↗</span></a></div></article>`;
 }
 
+function installerDisks(entries, owned) {
+    const disks = owned.filter(item => item.drive === 'fda' && entries.includes(item));
+    if (disks.length < 2) return '';
+    return `<div class="software-mount installer-disks" data-mounted-index="0" data-mounted-drive="fda">
+        <label>Installation floppy <select data-software-image data-runtime disabled>
+            ${disks.map(media => `<option value="${entries.indexOf(media)}">${escape(media.name)}</option>`).join('')}
+        </select></label>
+        <div class="media-buttons">
+            <button class="button small" type="button" data-runtime disabled data-action="mount-software">Mount disk in A:</button>
+            <button class="button small" type="button" data-runtime disabled data-action="mount-software-next">Mount next disk</button>
+        </div><p class="software-mount-status" aria-live="polite"></p>
+    </div>`;
+}
+
 function drives() {
     return [
         ['fda', 'Floppy A:', '.img,.ima,.dsk'],
@@ -277,6 +291,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const disks = drawer('Disk drives', `
         ${!boot && exhibit.id.startsWith('os2-warp') ?
             '<p>When the installer asks for Diskette 1, select it in Floppy A, then click the screen and press Enter.</p>' : ''}
+        ${installer ? installerDisks(entries, owned) : ''}
         ${diskDrives.map(([drive, label, initial]) => `<div class="drive" data-pcem-drive="${drive}">
             <div><strong>${label}</strong><span data-mounted="${drive}">${initial ? escape(initial.name) : 'Empty'}</span></div>
             <div class="drive-actions">
@@ -305,6 +320,7 @@ async function player(exhibit) {
     const owned = media[exhibit.id] || [];
     const desktopFirst = Boolean(exhibit.desktopFirst);
     const installer = desktopFirst && new URLSearchParams(location.search).get('install') === '1';
+    const installerBase = installer && exhibit.id === 'geos' ? media['msdos-330']?.find(item => item.drive === 'hda') : undefined;
     const installed = owned.some(item => item.drive === 'hda');
     const hasInstaller = owned.some(item => ['fda', 'cdrom'].includes(item.drive));
     const installerOnly = desktopFirst && !installer && !installed && hasInstaller;
@@ -318,9 +334,10 @@ async function player(exhibit) {
             <div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas hidden></canvas>
         </div>`, installerOnly ? '<a class="button primary monitor-power" href="?install=1">Open setup</a>'
             : '<button type="submit" form="boot-options" class="button primary monitor-power">Power on</button>', Boolean(suggested.length))}
-        ${playerControls(true, installerOnly ? 'Only installation media is available for this exhibit.' : undefined)}
+        ${playerControls(true, installerOnly ? 'Only installation media is available for this exhibit.'
+            : installerBase ? 'Power on and run A:\\INSTALL from the DOS prompt.' : undefined)}
     </div>` : alternate.html;
-    const diskDrives = canBoot ? drawer('Disk drives', `${drives()}
+    const diskDrives = canBoot ? drawer('Disk drives', `${installer ? installerDisks(entries, owned) : ''}${drives()}
         ${workbench.libraryCD ? '<h3>Library CD</h3><button class="button small" data-runtime disabled data-action="library">Mount Library CD</button>' : ''}
         ${entries.some(item => item.drive !== 'hda') ? `<h3>Available images</h3><div class="media-buttons">${entries.map((item, index) => item.drive === 'hda' ? '' :
             `<button class="button small" type="button" data-runtime disabled data-action="mount" data-index="${index}">${escape(item.name)}</button>`).join('')}</div>` : ''}`, { id: 'disk-drives' }) : '';
@@ -379,7 +396,7 @@ async function player(exhibit) {
     if (canBoot) {
         try {
             const { attachPlayer } = await import('./player.js');
-            attachPlayer(document.querySelector('#player'), exhibit, entries, media.blank || {}, workbench, installer);
+            attachPlayer(document.querySelector('#player'), exhibit, entries, media.blank || {}, workbench, { installer, installerBase });
         } catch {
             document.querySelector('[role=status]').textContent = 'The emulator could not be loaded.';
         }

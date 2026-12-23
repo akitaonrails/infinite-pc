@@ -73,7 +73,7 @@ async function exportRemoteDisk(entry, blocks, file = 'personal-disk.img') {
     }
 }
 
-export function attachPlayer(root, exhibit, entries, blank, workbench, installer) {
+export function attachPlayer(root, exhibit, entries, blank, workbench, { installer, installerBase }) {
     const form = root.querySelector('#boot-options');
     const powerButton = root.querySelector('button.monitor-power');
     const screen = root.querySelector('.guest-screen');
@@ -249,7 +249,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, installer
             if (emulator) return;
             const selected = Object.fromEntries(new FormData(form));
             const master = !installer && entries.find(item => item.drive === 'hda');
-            const baseDisk = master || blank[selected.disk || exhibit.disk];
+            const baseDisk = master || installerBase || blank[selected.disk || exhibit.disk];
             const hda = selected.hda?.size ? localImage(selected.hda, 'hda') : foundImage(baseDisk);
             const shared = selected.savedHD ? workbench.savedHD : undefined;
             if (shared && !hda) throw new Error('Attach a primary hard disk to use Saved HD.');
@@ -274,7 +274,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, installer
                 }
                 const order = selected.boot === 'auto'
                     ? (selected.fda?.size ? 'fda' : selected.cdrom?.size ? 'cdrom'
-                        : saved || selected.hda?.size || master ? 'hda' : floppy ? 'fda' : 'cdrom')
+                        : saved || selected.hda?.size || master || installerBase ? 'hda' : floppy ? 'fda' : 'cdrom')
                     : selected.boot;
                 emulator = new V86({
                     wasm_path: wasm,

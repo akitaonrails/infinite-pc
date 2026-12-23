@@ -6,6 +6,7 @@ export const software = [
     { name: 'Lotus 1-2-3 1.x', families: ['DOS'], years: [1983, 1990], kind: 'Floppy', source: 'lotus-1-2-3/1x', note: 'The spreadsheet that helped establish the IBM PC in offices.' },
     { name: 'Lotus 1-2-3 Release 2', families: ['DOS'], years: [1983, 1994], kind: 'Floppy', source: 'lotus-1-2-3/2x', url: 'https://archive.org/details/Lotus1-2-3Release2', note: 'The 1985 generation of Lotus’s spreadsheet, with five preserved floppy images.' },
     { name: 'WordPerfect 5.1', families: ['DOS'], years: [1989, 1995], kind: 'Floppy', source: 'wordperfect/5x-dos', note: 'A benchmark for keyboard-driven word processing.' },
+    { name: 'Microsoft Word 5.5 for DOS', families: ['DOS'], years: [1990, 1995], kind: 'CD', source: 'microsoft-word/55-dos', url: 'https://winworldpc.com/product/microsoft-word/5x-dos', note: 'The CD contains Microsoft’s self-extracting DOS package. Copy it to a writable directory before running it. DOS needs a CD-ROM driver.' },
     { name: 'Borland Turbo Pascal 5.5', families: ['DOS'], years: [1987, 1995], kind: 'Floppy', source: 'turbo-pascal', note: 'An integrated compiler and editor for DOS.' },
     { name: 'Borland Turbo C 2.0', families: ['DOS'], years: [1987, 1994], kind: 'Floppy', source: 'borland-turbo-c/2x', note: 'A DOS C compiler with an integrated debugger.' },
     { name: 'Borland Sidekick 1.56', families: ['DOS'], years: [1984, 1994], kind: 'Floppy', source: 'sidekick/1x', note: 'A resident calculator, calendar, and notepad.' },
@@ -49,14 +50,14 @@ export async function mountSoftwareDisk(button, entries, mount) {
     const option = disks.options[index];
     if (!option) return;
     const entry = entries[Number(option.value)];
-    const drive = entry.drive === 'cdrom' ? 'cdrom' : advance ? controls.dataset.mountedDrive : floppy.value;
+    const drive = entry.drive === 'cdrom' ? 'cdrom' : advance ? controls.dataset.mountedDrive : floppy?.value || 'fda';
     try {
         await mount(drive, entry);
         disks.selectedIndex = index;
         controls.dataset.mountedIndex = index;
         controls.dataset.mountedDrive = drive;
         if (next) next.hidden = index + 1 === disks.length;
-        if (drive !== 'cdrom') floppy.value = drive;
+        if (drive !== 'cdrom' && floppy) floppy.value = drive;
         const name = { fda: 'A:', fdb: 'B:', cdrom: 'CD-ROM' };
         status.textContent = `Mounted ${entry.name} in ${name[drive]}.`;
     } catch (error) {

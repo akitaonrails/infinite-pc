@@ -320,6 +320,7 @@ input[type=file] { font-size: .75rem; width: 100%; max-width: 260px; }
 .software-mount label { display: block; font-size: .78rem; margin-bottom: 6px; }
 .software-mount label select { display: block; margin-top: 3px; }
 .software-mount button[hidden], .software-mount-status:empty { display: none; }
+.installer-disks { max-width: 420px; margin-bottom: 13px; }
 .library-toolbar { justify-content: flex-start; margin-bottom: 14px; }
 .library-toolbar label:not(.search) { display: flex; align-items: center; gap: 7px; font-size: .82rem; }
 .library-toolbar select { width: auto; }
