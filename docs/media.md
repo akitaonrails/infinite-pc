@@ -55,7 +55,9 @@ python3 scripts/pcem.py --roms "$root/roms" --runtime "$root/web/private/runtime
 
 Run the browser checks with both paths pointed at the private collection. Select **Power on** on the exhibit's CRT. The original POST and memory checks can take time.
 
-For Warp 3, the AMI CMOS preset declares two 1.44 MB drives and the bundled 504 MiB IDE disk as type 47, with 1024 cylinders, 16 heads, and 63 sectors. The installation floppy and CD are mounted at power-on. When the installer requests Diskette 1, choose it in **Floppy A** under **Disk drives**, click the display, and press Enter. The same controls mount or eject local images.
+The May 1984 multitasking DOS beta boots from its original 360 KB disk on the IBM XT preset. Press Enter at the date and time prompts to reach DOS. The beta hardcodes the floppy data rate, so a high-density 5¼-inch drive can halt with error 4560. [OS/2 Museum's floppy controller analysis](https://www.os2museum.com/wp/who-knew-what-when/)
+
+For Warp 3, the AMI CMOS preset declares two 1.44 MB drives and the bundled 504 MiB IDE disk as type 47, with 1024 cylinders, 16 heads, and 63 sectors. The explicit installer path mounts the installation floppy and CD at power-on. When the installer requests Diskette 1, choose it in **Floppy A** under **Disk drives**, click the display, and press Enter. The same controls mount or eject local images.
 
 The PCem provisioner writes model-specific CMOS alongside the profiles. The Warp 4 preset enables the ASUS motherboard’s onboard floppy controller and leaves IDE detection on Auto. [ASUS P/I-P55TVP4 manual](https://dlcdnets.asus.com/pub/ASUS/mb/sock7/430vx/p55tvp4/p55tvp4-233.pdf#page=44). The IBM PC and XT use hardware configuration switches instead. Re-run `scripts/pcem.py` when deploying a profile change. If you substitute a disk with different geometry, update the matching BIOS and profile settings together.
 

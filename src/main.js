@@ -61,7 +61,7 @@ function state(exhibit) {
     if (exhibit.engine === 'pcem' && !media[exhibit.id]?.length) return ['Private setup', 'archive'];
     if (media[exhibit.id]?.some(item => item.drive === 'hda')) return ['Ready to boot', 'ready'];
     if (media[exhibit.id]?.some(item => item.drive === 'fda' || item.drive === 'cdrom')) {
-        return [exhibit.desktopFirst ? 'Installer only' : 'Install media ready', 'ready'];
+        return [exhibit.desktopFirst ? 'Installer only' : 'Ready to boot', 'ready'];
     }
     return ['Bring media', 'byo'];
 }

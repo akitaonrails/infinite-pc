@@ -31,6 +31,7 @@ ROMS = {
 PROFILES = {
     "pcdos-100": ("IBM PC DOS 1.00", "ibmpc", 256, "mda", 1, False, 0),
     "pcdos-200": ("IBM PC DOS 2.00", "ibmxt", 256, "cga", 1, False, 0),
+    "msdos-4-beta": ("Multitasking MS-DOS 4.0 Beta", "ibmxt", 256, "cga", 1, False, 0),
     "os2-debugger": ("IBM OS/2 1.0 Debugger", "ibmat", 1024, "ega", 2, False, 0),
     "os2-13": ("IBM OS/2 1.30", "ibmat", 4096, "vga", 5, True, 1),
     "os2-warp3": ("IBM OS/2 Warp 3", "ami486", 32768, "vga", 5, True, 10),
