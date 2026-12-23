@@ -42,6 +42,19 @@
   ],
   "os2-debugger": [
     {
+      "name": "IBM OS/2 1.0 debugger disk (configured startup)",
+      "drive": "fda",
+      "url": "https://diskettes.pcjs.org/pcx86/sys/os2/misc/88286/OS210-88286.json",
+      "sha256": "4a77a42121c51d2e0d98f8d9bbac53dc7824da557d9de59207d1421c015e7491",
+      "format": "pcjs",
+      "replaceText": {
+        "CONFIG.SYS": {
+          "from": "memman=swap\r\nswappath=c:\\tmp\r\n",
+          "to": "memman=noswap\r\n"
+        }
+      }
+    },
+    {
       "name": "IBM OS/2 1.0 debugger disk",
       "drive": "fda",
       "url": "https://diskettes.pcjs.org/pcx86/sys/os2/misc/88286/OS210-88286.json",

@@ -1,0 +1,16 @@
+{
+  "mandrake-61": [
+    {
+      "name": "Installed Linux-Mandrake 6.1",
+      "drive": "hda",
+      "file": "masters/mandrake-61.img",
+      "sha256": "3cf4ae9d44e63445f10088507df552ac461ef585665a364acb134cb016e38b61"
+    },
+    {
+      "name": "Linux-Mandrake 6.1 GoldPack installation CD",
+      "drive": "cdrom",
+      "url": "https://soft.lafibre.info/download/linux/mandriva/1999/mandrake-6.1-goldpack-x86-cd1-installation.iso",
+      "sha256": "ca6788859dfd35669c2222780df974403712b6de5b56b956ac28a87203af62ad"
+    }
+  ]
+}

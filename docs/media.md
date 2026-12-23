@@ -82,6 +82,8 @@ The PCem provisioner writes model-specific CMOS alongside the profiles. The Warp
 
 The PC DOS 1.00 and 2.00 exhibits boot prepared copies of the original system floppies. Their `AUTOEXEC.BAT` skips the startup date and time prompts. The archived originals remain selectable in the floppy drawer. The media provisioner creates the copies from the same pinned PCjs images with mtools.
 
+The OS/2 debugger exhibit uses a 4 MiB IBM AT. Its prepared floppy runs without a swap file and opens the original Program Selector. The archive retains the original disk with its hard-disk swap path. [PCjs release notes](https://www.pcjs.org/software/pcx86/sys/os2/misc/88286/)
+
 PCem starts from the staged disk. On supported installed exhibits, a guest shutdown saves the personal disk overlay in the browser and returns to the catalog. The next power-on restores those changes. In an installer session, select **Export session** under **PCem tools** after shutting down. The export writes the machine profile, CMOS, and merged disk images to a folder using a browser that supports directory selection.
 
 The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOADDSKF floppies to raw media. It also extracts the Windows 95 guest disk from a pinned Debian package using `ar` and `tar`. It does not install or execute the package. Require the source checksum for archive imports you intend to reproduce.

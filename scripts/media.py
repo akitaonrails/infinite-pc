@@ -106,6 +106,13 @@ def copy_zip_member(archive, item, output):
             shutil.copyfileobj(stream, output)
 
 
+def replace_media_text(content, change, filename):
+    text = content.decode("ascii")
+    if not change["from"] or change["from"] not in text:
+        raise ValueError(f"{filename}: expected original configuration text")
+    return text.replace(change["from"], change["to"]).encode("ascii")
+
+
 def add_media(root, source, label, drive):
     size = source.stat().st_size
     if not size or size % (2048 if drive == "cdrom" else 512):
@@ -293,10 +300,7 @@ def external_entry(media, exhibit, spec, base, cache):
                     with staged.open("xb") as output:
                         config = spec.get("replaceText", {}).get(item.filename)
                         if config:
-                            content = archive.read(item).decode("ascii")
-                            if not config["from"] or config["from"] not in content:
-                                raise ValueError(f"{item.filename}: expected original configuration text")
-                            output.write(content.replace(config["from"], config["to"]).encode("ascii"))
+                            output.write(replace_media_text(archive.read(item), config, item.filename))
                         else:
                             copy_zip_member(archive, item, output)
                     os.utime(staged, (567993600, 567993600))
@@ -334,6 +338,14 @@ def external_entry(media, exhibit, spec, base, cache):
                 raise ValueError("PCjs conversion expects a floppy entry")
             converted = scratch / "floppy.img"
             decode_pcjs_floppy(source, converted)
+            for name, change in spec.get("replaceText", {}).items():
+                if not re.fullmatch(r"[A-Z0-9_]{1,8}(\.[A-Z0-9_]{1,3})?", name):
+                    raise ValueError(f"{name}: expected a DOS 8.3 filename")
+                staged = scratch / name
+                subprocess.run(["mcopy", "-i", converted, f"::{name}", staged], check=True)
+                staged.write_bytes(replace_media_text(staged.read_bytes(), change, name))
+                os.utime(staged, (567993600, 567993600))
+                subprocess.run(["mcopy", "-m", "-o", "-i", converted, staged, "::"], check=True)
             if "autoexec" in spec:
                 batch = scratch / "AUTOEXEC.BAT"
                 batch.write_bytes((spec["autoexec"] + "\r\n").encode("ascii"))
