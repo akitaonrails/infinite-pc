@@ -15,7 +15,7 @@ export const software = [
     { name: 'Lotus SmartSuite for OS/2', families: ['OS/2'], years: [1994, 2001], kind: 'CD', source: 'lotus-smartsuite', note: 'An office suite with a native OS/2 release.' },
     { name: 'IBM Works', families: ['OS/2'], years: [1994, 1996], kind: 'CD', source: 'os-2-3x/os-2-30', note: 'Productivity tools from the Warp BonusPak.' },
     { name: 'GeoWrite and GeoDraw', families: ['Other'], years: [1992, 1992], kind: 'Floppy', source: 'geoworks', note: 'Publish and draw using the applications bundled with Ensemble.' },
-    { name: 'FreeDOS packages', families: ['DOS'], years: [2025, 2025], kind: 'Floppy', url: 'https://www.freedos.org/download/', note: 'Editors, tools, and applications from the FreeDOS distribution.' },
+    { name: 'FreeDOS packages', families: ['DOS'], years: [2025, 2025], kind: 'Floppy', source: 'freedos-floppy', url: 'https://www.freedos.org/download/', note: 'Editors, tools, and applications from the FreeDOS distribution.' },
 ];
 
 export function softwareFor(exhibit) {

@@ -108,9 +108,9 @@ function softwareCard(item, entries = [], mountable = false) {
     const url = item.url || hostname + item.source;
     return `<article class="software-card"><div><span class="card-year">${escape(item.kind)}</span><h3>${escape(item.name)}</h3>
         <p>${escape(item.note)}</p></div>
-        <div>${available.length ? available.map(media => mountable
-            ? `<button class="button small" data-runtime disabled data-action="mount" data-index="${entries.indexOf(media)}">Mount ${escape(media.name)}</button>`
-            : '<span class="status ready">In the media library</span>').join(' ') : '<span class="status byo">Media pending</span>'}
+        <div>${available.length ? (mountable ? available.map(media =>
+            `<button class="button small" data-runtime disabled data-action="mount" data-index="${entries.indexOf(media)}">Mount ${escape(media.name)}</button>`).join(' ')
+            : '<span class="status ready">In the media library</span>') : '<span class="status byo">Media pending</span>'}
         <a href="${escape(url)}" target="_blank" rel="noreferrer">Release information <span aria-hidden="true">↗</span></a></div></article>`;
 }
 
@@ -137,7 +137,8 @@ async function player(exhibit) {
     const canBoot = exhibit.engine === 'v86';
     const suggested = softwareFor(exhibit);
     const owned = media[exhibit.id] || [];
-    const entries = [...owned, ...library.filter(item => isCustom || suggested.some(software => software.source === item.software))];
+    const libraryEntries = library.filter(item => isCustom || suggested.some(software => software.source === item.software));
+    const entries = [...owned.filter(item => !libraryEntries.some(media => media.url === item.url)), ...libraryEntries];
     const [label, kind] = state(exhibit);
     layout(`<div class="page-top"><a href="/">← All operating systems</a>
         <h1>${escape(exhibit.name)}</h1>${isCustom ? '' : `<span class="status ${kind}">${label}</span>`}

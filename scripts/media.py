@@ -118,7 +118,8 @@ def defaults(media, runtime, cache):
                              "size": length, "sha256": name, "drive": "hda"}
     dos = [add_media(media, paths[f"DRDOS{n}_IMD.img"], f"Multitasking DOS disk {n}", "fda")
            for n in (1, 2)]
-    return {"freedos": entries, "msdos-4-beta": dos, "blank": blank}
+    library = [dict(entry, software="freedos-floppy") for entry in entries if "setup disk" in entry["name"]]
+    return {"freedos": entries, "msdos-4-beta": dos, "library": library, "blank": blank}
 
 
 def external_entry(media, exhibit, spec, base, cache):

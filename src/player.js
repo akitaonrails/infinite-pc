@@ -177,8 +177,8 @@ export function attachPlayer(root, exhibit, entries, blank) {
                 emulator.keyboard_set_enabled(false);
                 emulator.mouse_set_enabled(false);
                 await emulator.run();
-                screen.addEventListener('pointerdown', () => {
-                    screen.focus();
+                screen.addEventListener('pointerdown', () => screen.focus());
+                screen.addEventListener('focus', () => {
                     emulator?.keyboard_set_enabled(true);
                     emulator?.mouse_set_enabled(true);
                 });
