@@ -30,7 +30,7 @@ export function attachPCem(root, exhibit, config, entries) {
         async sendKeys() {
             if (pc?.emu.state() !== 1) throw new Error('Resume the PC before sending keys.');
             // PCem uses bit 7 for extended keys. The PC and XT use keypad Delete.
-            const del = ['pcdos-100', 'pcdos-200'].includes(exhibit.id) ? 0x53 : 0xd3;
+            const del = ['pcdos-100', 'pcdos-200', 'msdos-4-beta'].includes(exhibit.id) ? 0x53 : 0xd3;
             const module = pc.emu.Module;
             module.keyEvent(0x1d, true);
             module.keyEvent(0x38, true);

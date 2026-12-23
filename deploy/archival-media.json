@@ -70,7 +70,7 @@
       "sha256": "bf4030eba471973cfa45ecd9e3eba2d4bbbfac1b5f511ae145f8a20f06faee11"
     },
     {
-      "name": "Microsoft Encarta ’95 CD",
+      "name": "Microsoft Encarta \u201995 CD",
       "software": "encarta/1995",
       "drive": "cdrom",
       "url": "https://archive.org/download/microsoft-encarta-95/microsoft-encarta-95.iso",
@@ -397,6 +397,150 @@
       "drive": "fdb",
       "url": "https://archive.org/download/turbopascal5point5/Turbo%20Pascal%205.5%20Utilities%20Misc.IMA",
       "sha256": "feca0a9ee48b36599a24d36fd9840ee51cd0bff12eb41dade6a5690de8690c33"
+    },
+    {
+      "name": "The New Print Shop 3.0 program floppy",
+      "drive": "fdb",
+      "software": "the-print-shop/1x-dos",
+      "url": "https://archive.org/download/msdos_broderbund_print_shop/printshop.zip",
+      "sha256": "fe0dafc57536e21cbe2200b86d5bd213484eb66d631eaa97e34d51b732c235a5",
+      "wrap": "floppy-1440k-zip",
+      "exclude": [
+        "PROGRAM.ZIP",
+        "DATA.ZIP",
+        "INSTALL.EXE"
+      ],
+      "replaceText": {
+        "SETUP.PSF": {
+          "from": "C:\\",
+          "to": "C:\\PRINT\\"
+        }
+      }
+    },
+    {
+      "name": "QEMM-386 version 5 setup floppy",
+      "drive": "fdb",
+      "software": "qemm/5x",
+      "url": "https://archive.org/download/qemm386v5/qemm386.img",
+      "sha256": "7b41c3e873ca75a26c592a287bd8e1dfa0ff3d18910b8250ef5097ddee69cff4"
+    },
+    {
+      "name": "QEMM-386 6.02 setup floppy",
+      "drive": "fdb",
+      "software": "qemm/6x",
+      "url": "https://archive.org/download/quarterdeck-expanded-memory-manager-386-qemm-386-6.02-3.5-1991/Quarterdeck%20Expanded%20Memory%20Manager%20386%20%28QEMM%20386%29%206.02%20%283.5%27%27%29%20%281991%29.zip",
+      "sha256": "8295dfdb78a2a37e772c38992b257821e5fdd036e4325f1affd0478517db7398",
+      "member": "DISK01.IMG",
+      "archive": "zip"
+    },
+    {
+      "name": "Norton Commander 2.0 program floppy",
+      "drive": "fdb",
+      "software": "norton-commander/2x",
+      "url": "https://archive.org/download/000276-NortonCommander20/000276_norton_commander.7z",
+      "sha256": "105ae37d9762e0a2451ed2ab2c8231b7abe75ddefd186b4dc58e47c4203922e9",
+      "member": "000276_norton_commander/disk1.img"
+    },
+    {
+      "name": "Norton Commander 5.51 disk 1",
+      "drive": "fdb",
+      "software": "norton-commander/5x",
+      "url": "https://archive.org/download/norton-commander-5.51-3.5/Norton%20Commander%205.51%20%283.5%29.zip",
+      "sha256": "9f3f46b8587b90cb4a86c5d3281956223af1cc5f405ae90b34c150aebc9acca4",
+      "member": "Norton Commander 5.51 (3.5)/disk01.img",
+      "archive": "zip"
+    },
+    {
+      "name": "Norton Commander 5.51 disk 2",
+      "drive": "fdb",
+      "software": "norton-commander/5x",
+      "url": "https://archive.org/download/norton-commander-5.51-3.5/Norton%20Commander%205.51%20%283.5%29.zip",
+      "sha256": "9f3f46b8587b90cb4a86c5d3281956223af1cc5f405ae90b34c150aebc9acca4",
+      "member": "Norton Commander 5.51 (3.5)/disk02.img",
+      "archive": "zip"
+    },
+    {
+      "name": "Norton Commander 5.51 disk 3",
+      "drive": "fdb",
+      "software": "norton-commander/5x",
+      "url": "https://archive.org/download/norton-commander-5.51-3.5/Norton%20Commander%205.51%20%283.5%29.zip",
+      "sha256": "9f3f46b8587b90cb4a86c5d3281956223af1cc5f405ae90b34c150aebc9acca4",
+      "member": "Norton Commander 5.51 (3.5)/disk03.img",
+      "archive": "zip"
+    },
+    {
+      "name": "Norton Utilities 8.0 disk 1",
+      "drive": "fdb",
+      "software": "norton-utilities/80",
+      "url": "https://archive.org/download/the-norton-utilities-for-windows-dos-v8.0/The%20Norton%20Utilities%20%5BV8.0%5D.7z",
+      "sha256": "9b040689760c3f54bd1b04bddc8df5166d3517fe3e6f4fdbe6bb0979838df81f",
+      "member": "norton1.IMA"
+    },
+    {
+      "name": "Norton Utilities 8.0 disk 2",
+      "drive": "fdb",
+      "software": "norton-utilities/80",
+      "url": "https://archive.org/download/the-norton-utilities-for-windows-dos-v8.0/The%20Norton%20Utilities%20%5BV8.0%5D.7z",
+      "sha256": "9b040689760c3f54bd1b04bddc8df5166d3517fe3e6f4fdbe6bb0979838df81f",
+      "member": "norton2.IMA"
+    },
+    {
+      "name": "Norton Utilities 8.0 disk 3",
+      "drive": "fdb",
+      "software": "norton-utilities/80",
+      "url": "https://archive.org/download/the-norton-utilities-for-windows-dos-v8.0/The%20Norton%20Utilities%20%5BV8.0%5D.7z",
+      "sha256": "9b040689760c3f54bd1b04bddc8df5166d3517fe3e6f4fdbe6bb0979838df81f",
+      "member": "norton3.IMA"
+    },
+    {
+      "name": "Norton Utilities 8.0 disk 4",
+      "drive": "fdb",
+      "software": "norton-utilities/80",
+      "url": "https://archive.org/download/the-norton-utilities-for-windows-dos-v8.0/The%20Norton%20Utilities%20%5BV8.0%5D.7z",
+      "sha256": "9b040689760c3f54bd1b04bddc8df5166d3517fe3e6f4fdbe6bb0979838df81f",
+      "member": "norton4.IMA"
+    },
+    {
+      "name": "Norton Commander for Windows disk 1",
+      "drive": "fdb",
+      "software": "norton-commander/windows",
+      "url": "https://archive.org/download/norton_commander_for_windows_95_nt_floppies_english/norton95_1.img",
+      "sha256": "068324e7f75bc3a0c1756a15c604ea774bae484e1925340992c6ca2a54a564a8"
+    },
+    {
+      "name": "Norton Commander for Windows disk 2",
+      "drive": "fdb",
+      "software": "norton-commander/windows",
+      "url": "https://archive.org/download/norton_commander_for_windows_95_nt_floppies_english/norton95_2.img",
+      "sha256": "1650fa260743f8c54b22d76bbce756e02ce76395db7eaef60778cea90d15fbc1"
+    },
+    {
+      "name": "Norton Navigator 95 CD",
+      "drive": "cdrom",
+      "software": "norton-navigator",
+      "url": "https://archive.org/download/symantec-norton-navigator-for-windows-95/symantec-norton-navigator-for-windows-95.iso",
+      "sha256": "347034266a58d68e69cb5d0460092018c1d35bcee9e35d09c848b1134d7e16e3"
+    },
+    {
+      "name": "Norton Backup 3.0 disk 1",
+      "drive": "fdb",
+      "software": "norton-backup/windows",
+      "url": "https://archive.org/download/norton-backup-win-3.0/NortonBackupWin1of2.img.dd",
+      "sha256": "bf15876194e49589a7322c951be9cc5032cbefdad280081efb41e2958d38d4b5"
+    },
+    {
+      "name": "Norton Backup 3.0 disk 2",
+      "drive": "fdb",
+      "software": "norton-backup/windows",
+      "url": "https://archive.org/download/norton-backup-win-3.0/NortonBackupWin2of2.img.dd",
+      "sha256": "d085eb20e9c44b508056896d4976475cc5e802a977c55628fe81325f4500a146"
+    },
+    {
+      "name": "Norton Ghost 2001 CD",
+      "drive": "cdrom",
+      "software": "norton-ghost/2001",
+      "url": "https://archive.org/download/nortonghost_202606/NORTONGHOST.ISO",
+      "sha256": "90945dc6595dab85570acbd2515f129c7fac80c61512fae7a76b586e09b3f5d5"
     }
   ],
   "win95": [

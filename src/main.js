@@ -322,6 +322,7 @@ async function player(exhibit) {
     const installer = desktopFirst && new URLSearchParams(location.search).get('install') === '1';
     const installerBase = installer && exhibit.id === 'geos' ? media['msdos-330']?.find(item => item.drive === 'hda') : undefined;
     const installed = owned.some(item => item.drive === 'hda');
+    const systemDisks = owned.filter(item => item.drive === 'hda' && libraryLink(item));
     const hasInstaller = owned.some(item => ['fda', 'cdrom'].includes(item.drive));
     const installerOnly = desktopFirst && !installer && !installed && hasInstaller;
     const libraryEntries = library.filter(item => isCustom || suggested.some(software => software.source === item.software));
@@ -344,6 +345,8 @@ async function player(exhibit) {
     const bootOptions = canBoot ? drawer('Boot options', `<form id="boot-options">
         <fieldset><legend class="sr-only">Boot configuration</legend>
         ${savedHD ? '<label class="check-label"><input type="checkbox" name="savedHD"> Attach Saved HD</label>' : ''}
+        ${!installer && systemDisks.length > 1 ? `<label>System disk <select name="systemDisk">${systemDisks.map(item =>
+            `<option value="${escape(item.sha256)}">${escape(item.name)}</option>`).join('')}</select></label>` : ''}
         ${isCustom ? `<label>RAM <select name="ram">${[8,16,32,64,128,256,512].map(value => `<option ${value === 64 ? 'selected' : ''}>${value}</option>`).join('')}</select> MiB</label>
         <label>Blank disk <select name="disk"><option value="0">None</option>${[64,128,256,512,1024,2048,4096].map(value => `<option value="${value}" ${value === 128 ? 'selected' : ''}>${value} MiB</option>`).join('')}</select></label>` : ''}
         <label>Hard disk image <input type="file" name="hda" accept=".img,.raw"></label>
@@ -365,6 +368,7 @@ async function player(exhibit) {
     const about = drawer('Machine details', `${isCustom ? '' : `<span class="status ${kind}">${label}</span>`}
         <p>${escape(exhibit.description || 'Configure an x86 PC and boot it from your own media.')}</p>
         ${profile(exhibit)}
+        ${systemDisks[0]?.dosDevices ? '<p>The prepared DOS disk loads a PS/2 mouse driver and mounts the Library CD as E:.</p>' : ''}
         ${exhibit.source ? `<a href="${hostname + exhibit.source}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
     const pcemNetwork = Boolean(alternate.url) && ['os2-13', 'os2-warp3', 'os2-warp4'].includes(exhibit.id);
     const network = canBoot || pcemNetwork ? drawer('Network', `

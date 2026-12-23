@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -249,6 +250,36 @@ def external_entry(media, exhibit, spec, base, cache):
             shutil.copyfile(source, tree / name)
             subprocess.run(["xorriso", "-as", "mkisofs", "-iso-level", "1", "-o", wrapped, tree], check=True)
             source = wrapped
+        if spec.get("wrap") == "floppy-1440k-zip":
+            if spec["drive"] not in {"fda", "fdb"}:
+                raise ValueError("Floppy wrapping requires a floppy drive entry")
+            files = scratch / "files"
+            files.mkdir()
+            exclude = set(spec.get("exclude", []))
+            with ZipFile(source) as archive:
+                for item in archive.infolist():
+                    if item.filename in exclude:
+                        continue
+                    name = item.filename.upper()
+                    if not re.fullmatch(r"[A-Z0-9_]{1,8}(\.[A-Z0-9_]{1,3})?", name):
+                        raise ValueError(f"{item.filename}: expected a flat ZIP with DOS 8.3 filenames")
+                    staged = files / name
+                    with archive.open(item) as stream, staged.open("xb") as output:
+                        config = spec.get("replaceText", {}).get(item.filename)
+                        if config:
+                            content = stream.read().decode("ascii")
+                            if not config["from"] or config["from"] not in content:
+                                raise ValueError(f"{item.filename}: expected original configuration text")
+                            output.write(content.replace(config["from"], config["to"]).encode("ascii"))
+                        else:
+                            shutil.copyfileobj(stream, output)
+                    os.utime(staged, (567993600, 567993600))
+            wrapped = scratch / "software.img"
+            with wrapped.open("wb") as floppy:
+                floppy.truncate(1440 * 1024)
+            subprocess.run(["mkfs.fat", "--invariant", "-F", "12", wrapped], check=True)
+            subprocess.run(["mcopy", "-m", "-i", wrapped, *sorted(files.iterdir()), "::"], check=True)
+            source = wrapped
         if spec.get("wrap") == "floppy-360k":
             if spec["drive"] not in {"fda", "fdb"}:
                 raise ValueError("Floppy wrapping requires a floppy drive entry")
@@ -292,6 +323,8 @@ def external_entry(media, exhibit, spec, base, cache):
             subprocess.run(["qemu-img", "convert", "-f", spec["format"], "-O", "raw", source, converted], check=True)
             source = converted
         entry = add_media(media, source, spec["name"], spec["drive"])
+        if spec.get("dosDevices") is True and spec["drive"] == "hda":
+            entry["dosDevices"] = True
         if "readChunkSize" in spec:
             chunk = spec["readChunkSize"]
             if (type(chunk) is not int or chunk not in {8192, 262144}

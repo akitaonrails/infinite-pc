@@ -21,6 +21,7 @@ Use [the example manifest](../deploy/examples/private-media.json) as a template.
 - WinWorld's [robots.txt](https://winworldpc.com/robots.txt) disallows automated requests under its download path. Obtain the chosen archive through the release page and save it in `downloads/<release>/`. Add one manifest entry per floppy or CD. The remaining extraction, hashing, and staging steps are scripted.
 - Add `member` for a specific file in a ZIP or 7z archive. Specify an exact member name. To package a loose executable into a mountable CD, use `wrap: "iso"` and a DOS-compatible `filename`. This requires `xorriso`.
 - Use `wrap: "floppy-360k"` and an 8.3 `filename` to stage a small DOS utility on a FAT12 floppy. This requires dosfstools and mtools.
+- Use `wrap: "floppy-1440k-zip"` for a flat ZIP with DOS 8.3 names. Use `exclude` to omit redundant files and `replaceText` to set a plain-text configuration file’s guest paths. The Print Shop entry shows both options.
 - Set `format` to a `qemu-img` input format such as `vpc` for VHD or `qcow2` to convert a non-raw hard disk during import.
 
 ```sh
@@ -123,6 +124,18 @@ python3 scripts/dos330.py --base formatted.img --output msdos330.img disk1.img d
 ```
 
 Add `msdos330.img` as an `hda` entry under `msdos-330` in the private manifest. Verify it boots to `C:\>` without either floppy. Keep the application disks in the software library so visitors can install them into personal storage.
+
+## Prepare DOS mouse and CD-ROM support
+
+Run `python3 scripts/dos-devices.py BASE.img PREPARED.img --cache "$root/web/downloads"` on the installed MS-DOS 3.30 or 6.22 disk. The script downloads pinned CuteMouse, XCDROM, and SHSUCDX packages, then adds their startup commands to a copy of the disk.
+
+Register both copies under the same exhibit ID. Put the prepared disk first and set `"dosDevices": true` on that entry. Keep the original disk and its original digest as a second entry so users can select it in **Boot options → System disk** and reopen their saved changes. List the prepared-disk manifest before the archived collection manifest.
+
+Prepare the collection with `--workbench` to mount the Library CD on startup. In DOS, run `DIR E:` to check the CD. Click the guest screen to capture the mouse and press Esc to release it. QEMM is available as an optional installer for compatible guests.
+
+## Add The Newsroom Pro
+
+Save the 1989 DOS archive from WinWorld as `web/downloads/publishing/newsroom-pro.7z` inside the private collection. Add its four `Images/Disk01.img` through `Images/Disk04.img` members in order to a private manifest under `library`. Use `springboard-the-newsroom/pro-1989` as the software key and `fdb` as the media type. The drawer lets users mount and swap all four disks in either drive. [WinWorld’s 1989 release](https://winworldpc.com/product/springboard-the-newsroom/pro-1989)
 
 ## Reuse an 86Box-Enhanced master
 

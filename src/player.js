@@ -252,7 +252,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         serial(async () => {
             if (emulator) return;
             const selected = Object.fromEntries(new FormData(form));
-            const master = !installer && entries.find(item => item.drive === 'hda');
+            const master = !installer && entries.find(item =>
+                item.drive === 'hda' && (!selected.systemDisk || item.sha256 === selected.systemDisk));
             const baseDisk = master || installerBase || blank[selected.disk || exhibit.disk];
             const hda = selected.hda?.size ? localImage(selected.hda, 'hda') : foundImage(baseDisk);
             const shared = selected.savedHD ? workbench.savedHD : undefined;
@@ -263,7 +264,9 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             const bootFloppy = attachInstallerMedia && entries.find(item => item.drive === 'fda');
             const floppy = selected.fda?.size ? localImage(selected.fda, 'fda')
                 : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
-            const bundledCD = attachInstallerMedia && entries.find(item => item.drive === 'cdrom');
+            const bundledCD = master?.dosDevices && !selected.hda?.size && selected.boot !== 'cdrom'
+                ? workbench.libraryCD
+                : attachInstallerMedia && entries.find(item => item.drive === 'cdrom');
             const cd = selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
             if (powerButton) powerButton.disabled = true;
             text('Starting virtual PC…');
