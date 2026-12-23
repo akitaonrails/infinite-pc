@@ -66,7 +66,8 @@ async function exportRemoteDisk(entry, blocks, file = 'personal-disk.img') {
 }
 
 export function attachPlayer(root, exhibit, entries, blank, workbench) {
-    const form = root.querySelector('form');
+    const form = root.querySelector('#boot-options');
+    const powerButton = root.querySelector('.monitor-power');
     const screen = root.querySelector('.guest-screen');
     const controls = root.querySelectorAll('[data-runtime]');
     const status = root.querySelector('[role=status]');
@@ -143,7 +144,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
                 : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
             const bundledCD = entries.find(item => item.drive === 'cdrom');
             const cd = selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
-            form.querySelector('button[type=submit]').disabled = true;
+            powerButton.disabled = true;
             text('Starting virtual PC…');
             originDisk = selected.hda?.size ? null : master || blank[selected.disk || exhibit.disk];
             const diskIdentity = originDisk?.sha256;
@@ -203,6 +204,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
                 displayMounted('cdrom', selected.cdrom?.size ? selected.cdrom.name : bundledCD?.name);
                 root.querySelector('.power').classList.add('lit');
                 form.querySelector('fieldset').disabled = true;
+                powerButton.textContent = 'Powered on';
+                form.closest('.media-tray').querySelector('details').open = false;
                 update(true);
                 for (const control of root.querySelectorAll('[data-saved-hd]')) control.disabled = !savedDrive;
                 const savedStatus = root.querySelector('[data-saved-status]');
@@ -215,7 +218,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
                 await emulator?.destroy().catch(() => {});
                 emulator = undefined;
                 releaseLocks();
-                form.querySelector('button[type=submit]').disabled = false;
+                powerButton.disabled = false;
                 throw error;
             }
         });

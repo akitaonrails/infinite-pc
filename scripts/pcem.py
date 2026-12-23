@@ -29,12 +29,12 @@ ROMS = {
 }
 
 PROFILES = {
-    "pcdos-100": ("IBM PC DOS 1.00", "ibmpc", 256, "mda", 1, False),
-    "pcdos-200": ("IBM PC DOS 2.00", "ibmxt", 256, "cga", 1, False),
-    "os2-debugger": ("IBM OS/2 1.0 Debugger", "ibmat", 1024, "ega", 2, False),
-    "os2-13": ("IBM OS/2 1.30", "ibmat", 8192, "vga", 5, True),
-    "os2-warp3": ("IBM OS/2 Warp 3", "ami486", 32768, "vga", 5, True),
-    "os2-warp4": ("IBM OS/2 Warp 4", "p55tvp4", 65536, "vga", 5, True),
+    "pcdos-100": ("IBM PC DOS 1.00", "ibmpc", 256, "mda", 1, False, 0),
+    "pcdos-200": ("IBM PC DOS 2.00", "ibmxt", 256, "cga", 1, False, 0),
+    "os2-debugger": ("IBM OS/2 1.0 Debugger", "ibmat", 1024, "ega", 2, False, 0),
+    "os2-13": ("IBM OS/2 1.30", "ibmat", 4096, "vga", 5, True, 1),
+    "os2-warp3": ("IBM OS/2 Warp 3", "ami486", 32768, "vga", 5, True, 10),
+    "os2-warp4": ("IBM OS/2 Warp 4", "p55tvp4", 65536, "vga", 5, True, 7),
 }
 
 WEB_FILES = ("index.html", "coi-sw.js", "css", "js", "pcem")
@@ -55,16 +55,59 @@ def load_upstream(checkout):
     git("-c", "advice.detachedHead=false", "checkout", "--quiet", "--detach", REVISION, cwd=checkout)
 
 
-def at_cmos():
-    """IBM AT setup for a 1 MiB EGA machine with two 1.2 MB floppies."""
+def at_cmos(floppies, extended, *, disk_type=0, fpu=False):
+    """Build the common AT CMOS fields used across the three firmware families."""
     cmos = bytearray(128)
-    cmos[0x0D] = 0x80
-    cmos[0x10] = 0x22
-    cmos[0x14] = 0x41
-    struct.pack_into("<HH", cmos, 0x15, 640, 384)
+    cmos[0x0A:0x0E] = bytes((0x26, 0x02, 0, 0x80))
+    cmos[0x10] = floppies
+    cmos[0x12] = 0xF0 if disk_type else 0
+    cmos[0x14] = 0x43 if fpu else 0x41
+    struct.pack_into("<HH", cmos, 0x15, 640, extended)
+    cmos[0x19] = disk_type
+    struct.pack_into("<H", cmos, 0x30, extended)
+    cmos[0x32] = 0x20
+    return seal_cmos(cmos)
+
+
+def seal_cmos(cmos):
     struct.pack_into(">H", cmos, 0x2E, sum(cmos[0x10:0x2E]))
-    struct.pack_into("<H", cmos, 0x30, 384)
     return cmos
+
+
+def ami_cmos():
+    """ALi M1429 AMIBIOS setup defaults with the 504 MiB IDE disk detected."""
+    cmos = at_cmos(0x44, 31744, disk_type=47, fpu=True)
+    cmos[0x11], cmos[0x13] = 0xBB, 0xBC
+    # Standard Setup's type 47 parameters are 1024 cylinders, 16 heads,
+    # no write precompensation, landing cylinder 1024 and 63 sectors.
+    cmos[0x1B:0x24] = bytes.fromhex("00 04 10 ff ff 08 00 04 3f")
+    cmos[0x2D] = 0x1F
+    # Advanced CMOS and chipset setup values saved by this pinned ROM.
+    cmos[0x32:0x60] = bytes.fromhex(
+        "19 f3 00 0f 01 80 00 00 00 00 00 00 03 b6"
+        "20 0a 10 1f 0f 00 0f 69 01 08 40 00 00 00 00 00"
+        "21 00 64 5b 88 65 00 30 00 00 00 00 00 00 00 00"
+    )
+    cmos[0x61:] = b"\xff" * (len(cmos) - 0x61)
+    return seal_cmos(cmos)
+
+
+def firmware(exhibit):
+    if exhibit == "os2-debugger":
+        return "at", at_cmos(0x22, 384)
+    if exhibit == "os2-13":
+        return "at", at_cmos(0x44, 3456, disk_type=2)
+    if exhibit == "os2-warp3":
+        return "ami486", ami_cmos()
+    if exhibit == "os2-warp4":
+        cmos = at_cmos(0x44, 64512, disk_type=47, fpu=True)
+        # Award setup captured with the onboard floppy controller enabled,
+        # A: before C: in the boot order and the primary IDE disk on Auto.
+        cmos[0x26:0x2E] = bytes.fromhex("20 08 10 ff ff 1f 08 3f")
+        cmos[0x33] = 0x80
+        cmos[0x3D:0x43] = bytes.fromhex("9b 00 18 00 04 01")
+        return "p55tvp4", seal_cmos(cmos)
+    return None
 
 
 def prepare(checkout, runtime, roms):
@@ -99,18 +142,27 @@ def prepare(checkout, runtime, roms):
             raise ValueError(f"{path}: expected {size} bytes")
         atomic_write(destination / "roms" / target, lambda handle: handle.write(data))
 
-    for exhibit, (name, machine, ram, video, floppy, hard_disk) in PROFILES.items():
+    for exhibit, (name, machine, ram, video, floppy, hard_disk, cpu) in PROFILES.items():
         profile = {
             "version": 1, "name": name, "machine": machine, "mem_kb": ram, "gfxcard": video,
-            "cpu_manufacturer": 0, "cpu": 0, "fpu": "none", "netcard": "", "net_mode": "off",
+            "cpu_manufacturer": 0, "cpu": cpu, "fpu": "none", "netcard": "", "net_mode": "off",
             "fdd": [{"type": floppy}, {"type": floppy}],
             "hdd_controller": "ide" if hard_disk else "none",
-            "cdrom": {"enabled": hard_disk, "channel": 2},
-            "mouse_type": 3 if hard_disk else 0,
+            "cdrom": {"enabled": exhibit.startswith("os2-warp"), "channel": 2},
+            "mouse_type": 3 if machine == "p55tvp4" else 0,
         }
-        if exhibit == "os2-debugger":
-            atomic_write(destination / "profiles" / "at-debugger.nvr", lambda handle: handle.write(at_cmos()))
-            profile["nvr"] = [{"name": "web.at.nvr", "url": "at-debugger.nvr"}]
+        if nvram := firmware(exhibit):
+            model, data = nvram
+            filename = f"{exhibit}.nvr"
+            atomic_write(destination / "profiles" / filename, lambda handle: handle.write(data))
+            profile["nvr"] = [{"name": f"web.{model}.nvr", "url": filename}]
+        if exhibit == "os2-13":
+            # IBM AT BIOS drive type 2 (ST-225).
+            geometry = {"cylinders": 615, "heads": 4, "sectors": 17}
+            disk_size = 615 * 4 * 17 * 512
+            disk_name = "at-type-2.img"
+            atomic_write(destination / "profiles" / disk_name, lambda handle: handle.truncate(disk_size))
+            profile["hdd"] = [geometry]
         atomic_write(destination / "profiles" / f"{exhibit}.json",
                      lambda handle: handle.write(json.dumps(profile, indent=2).encode()))
     atomic_write(destination / "index.json", lambda handle: handle.write(json.dumps(list(PROFILES)).encode()))

@@ -1,0 +1,14 @@
+html, body { background: #141b17; overflow: hidden; }
+#sidebar, #statusbar, #welcome, #capture-hint { display: none !important; }
+#display-wrap { background: #141b17; container-type: size; }
+#screen {
+    width: min(100cqw, 133.33cqh);
+    height: min(100cqh, 75cqw);
+    max-width: none;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+}
+#boot-overlay { background: #141b17; }
+#toasts { max-width: calc(100% - 24px); }
+.toast:not(.error):not(.err) { display: none; }

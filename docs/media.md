@@ -48,7 +48,13 @@ python3 scripts/media.py \
 python3 scripts/pcem.py --roms "$root/roms" --runtime "$root/web/private/runtime"
 ```
 
-Run the browser checks with both paths pointed at the private collection. For PCem, start the exhibit through its **Power on in PCem** button. On the early PCs, the original POST and memory checks take time. On a new Warp installation, follow the BIOS prompts and use PCem's **Media** menu to swap floppies. Use the disk download in the same menu to retain PCem changes. PCem starts the next session from the staged master.
+Run the browser checks with both paths pointed at the private collection. Select **Power on** on the exhibit's CRT. The original POST and memory checks can take time.
+
+For Warp 3, the AMI CMOS preset declares two 1.44 MB drives and the bundled 504 MiB IDE disk as type 47, with 1024 cylinders, 16 heads, and 63 sectors. The installation floppy and CD are mounted at power-on. When the installer requests Diskette 1, choose it in **Floppy A** under **Disk drives**, click the display, and press Enter. The same controls mount or eject local images.
+
+The PCem provisioner writes model-specific CMOS alongside the profiles. The Warp 4 preset enables the ASUS motherboard’s onboard floppy controller and leaves IDE detection on Auto. [ASUS P/I-P55TVP4 manual](https://dlcdnets.asus.com/pub/ASUS/mb/sock7/430vx/p55tvp4/p55tvp4-233.pdf#page=44). The IBM PC and XT use hardware configuration switches instead. Re-run `scripts/pcem.py` when deploying a profile change. If you substitute a disk with different geometry, update the matching BIOS and profile settings together.
+
+PCem starts each session from the staged disk. To retain your changes, select **Export session** under **PCem tools** before powering off. The export writes the machine profile, CMOS, and merged disk images to a folder using a browser that supports directory selection.
 
 The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOADDSKF floppies to raw media. It also extracts the Windows 95 guest disk from a pinned Debian package using `ar` and `tar`. It does not install or execute the package. Require the source checksum for archive imports you intend to reproduce.
 

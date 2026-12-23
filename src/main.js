@@ -149,44 +149,73 @@ function profile(exhibit) {
         <p>${escape(exhibit.note)}</p></div>`;
 }
 
+function monitor(contents, power) {
+    return `<div class="crt"><div class="bezel">${contents}</div>
+        <div class="crt-bottom"><span class="crt-brand">INFINITE PC</span><span class="crt-vents" aria-hidden="true"></span>
+            <div class="crt-switch"><span class="power" aria-hidden="true"></span>${power}</div></div></div>`;
+}
+
+function playerControls(powerOff = false) {
+    return `<div class="player-actions">
+        <button class="button" data-runtime disabled data-action="pause">Pause</button>
+        <button class="button" data-runtime disabled data-action="restart">Restart</button>
+        <button class="button" data-runtime disabled data-action="fullscreen">Fullscreen</button>
+        ${powerOff ? '<button class="button" data-runtime disabled data-action="stop">Power off</button>' : ''}
+    </div><p class="player-status" role="status">PC powered off.</p>`;
+}
+
 async function pcemPanel(exhibit, owned, entries) {
     const runtime = '/runtime/pcem/';
-    let supported = false;
     try {
         const response = await fetch(runtime + 'index.json');
-        supported = response.ok && (await response.json()).includes(exhibit.id);
-    } catch { /* Optional private runtime. */ }
-    if (!supported) {
-        return '<p class="notice">This machine uses PCem. Its firmware and player are available on a prepared private deployment.</p>';
+        if (!response.ok || !(await response.json()).includes(exhibit.id)) throw new Error();
+    } catch {
+        return { html: '<p class="notice">This machine uses PCem. Its firmware and player are available on a prepared private deployment.</p>' };
     }
-    const safe = libraryLink;
-    const params = new URLSearchParams({ system: `${runtime}profiles/${exhibit.id}.json` });
     const boot = owned.find(item => item.drive === 'hda');
-    const floppy = owned.find(item => item.drive === 'fda');
+    const floppy = !boot && owned.find(item => item.drive === 'fda');
     const optical = owned.find(item => item.drive === 'cdrom');
+    const params = new URLSearchParams({ system: `${runtime}profiles/${exhibit.id}.json` });
     const disk = boot || media.blank?.[exhibit.disk];
-    if (safe(disk)) params.set('disk', disk.url);
-    if (!boot && safe(floppy)) params.set('fd', floppy.url);
-    if (safe(optical)) params.set('cd', optical.url);
-    if (!safe(boot) && !safe(floppy) && !safe(optical)) params.set('autostart', '0');
-    const removable = entries.filter(entry => entry.drive !== 'hda' && safe(entry));
-    const programs = removable.filter(entry => entry.drive === 'fdb');
-    return `<section class="panel pcem-setup"><h2>PCem player</h2>
-        <p>PCem runs the original BIOS startup checks. Use its Media menu to swap images or export your session's disk writes.</p>
-        <form action="${runtime}index.html">
-            <fieldset><legend class="sr-only">PCem media</legend>
-            ${[...params].map(([name, value]) => `<input type="hidden" name="${name}" value="${escape(value)}">`).join('')}
-            ${programs.length ? `<label>Program disk in drive B:
-                <select name="fd2"><option value="">Empty</option>${programs.map(entry =>
-                    `<option value="${entry.url}">${escape(entry.name)}</option>`).join('')}</select>
-                </label>` : ''}
-            <button class="button primary" type="submit">${params.has('autostart') ? 'Open PCem setup' : 'Power on in PCem'} →</button>
-            </fieldset>
-        </form>
-        ${removable.length ? `<h3>Download removable media</h3><div class="media-buttons">${removable.map(entry =>
-            `<a class="button small" download href="${entry.url}">${escape(entry.name)}</a>`).join('')}</div>` : ''}
-        <p class="pcem-source"><a href="${runtime}source.tar.gz">PCem source</a></p>
-    </section>`;
+    for (const [name, item] of [['disk', disk], ['fd', floppy], ['cd', optical]]) {
+        if (libraryLink(item)) params.set(name, item.url);
+    }
+    if (exhibit.id === 'os2-13' && !libraryLink(boot)) params.set('disk', runtime + 'profiles/at-type-2.img');
+    const url = runtime + 'index.html?' + params;
+    if (!params.has('fd') && !params.has('cd') && !libraryLink(boot)) {
+        return { html: `<p class="notice">Add boot media to this exhibit in <a href="${escape(url + '&autostart=0')}">PCem setup</a>.</p>` };
+    }
+    const diskDrives = [['fda', 'Floppy A:', floppy], ['fdb', 'Floppy B:']];
+    if (exhibit.id.startsWith('os2-warp')) diskDrives.push(['cdrom', 'CD-ROM', optical]);
+    const floppyEntries = entries.filter(item => ['fda', 'fdb'].includes(item.drive) && libraryLink(item));
+    const cdEntries = entries.filter(item => item.drive === 'cdrom' && libraryLink(item));
+    const html = `<div class="player-grid"><div>
+        ${monitor('<div class="guest-screen pcem-screen"></div>',
+            '<button class="button primary monitor-power" type="button" data-power>Power on</button>')}
+        ${playerControls(true)}
+    </div><section class="panel media-tray"><h2>Disk drives</h2>
+        ${!boot && exhibit.id.startsWith('os2-warp') ?
+            '<p>When the installer asks for Diskette 1, select it in Floppy A, then click the screen and press Enter.</p>' : ''}
+        ${diskDrives.map(([drive, label, initial]) => `<div class="drive" data-pcem-drive="${drive}">
+            <div><strong>${label}</strong><span data-mounted="${drive}">${initial ? escape(initial.name) : 'Empty'}</span></div>
+            <div class="drive-actions">
+                <label class="sr-only" for="pcem-${drive}">Choose image for ${label}</label>
+                <select id="pcem-${drive}" data-runtime disabled>
+                    <option value="">Choose a disk image…</option>
+                    ${(drive === 'cdrom' ? cdEntries : floppyEntries).map(item =>
+                        `<option value="${entries.indexOf(item)}">${escape(item.name)}</option>`).join('')}
+                </select>
+                <label class="file-label"><span class="sr-only">Open a local image for ${label}</span>
+                    <input type="file" accept="${drive === 'cdrom' ? '.iso' : '.img,.ima,.dsk'}" data-runtime disabled></label>
+                <button class="button small" type="button" data-eject data-runtime disabled>Eject</button>
+            </div></div>`).join('')}
+        <details class="more-options"><summary>PCem tools</summary><p>
+            <button class="button small" type="button" data-runtime disabled data-action="export-pcem">Export session</button></p><p>
+            <a href="${escape(url + '&autostart=0')}" target="_blank" rel="noopener">Open PCem setup ↗</a> ·
+            <a href="${runtime}source.tar.gz">PCem source</a></p>
+        </details>
+    </section></div>`;
+    return { html, url, initial: { fda: floppy?.name, cdrom: optical?.name } };
 }
 
 async function player(exhibit) {
@@ -199,34 +228,33 @@ async function player(exhibit) {
     const entries = [...owned.filter(item => !libraryEntries.some(media => media.url === item.url)), ...libraryEntries];
     const [label, kind] = state(exhibit);
     const alternate = exhibit.engine === 'pcem' ? await pcemPanel(exhibit, owned, entries)
-        : '<p class="notice">This exhibit needs a different emulator. Its history and software selection are available below.</p>';
+        : { html: '<p class="notice">This exhibit needs a different emulator. Its history and software selection are available below.</p>' };
     layout(`<div class="page-top"><a href="/">← All operating systems</a>
         <h1>${escape(exhibit.name)}</h1>${isCustom ? '' : `<span class="status ${kind}">${label}</span>`}
         <p>${escape(exhibit.description || 'Configure an x86 PC and boot it from your own media.')}</p></div>
     <section id="player">
     ${canBoot ? `<div class="player-grid"><div>
-        <div class="crt"><div class="bezel"><div class="guest-screen" tabindex="0" aria-label="Virtual PC screen">
+        ${monitor(`<div class="guest-screen" tabindex="0" aria-label="Virtual PC screen">
             <div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas hidden></canvas>
-        </div></div><div class="crt-bottom"><span>INFINITE PC</span><span class="power" aria-hidden="true"></span></div></div>
-        <div class="player-actions"><button class="button" data-runtime disabled data-action="pause">Pause</button>
-            <button class="button" data-runtime disabled data-action="restart">Restart</button>
-            <button class="button" data-runtime disabled data-action="fullscreen">Fullscreen</button></div>
-        <p class="player-status" role="status">PC powered off.</p>
-    </div><div class="panel"><h2>Power &amp; setup</h2><form>
+        </div>`, '<button type="submit" form="boot-options" class="button primary monitor-power">Power on</button>')}
+        ${playerControls()}
+    </div><aside><section class="panel media-tray"><h2>Boot options</h2><form id="boot-options">
         <fieldset><legend class="sr-only">Boot configuration</legend>
+        ${savedHD ? '<label class="check-label"><input type="checkbox" name="savedHD"> Attach Saved HD</label>' : ''}
+        <details class="more-options" ${isCustom || !owned.length ? 'open' : ''}>
+        <summary>${isCustom ? 'Configure your PC' : 'Change startup disks'}</summary>
         ${isCustom ? `<label>RAM <select name="ram">${[8,16,32,64,128,256,512].map(value => `<option ${value === 64 ? 'selected' : ''}>${value}</option>`).join('')}</select> MiB</label>
         <label>Blank disk <select name="disk"><option value="0">None</option>${[64,128,256,512,1024,2048,4096].map(value => `<option value="${value}" ${value === 128 ? 'selected' : ''}>${value} MiB</option>`).join('')}</select></label>` : ''}
         <label>Hard disk image <input type="file" name="hda" accept=".img,.raw"></label>
         <label>Boot floppy <input type="file" name="fda" accept=".img,.ima,.dsk"></label>
         <label>Boot CD <input type="file" name="cdrom" accept=".iso"></label>
-        ${savedHD ? '<label class="check-label"><input type="checkbox" name="savedHD"> Attach Saved HD</label>' : ''}
         <label>Try booting from <select name="boot">${[['auto','Automatic'],['fda','Floppy first'],['cdrom','CD first'],['hda','Hard disk first']].map(([id, title]) => `<option value="${id}" >${title}</option>`).join('')}</select></label>
-        <button type="submit" class="button primary">Power on <span aria-hidden="true">→</span></button></fieldset></form></div></div>
-        <div class="workbench"><section class="panel"><h2>Removable media</h2>${drives()}
+        </details></fieldset></form></section>
+        <section class="panel media-tray"><h2>Removable media</h2>${drives()}
         ${workbench.libraryCD ? '<h3>Library CD</h3><p>Browse FreeDOS utilities and any files included by the collection operator.</p><button class="button small" data-runtime disabled data-action="library">Mount Library CD</button>' : ''}
         ${entries.some(item => item.drive !== 'hda') ? `<h3>Available images</h3><div class="media-buttons">${entries.map((item, index) => item.drive === 'hda' ? '' :
             `<button class="button small" type="button" data-runtime disabled data-action="mount" data-index="${index}">${escape(item.name)}</button>`).join('')}</div>` : ''}
-        </section><section class="panel"><h2>Personal storage</h2><p>Shut down the guest cleanly before saving or exporting its disk.</p>
+        </section></aside></div><section class="panel"><h2>Personal storage</h2><p>Shut down the guest cleanly before saving or exporting its disk.</p>
         <div class="media-buttons"><button class="button small" data-runtime disabled data-action="save">Save personal disk</button>
         <button class="button small" data-runtime disabled data-action="export-hd">Export hard disk</button>
         <button class="button small" data-runtime disabled data-action="reset">Discard saved disk</button></div>
@@ -234,13 +262,17 @@ async function player(exhibit) {
         <h3>Transfer files on B:</h3><p>Use a 1.44 MB FAT floppy to move files between the browser and the guest. Names use DOS 8.3 format.</p>
         <label>Add files to a new floppy <input type="file" multiple data-transfer data-runtime disabled></label>
         <p><button class="button small" data-runtime disabled data-action="files">List files on B:</button></p><div class="transfer-files media-buttons"></div>
-        </section></div>`
-    : alternate}
+        </section>`
+    : alternate.html}
     <section class="panel"><h2>Machine profile</h2>${profile(exhibit)}
     ${exhibit.source ? `<a href="${hostname + exhibit.source}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}</section>
-    ${suggested.length ? `<section id="software" class="software-section"><h2>Software from this era</h2><div class="grid">${suggested.map(item => softwareCard(item, entries, canBoot)).join('')}</div></section>` : ''}
+    ${suggested.length ? `<section id="software" class="software-section"><h2>Software from this era</h2><div class="grid">${suggested.map(item => softwareCard(item, entries, canBoot || Boolean(alternate.url))).join('')}</div></section>` : ''}
     </section>`, isCustom ? 'Custom PC' : '');
     document.title = `${exhibit.name} — Infinite PC`;
+    if (alternate.url) {
+        const { attachPCem } = await import('./pcem-player.js');
+        attachPCem(document.querySelector('#player'), alternate, entries);
+    }
     if (canBoot) {
         try {
             const { attachPlayer } = await import('./player.js');
