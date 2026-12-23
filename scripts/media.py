@@ -97,6 +97,15 @@ def download(name, url, digest, cache=CACHE):
         return path
 
 
+def copy_zip_member(archive, item, output):
+    if item.compress_type in {1, 6}:
+        # PKZIP's Shrink and Implode methods predate the formats supported by zipfile.
+        subprocess.run(["unzip", "-p", archive.filename, item.filename], stdout=output, check=True)
+    else:
+        with archive.open(item) as stream:
+            shutil.copyfileobj(stream, output)
+
+
 def add_media(root, source, label, drive):
     size = source.stat().st_size
     if not size or size % (2048 if drive == "cdrom" else 512):
@@ -238,19 +247,36 @@ def external_entry(media, exhibit, spec, base, cache):
                 else:
                     subprocess.run(["7z", "x", "-so", "-spd", "--", source, member], stdout=data, check=True)
             source = extracted
-        if spec.get("wrap") == "iso":
+        if spec.get("wrap") in {"iso", "iso-zip"}:
             if spec["drive"] != "cdrom":
                 raise ValueError("ISO wrapping requires a CD-ROM entry")
             tree = scratch / "content"
             tree.mkdir()
-            name = Path(spec["filename"]).name
-            if not name or name in {".", ".."}:
-                raise ValueError("Choose a guest-visible filename")
+            if spec["wrap"] == "iso-zip":
+                with ZipFile(source) as archive:
+                    for item in archive.infolist():
+                        parts = item.filename.upper().rstrip("/").split("/")
+                        if any(not re.fullmatch(r"[A-Z0-9_][A-Z0-9_-]{0,7}(\.[A-Z0-9_-]{1,3})?", part)
+                               for part in parts):
+                            raise ValueError(f"{item.filename}: expected DOS 8.3 file and directory names")
+                        target = tree.joinpath(*parts)
+                        if item.is_dir():
+                            target.mkdir(parents=True, exist_ok=True)
+                        else:
+                            target.parent.mkdir(parents=True, exist_ok=True)
+                            with target.open("xb") as output:
+                                copy_zip_member(archive, item, output)
+            else:
+                name = Path(spec["filename"]).name
+                if not name or name in {".", ".."}:
+                    raise ValueError("Choose a guest-visible filename")
+                shutil.copyfile(source, tree / name)
             wrapped = scratch / "media.iso"
-            shutil.copyfile(source, tree / name)
-            subprocess.run(["xorriso", "-as", "mkisofs", "-iso-level", "1", "-o", wrapped, tree], check=True)
+            subprocess.run(["xorriso", "-as", "mkisofs", "-iso-level", "1", "-relaxed-filenames",
+                            "--modification-date=2000010100000000", "--set_all_file_dates", "2000010100000000",
+                            "-o", wrapped, tree], check=True)
             source = wrapped
-        if spec.get("wrap") == "floppy-1440k-zip":
+        if spec.get("wrap") in {"floppy-1440k-zip", "floppy-360k-zip"}:
             if spec["drive"] not in {"fda", "fdb"}:
                 raise ValueError("Floppy wrapping requires a floppy drive entry")
             files = scratch / "files"
@@ -261,22 +287,22 @@ def external_entry(media, exhibit, spec, base, cache):
                     if item.filename in exclude:
                         continue
                     name = item.filename.upper()
-                    if not re.fullmatch(r"[A-Z0-9_]{1,8}(\.[A-Z0-9_]{1,3})?", name):
+                    if not re.fullmatch(r"[A-Z0-9_][A-Z0-9_-]{0,7}(\.[A-Z0-9_-]{1,3})?", name):
                         raise ValueError(f"{item.filename}: expected a flat ZIP with DOS 8.3 filenames")
                     staged = files / name
-                    with archive.open(item) as stream, staged.open("xb") as output:
+                    with staged.open("xb") as output:
                         config = spec.get("replaceText", {}).get(item.filename)
                         if config:
-                            content = stream.read().decode("ascii")
+                            content = archive.read(item).decode("ascii")
                             if not config["from"] or config["from"] not in content:
                                 raise ValueError(f"{item.filename}: expected original configuration text")
                             output.write(content.replace(config["from"], config["to"]).encode("ascii"))
                         else:
-                            shutil.copyfileobj(stream, output)
+                            copy_zip_member(archive, item, output)
                     os.utime(staged, (567993600, 567993600))
             wrapped = scratch / "software.img"
             with wrapped.open("wb") as floppy:
-                floppy.truncate(1440 * 1024)
+                floppy.truncate((360 if spec["wrap"] == "floppy-360k-zip" else 1440) * 1024)
             subprocess.run(["mkfs.fat", "--invariant", "-F", "12", wrapped], check=True)
             subprocess.run(["mcopy", "-m", "-i", wrapped, *sorted(files.iterdir()), "::"], check=True)
             source = wrapped

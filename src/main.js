@@ -123,12 +123,16 @@ function home(previews) {
     filter();
 }
 
+function softwareLabel(item) {
+    return item.gameYear ? `${item.gameYear} / Game / ${item.kind}` : item.kind;
+}
+
 function softwareCard(item, entries, drives) {
     const available = library.filter(media => media.software === item.source);
     const disks = available.filter(media => drives.includes(media.drive) && entries.includes(media));
     const floppies = disks.some(media => media.drive === 'fda' || media.drive === 'fdb');
     const url = archiveSource(item);
-    return `<article class="software-card"><div><span class="card-year">${escape(item.kind)}</span><h3>${escape(item.name)}</h3>
+    return `<article class="software-card"><div><span class="card-year">${escape(softwareLabel(item))}</span><h3>${escape(item.name)}</h3>
         <p>${escape(item.note)}</p></div>
         <div>${disks.length ? `<div class="software-mount">
             <label>Disk <select data-software-image data-runtime disabled>
@@ -144,7 +148,7 @@ function softwareCard(item, entries, drives) {
 }
 
 function softwareSearchText(item) {
-    return [item.name, item.kind, item.note].join(' ').toLowerCase();
+    return [item.name, softwareLabel(item), item.note].join(' ').toLowerCase();
 }
 
 function installerDisks(entries, owned) {
@@ -406,6 +410,7 @@ async function player(exhibit) {
         `<label class="drawer-search"><span class="sr-only">Search software</span>
             <input type="search" placeholder="Search software…" autocomplete="off" aria-controls="drawer-software-results">
         </label>
+        ${suggested.some(item => item.gameYear) ? '<label><input type="checkbox" data-games-only> Games only</label>' : ''}
         <p>Mount the first disk and run the installer inside the guest. When asked for another disk, use <strong>Mount next disk</strong> or choose the requested disk by name.</p>
         ${canBoot || alternate.installed ? '<p>Keep your installation by saving the personal disk under <strong>Personal storage</strong>.</p>' : ''}
         <div class="grid" id="drawer-software-results">${suggested.map(item => softwareCard(item, entries, canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || [])).join('')}</div>
@@ -426,18 +431,22 @@ async function player(exhibit) {
     const softwareDrawer = root.querySelector('#software');
     if (softwareDrawer) {
         const search = softwareDrawer.querySelector('input[type=search]');
+        const games = softwareDrawer.querySelector('[data-games-only]');
         const cards = [...softwareDrawer.querySelectorAll('.software-card')];
         const labels = suggested.map(softwareSearchText);
         const empty = softwareDrawer.querySelector('[data-software-empty]');
-        search.addEventListener('input', () => {
+        function filter() {
             const words = search.value.toLowerCase().trim().split(/\s+/);
             let matches = 0;
             cards.forEach((card, index) => {
-                card.hidden = !words.every(word => labels[index].includes(word));
+                card.hidden = (games?.checked && !suggested[index].gameYear)
+                    || !words.every(word => labels[index].includes(word));
                 if (!card.hidden) matches++;
             });
             empty.textContent = matches ? '' : 'No software matches your search.';
-        });
+        }
+        search.addEventListener('input', filter);
+        games?.addEventListener('input', filter);
     }
     document.title = `${exhibit.name} — Infinite PC`;
     function showSoftware() {
@@ -466,7 +475,7 @@ function libraryCard(item) {
     const exhibits = catalog.filter(exhibit => softwareFor(exhibit, [item]).length && state(exhibit)[1] === 'ready');
     return `<article class="software-card">
         <div>
-            <span class="card-year">${escape(item.kind)} / ${escape(item.families.join(', '))}</span>
+            <span class="card-year">${escape(softwareLabel(item))} / ${escape(item.families.join(', '))}</span>
             <h3>${escape(item.name)}</h3>
             <p>${escape(item.note)}</p>
         </div>
@@ -489,8 +498,13 @@ function softwarePage() {
         <section aria-label="Browse software">
             <div class="toolbar library-toolbar">
                 <label class="search"><span class="sr-only">Search software</span><input type="search" placeholder="Search software…"></label>
-                <label>Operating system <select><option value="">All systems</option>${families.map(name =>
+                <label>Operating system <select id="software-family"><option value="">All systems</option>${families.map(name =>
                     `<option>${escape(name)}</option>`).join('')}</select></label>
+                <label>Collection <select id="software-collection">
+                    <option value="">All software</option><option value="games">All games</option>
+                    <option value="1980">Games · 1980s</option><option value="1990">Games · 1990–1994</option>
+                    <option value="1995">Games · 1995–1999</option><option value="2000">Games · 2000 onward</option>
+                </select></label>
                 <label><input type="checkbox"> Local media only</label>
                 <span id="software-count" aria-live="polite"></span>
             </div>
@@ -500,13 +514,18 @@ function softwarePage() {
     const results = document.querySelector('#software-results');
     const count = document.querySelector('#software-count');
     const search = toolbar.querySelector('input[type=search]');
-    const family = toolbar.querySelector('select');
+    const family = toolbar.querySelector('#software-family');
+    const collection = toolbar.querySelector('#software-collection');
     const local = toolbar.querySelector('input[type=checkbox]');
     const staged = new Set(library.map(entry => entry.software));
     function filter() {
         const query = search.value.trim().toLowerCase();
+        const gameStart = Number(collection.value);
+        const gameEnd = { 1980: 1989, 1990: 1994, 1995: 1999, 2000: Infinity }[gameStart];
         const matches = titles.filter(item => (!local.checked || staged.has(item.source))
             && (!family.value || item.families.includes(family.value))
+            && (!collection.value || (item.gameYear
+                && (!gameStart || (item.gameYear >= gameStart && item.gameYear <= gameEnd))))
             && softwareSearchText(item).includes(query));
         count.textContent = `${matches.length} ${matches.length === 1 ? 'title' : 'titles'}`;
         results.innerHTML = matches.length ? matches.map(libraryCard).join('')

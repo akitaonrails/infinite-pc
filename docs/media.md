@@ -34,6 +34,22 @@ python3 scripts/media.py \
 
 Keep private objects outside the public collection. The HTTP origin can serve any object in its mounted media directory by URL, so the complete private mount must sit behind access control.
 
+## Stage the classic games collection
+
+The [games manifest](../deploy/game-media.json) adds period floppy and CD images to an existing private index. It pins the source archives and includes the release year, supported operating-system families, and guest instructions for each edition. The collection includes original shareware, demos, and preserved releases.
+
+```sh
+root=/mnt/infinite-pc-storage/infinite-pc
+python3 scripts/media.py --media "$root/web/private/media" \
+  --cache "$root/web/downloads" --update-index --manifest deploy/game-media.json
+```
+
+Install dosfstools, mtools, Info-ZIP `unzip`, and xorriso before provisioning. The manifest packs early DOS programs onto 360 KB FAT12 floppies and larger games onto ISO 9660 CDs. Source downloads are cached separately, and the provisioner publishes the index after staging every disk.
+
+Open **Software library** and use **Collection** to browse games by era. On a running exhibit, open its **Software library** drawer, enable **Games only**, and mount the game's disk. The year on a card describes the game edition. The operating-system filter describes the guest that can use the media. Copy DOS games that write files to your personal `C:` drive before running them. From the MS-DOS 6.22 exhibit, the virtual CD is normally `E:`.
+
+The collection uses preserved downloads from [RGB Classic Games](https://www.classicdosgames.com/), [DOS Games](https://dosgames.com/), and the Internet Archive’s [Age of Kings](https://archive.org/details/ao-e-2demo) and [The Conquerors](https://archive.org/details/AgeOfEmpiresIiTheConquerorsDemo) items.
+
 ## Add catalog screenshots
 
 Save a PNG from the exhibit’s bezel menu once the guest reaches its desktop or command prompt. Convert it to a 480 × 360 WebP with padding to preserve the guest’s proportions. Store it as `runtime/previews/<exhibit-id>.webp` in the same deployment tree and add the exhibit ID to the JSON array in `runtime/previews/index.json`. If the index has no entry, the catalog displays the OS family mark on the CRT. Keep private guest captures with the private runtime.
