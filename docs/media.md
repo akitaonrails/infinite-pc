@@ -95,10 +95,27 @@ PCem starts from the staged disk. On supported installed exhibits, a guest shutd
 The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOADDSKF floppies to raw media. It also extracts the Windows 95 guest disk from a pinned Debian package using `ar` and `tar`. It does not install or execute the package. Require the source checksum for archive imports you intend to reproduce.
 
 - [PCjs WordStar 3.30](https://www.pcjs.org/software/pcx86/app/other/wordstar/3.30/) records WinWorld as the source of the archived disks.
-- [Chicago Build 58s release history](https://betawiki.net/wiki/Windows_95_build_58s). The archived CD is installation media and needs a DOS boot disk with CD support.
+- With the prepared MS-DOS 6.22 disk in the private collection, **Open setup** boots DOS with the Chicago CD in E:. Switch to `E:` and run `DOSSETUP`. Use `C:\CHICAGO` as the destination. Select **Skip** if Setup asks for `_MSNET.INF`, then continue without a network adapter. [Chicago Build 58s release history](https://betawiki.net/wiki/Windows_95_build_58s), [Chicago setup notes](https://www.betaarchive.com/forum/viewtopic.php?t=45027).
 - [PCjs OS/2 debugger reference](https://www.pcjs.org/software/pcx86/sys/os2/misc/88286/)
 - [Windows 95 Electron release used for the guest disk](https://github.com/felixrieseberg/windows95/releases/tag/v2.2.2)
 - [PCem WebAssembly source and license](https://github.com/va3jfl/PCem-WebAssembly/tree/1a3c3de7eb14ea59131f9a7b02a8a7d0c8127b35)
+
+### Prepare the OS/2 1.30.2 installer
+
+Save the [IBM 1.30.2 Standard Edition archive](https://winworldpc.com/download/c394c388-c394-e280-a616-c38911c3a7ef) to the private downloads directory and set `archive` to its absolute path. The refresh boots on the AMI 486 profile with a 504 MiB IDE disk. Keep the installation diskette mounted through the first restart, then use **Disk drives → Mount next disk** as Setup requests subsequent floppies.
+
+```sh
+root=/mnt/infinite-pc-storage/infinite-pc/web/private
+jq -n --arg file "$archive" '
+  {"os2-13": [(["Install"] + [range(1;6) | "Disk0\(.)"] +
+     [range(1;5) | "Driver\(.)"])[] as $disk | {
+       name: "OS/2 1.30.2 \($disk)", drive: "fda", installerSet: "os2-1302", file: $file,
+       sha256: "f43c3dacbb1f4ab81906a25b5d7ca35ef302826640ee7b5116a75a893f8e48a6",
+       member: "IBM OS2 1.30.2 Standard Edition (3.5-1.44mb)/\($disk).img"
+     }]}' > "$root/os2-1302.json"
+python3 scripts/media.py --media "$root/media" --update-index --manifest "$root/os2-1302.json"
+python3 scripts/pcem.py --runtime "$root/runtime" --roms /mnt/infinite-pc-storage/infinite-pc/roms
+```
 
 ## Build the MS-DOS tools CDs
 

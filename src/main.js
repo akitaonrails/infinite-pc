@@ -63,7 +63,7 @@ function state(exhibit) {
     if (exhibit.engine === 'pcem' && !media[exhibit.id]?.length) return ['Private setup', 'archive'];
     if (media[exhibit.id]?.some(item => item.drive === 'hda')) return ['Ready to boot', 'ready'];
     if (media[exhibit.id]?.some(item => item.drive === 'fda' || item.drive === 'cdrom')) {
-        return exhibit.desktopFirst ? ['Installer only', 'archive'] : ['Ready to boot', 'ready'];
+        return exhibit.desktopFirst ? ['Installer only', 'installer'] : ['Ready to boot', 'ready'];
     }
     return ['Bring media', 'byo'];
 }
@@ -84,7 +84,7 @@ function exhibitCard(exhibit, previews) {
         <div><span class="card-year">${exhibit.year}</span><h3>${escape(exhibit.name)}</h3></div>
         <p>${escape(exhibit.description)}</p>
         <div class="card-bottom"><span class="status ${kind}">${label}</span>
-        <a class="button small ${kind === 'ready' ? 'primary' : ''}" href="${path}">${kind === 'ready' ? 'Open PC' : 'View exhibit'} <span aria-hidden="true">→</span></a></div>
+        <a class="button small ${kind === 'ready' ? 'primary' : ''}" href="${path}${kind === 'installer' ? '?install=1' : ''}">${kind === 'ready' ? 'Open PC' : kind === 'installer' ? 'Open setup' : 'View exhibit'} <span aria-hidden="true">→</span></a></div>
     </article>`;
 }
 
@@ -285,9 +285,12 @@ function signInHint(exhibit, bootingInstalledDisk) {
 
 async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const runtime = '/runtime/pcem/';
+    let profiles;
     try {
         const response = await fetch(runtime + 'index.json');
-        if (!response.ok || !(await response.json()).includes(exhibit.id)) throw new Error();
+        if (!response.ok) throw new Error();
+        profiles = await response.json();
+        if (!profiles.includes(exhibit.id)) throw new Error();
     } catch {
         return { html: '<p class="notice">This machine uses PCem. Its firmware and player are available on a prepared private deployment.</p>' };
     }
@@ -297,15 +300,19 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const installer = query.get('install') === '1';
     const installerOnly = exhibit.desktopFirst && !installer && !master && owned.some(item => item.drive === 'fda' || item.drive === 'cdrom');
     const boot = installer ? null : master;
-    const floppy = !boot && owned.find(item => item.drive === 'fda');
+    const refreshDisks = exhibit.id === 'os2-13' ? owned.filter(item => item.installerSet === 'os2-1302') : [];
+    const refresh = refreshDisks.length > 0 && profiles.includes('os2-1302') && (!boot || boot.size === media.blank?.[504]?.size);
+    const setupDisks = refresh ? refreshDisks : owned;
+    const floppy = !boot && setupDisks.find(item => item.drive === 'fda');
     const optical = boot ? (exhibit.id === 'os2-warp3' ? workbench.libraryCD : undefined)
         : owned.find(item => item.drive === 'cdrom');
-    const params = new URLSearchParams({ system: `${runtime}profiles/${exhibit.id}.json` });
-    const disk = boot || media.blank?.[exhibit.disk];
+    const profile = refresh ? 'os2-1302' : exhibit.id;
+    const params = new URLSearchParams({ system: `${runtime}profiles/${profile}.json` });
+    const disk = boot || media.blank?.[refresh ? 504 : exhibit.disk];
     for (const [name, item] of [['disk', disk], ['fd', floppy], ['cd', optical]]) {
         if (libraryLink(item)) params.set(name, item.url);
     }
-    if (exhibit.id === 'os2-13' && !libraryLink(boot)) params.set('disk', runtime + 'profiles/at-type-2.img');
+    if (exhibit.id === 'os2-13' && !refresh && !libraryLink(boot)) params.set('disk', runtime + 'profiles/at-type-2.img');
     const url = runtime + 'index.html?' + params;
     if (!params.has('fd') && !params.has('cd') && !libraryLink(boot)) {
         return { html: `<p class="notice">Add boot media to this exhibit in <a href="${escape(url + '&autostart=0')}">PCem setup</a>.</p>` };
@@ -334,7 +341,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
         ${boot && exhibit.id.startsWith('os2-warp') ? '<p>Open <strong>Drives → D:</strong> in OS/2 to browse the mounted CD.</p>' : ''}
         ${!boot && exhibit.id.startsWith('os2-warp') ?
             '<p>When the installer asks for Diskette 1, select it in Floppy A, then click the screen and press Enter.</p>' : ''}
-        ${installer ? installerDisks(entries, owned) : ''}
+        ${installer ? installerDisks(entries, setupDisks) : ''}
         ${diskDrives.map(([drive, label, initial]) => `<div class="drive" data-pcem-drive="${drive}">
             <div><strong>${label}</strong><span data-mounted="${drive}">${initial ? escape(initial.name) : 'Empty'}</span></div>
             <div class="drive-actions">
@@ -353,7 +360,8 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const storage = boot ? drawer('Personal storage', `<p>Changes are saved on guest shutdown. To save manually, first let the guest flush its files.</p>
         <button class="button small" type="button" data-runtime disabled data-action="save-pcem">Save personal disk</button>`) : '';
     const drawers = disks + storage + tools;
-    return { html, drawers, drives: diskDrives.map(([drive]) => drive), url, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
+    const hardware = refresh ? { machine: 'AMI 486DX2', ram: 32, disk: 504 } : {};
+    return { html, drawers, drives: diskDrives.map(([drive]) => drive), url, hardware, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
 }
 
 async function player(exhibit) {
@@ -366,7 +374,9 @@ async function player(exhibit) {
     const owned = media[exhibit.id] || [];
     const desktopFirst = Boolean(exhibit.desktopFirst);
     const installer = desktopFirst && new URLSearchParams(location.search).get('install') === '1';
-    const installerBase = installer && exhibit.id === 'geos' ? media['msdos-330']?.find(item => item.drive === 'hda') : undefined;
+    const chicagoSetup = installer && exhibit.id === 'chicago-58s';
+    const installerBase = chicagoSetup ? media['msdos-622']?.find(item => item.drive === 'hda' && item.dosDevices)
+        : installer && exhibit.id === 'geos' ? media['msdos-330']?.find(item => item.drive === 'hda') : undefined;
     const installed = owned.some(item => item.drive === 'hda');
     const systemDisks = owned.filter(item => item.drive === 'hda' && libraryLink(item));
     const dosCDDrive = systemDisks[0]?.dosDevices ? 'E:' : installed && exhibit.id === 'freedos' ? 'D:' : '';
@@ -382,7 +392,8 @@ async function player(exhibit) {
             <div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas hidden></canvas>
         </div>`, powerControl(installerOnly), Boolean(suggested.length))}
         ${playerStatus(installerOnly ? 'Only installation media is available for this exhibit.'
-            : installerBase ? 'Power on and run A:\\INSTALL from the DOS prompt.' : undefined)}
+            : chicagoSetup && installerBase ? 'Power on, switch to E:, and run DOSSETUP.'
+                : installerBase ? 'Power on and run A:\\INSTALL from the DOS prompt.' : undefined)}
         ${signInHint(exhibit, installed && !installer)}
     </div>` : alternate.html;
     const diskDrives = canBoot ? drawer('Disk drives', `${installer ? installerDisks(entries, owned) : ''}${drives()}
@@ -415,7 +426,8 @@ async function player(exhibit) {
         <p><button class="button small" data-runtime disabled data-action="files">List files on B:</button></p><div class="transfer-files media-buttons"></div>`) : '';
     const about = drawer('Machine details', `${isCustom ? '' : `<span class="status ${kind}">${label}</span>`}
         <p>${escape(exhibit.description || 'Configure an x86 PC and boot it from your own media.')}</p>
-        ${profile(exhibit)}
+        ${profile({ ...exhibit, ...alternate.hardware })}
+        ${chicagoSetup && installerBase ? '<p>At the DOS prompt, enter <code>E:</code> and then <code>DOSSETUP</code>. If Setup asks for <code>_MSNET.INF</code>, select <strong>Skip</strong> and continue without a network adapter.</p>' : ''}
         ${dosCDDrive && libraryCD ? `<p>The prepared DOS disk loads a PS/2 mouse driver. The Library CD starts in ${dosCDDrive} when using the default disk configuration.</p>` : ''}
         ${exhibit.source || exhibit.url ? `<a href="${escape(archiveSource(exhibit))}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
     const pcemNetwork = Boolean(alternate.url) && ['os2-13', 'os2-warp3', 'os2-warp4'].includes(exhibit.id);

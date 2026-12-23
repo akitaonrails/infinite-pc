@@ -455,6 +455,11 @@ def external_entry(media, exhibit, spec, base, cache):
             entry["readChunkSize"] = chunk
         if exhibit == "library":
             entry["software"] = spec["software"]
+        if "installerSet" in spec:
+            if (spec["drive"] != "fda" or not isinstance(spec["installerSet"], str)
+                    or not re.fullmatch(r"[a-z0-9-]+", spec["installerSet"])):
+                raise ValueError("installerSet requires a floppy and a lowercase set ID")
+            entry["installerSet"] = spec["installerSet"]
         return entry
 
 

@@ -34,6 +34,7 @@ PROFILES = {
     "msdos-4-beta": ("Multitasking MS-DOS 4.0 Beta", "ibmxt", 256, "cga", 1, False, 0),
     "os2-debugger": ("IBM OS/2 1.0 Debugger", "ibmat", 4096, "ega", 2, False, 0),
     "os2-13": ("IBM OS/2 1.30", "ibmat", 4096, "vga", 5, True, 1),
+    "os2-1302": ("IBM OS/2 1.30.2", "ami486", 32768, "vga", 5, True, 10),
     "os2-warp3": ("IBM OS/2 Warp 3", "ami486", 32768, "vga", 5, True, 10),
     "os2-warp4": ("IBM OS/2 Warp 4", "p55tvp4", 65536, "vga", 5, True, 7),
     "solaris-26": ("Sun Solaris 2.6", "p55tvp4", 65536, "vga", 5, True, 7),
@@ -99,8 +100,13 @@ def firmware(exhibit):
         return "at", at_cmos(0x22, 3456)
     if exhibit == "os2-13":
         return "at", at_cmos(0x44, 3456, disk_type=2)
-    if exhibit == "os2-warp3":
-        return "ami486", ami_cmos()
+    if exhibit in {"os2-1302", "os2-warp3"}:
+        cmos = ami_cmos()
+        if exhibit == "os2-1302":
+            # The installer restarts from A: after partitioning its hard disk.
+            cmos[0x2D] |= 0x20
+            cmos[0x33] &= ~1
+        return "ami486", seal_cmos(cmos)
     if exhibit in {"os2-warp4", "solaris-26"}:
         cmos = at_cmos(0x44, 64512, disk_type=47, fpu=True)
         # Award setup captured with the onboard floppy controller enabled,
@@ -145,7 +151,7 @@ def prepare(checkout, runtime, roms):
         atomic_write(destination / "roms" / target, lambda handle: handle.write(data))
 
     for exhibit, (name, machine, ram, video, floppy, hard_disk, cpu) in PROFILES.items():
-        network = exhibit in {"os2-13", "os2-warp3", "os2-warp4"}
+        network = exhibit in {"os2-13", "os2-1302", "os2-warp3", "os2-warp4"}
         profile = {
             "version": 1, "name": name, "machine": machine, "mem_kb": ram, "gfxcard": video,
             "cpu_manufacturer": 0, "cpu": cpu, "fpu": "none",
