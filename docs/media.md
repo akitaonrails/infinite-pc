@@ -220,6 +220,12 @@ python3 scripts/v86-disk.py winnt-31 "$root/web/private/masters/winnt-31.img"
 
 Record the final disk's SHA-256 in the private `hda` manifest. Set `readChunkSize` to `262144` for a disk aligned to 256 KiB, or `8192` for an 8 KiB aligned disk, to reduce range requests during boot. Keep the image in the authenticated deployment. The original installer remains separate. [v86 demo profiles](https://github.com/copy/v86/blob/master/src/browser/main.js).
 
+### Leave room for installed applications
+
+The archived manifest prepares larger C: drives for Windows 2.03, 3.0, and 3.1. For the prepared Windows NT 3.1 and Windows 98 SE masters, add a second manifest entry with the same `file` and source `sha256`, a distinct `name`, and `growFatMiB` set to `128` and `504` respectively. Set `readChunkSize` to `8192` on the expanded entries. Import the manifest with `scripts/media.py --update-index --manifest FILE` against the private media index. The provisioner stages a copy, keeps the original entry, and selects the expanded disk by default. It supports a single active FAT12 or FAT16 partition with 16 heads and 63 sectors per track.
+
+Cold-boot each expanded image and check free space inside the guest before publishing it. Windows 3.1 starts with roughly 105 MiB free for applications. To reopen a personal disk or suspended session from the original Windows disk, select the original entry under **Boot options → System disk** before powering on.
+
 ## Provision the Unix exhibits
 
 Use the upstream v86 IDE images for 386BSD 1.0 and NetBSD 4.0.1. The script reassembles each download from 1 MiB parts and checks the pinned full-image checksum.

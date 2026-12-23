@@ -72,6 +72,13 @@
   ],
   "win-203": [
     {
+      "name": "Windows 2.03 installed IDE image (15 MiB)",
+      "drive": "hda",
+      "url": "https://i.copy.sh/windows2.img",
+      "sha256": "4ce57d076a17dcb04253e15e88e40f3e4a29b487c1e71e8fbd99d5feb6176545",
+      "growFatMiB": 15
+    },
+    {
       "name": "Windows 2.03 installed IDE image",
       "drive": "hda",
       "url": "https://i.copy.sh/windows2.img",
@@ -601,6 +608,13 @@
   ],
   "win-30": [
     {
+      "name": "Windows 3.0 installed IDE image (128 MiB)",
+      "drive": "hda",
+      "url": "https://i.copy.sh/windows30.img",
+      "sha256": "4a830f3cd2d33baed2742dec43d3093fa27850462558c7646201ad5118458587",
+      "growFatMiB": 128
+    },
+    {
       "name": "Windows 3.0 installed IDE image",
       "drive": "hda",
       "url": "https://i.copy.sh/windows30.img",
@@ -608,6 +622,13 @@
     }
   ],
   "win-31": [
+    {
+      "name": "Windows 3.1 installed IDE image (128 MiB)",
+      "drive": "hda",
+      "url": "https://i.copy.sh/win31.img",
+      "sha256": "0c2d083442da004acb2518832c7f78326a8593069e2b436896b710e8306d6a66",
+      "growFatMiB": 128
+    },
     {
       "name": "Windows 3.1 installed IDE image",
       "drive": "hda",

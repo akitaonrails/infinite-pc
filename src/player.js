@@ -87,7 +87,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     const status = root.querySelector('[role=status]');
     const disk = diskActivity(root);
     const defaultMaster = !installer && entries.find(item => item.drive === 'hda');
-    const checkpointKey = defaultMaster && `v86-session-0.5.494:${exhibit.id}:${defaultMaster.sha256}:${exhibit.ram}:${exhibit.video}:${exhibit.cpuid ?? ''}`;
+    const checkpointKeyFor = master => `v86-session-0.5.494:${exhibit.id}:${master.sha256}:${exhibit.ram}:${exhibit.video}:${exhibit.cpuid ?? ''}`;
     let emulator;
     let key;
     let persistentDisk;
@@ -99,7 +99,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     let pausing = false;
     let finishing = false;
     let starting = false;
-    let resumeState;
+    let checkpointKey;
     let sessionSettings;
     let mountedCD;
     let disconnectLan = () => {};
@@ -296,8 +296,6 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         disk.prepareSound();
         serial(async () => {
             if (emulator) return;
-            const checkpoint = resumeState;
-            resumeState = undefined;
             const selected = Object.fromEntries(new FormData(form));
             const master = !installer && entries.find(item =>
                 item.drive === 'hda' && (!selected.systemDisk || item.sha256 === selected.systemDisk));
@@ -307,28 +305,32 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             if (shared && !hda) throw new Error('Attach a primary hard disk to use Saved HD.');
             const hdb = foundImage(shared);
             savedKey = shared ? `saved-hd-v1:${shared.sha256}` : null;
-            const attachInstallerMedia = !exhibit.desktopFirst || installer;
-            const bootFloppy = attachInstallerMedia && entries.find(item => item.drive === 'fda');
-            const floppy = checkpoint ? checkpoint.fda && { buffer: checkpoint.fda.buffer }
-                : selected.fda?.size ? localImage(selected.fda, 'fda')
-                : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
-            const mountLibrary = master && (master.dosDevices || exhibit.id === 'freedos');
-            const bundledCD = mountLibrary && !selected.hda?.size && selected.boot !== 'cdrom'
-                ? libraryCD
-                : attachInstallerMedia && entries.find(item => item.drive === 'cdrom');
-            const cd = checkpoint ? checkpoint.cd
-                : selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
-            mountedCD = cd;
-            sessionSettings = master && master === defaultMaster && !selected.hda?.size && !shared
-                ? { ram: selected.ram || String(exhibit.ram), boot: selected.boot } : undefined;
+            checkpointKey = master && !selected.hda?.size && !shared ? checkpointKeyFor(master) : undefined;
             if (powerButton) powerButton.disabled = true;
             text('Starting virtual PC…');
             originDisk = selected.hda?.size ? null : baseDisk;
             const diskIdentity = originDisk?.sha256;
             key = diskIdentity ? `v86-0.5.494:${exhibit.id}:${diskIdentity}` : null;
+            let checkpoint;
             try {
                 const saved = await restoreOverlay(key);
                 const sharedOverlay = await restoreOverlay(savedKey);
+                if (checkpointKey && !selected.fda?.size && !selected.cdrom?.size && selected.boot === 'auto') {
+                    checkpoint = await diskStore(checkpointKey, 'readonly').catch(() => undefined);
+                }
+                sessionSettings = checkpointKey ? checkpoint?.settings
+                    ?? { ram: selected.ram || String(exhibit.ram), boot: selected.boot } : undefined;
+                const attachInstallerMedia = !exhibit.desktopFirst || installer;
+                const bootFloppy = attachInstallerMedia && entries.find(item => item.drive === 'fda');
+                const floppy = checkpoint ? checkpoint.fda && { buffer: checkpoint.fda.buffer }
+                    : selected.fda?.size ? localImage(selected.fda, 'fda')
+                    : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
+                const mountLibrary = master && (master.dosDevices || exhibit.id === 'freedos');
+                const bundledCD = mountLibrary && !selected.hda?.size && selected.boot !== 'cdrom'
+                    ? libraryCD : attachInstallerMedia && entries.find(item => item.drive === 'cdrom');
+                const cd = checkpoint ? checkpoint.cd
+                    : selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
+                mountedCD = cd;
                 if (!floppy && !cd && !selected.hda?.size && !master && !saved) {
                     throw new Error('Choose a bootable floppy, CD or hard disk image first.');
                 }
@@ -345,7 +347,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     fda: floppy,
                     fdb: checkpoint?.fdb && { buffer: checkpoint.fdb.buffer },
                     cdrom: cd,
-                    memory_size: Number(selected.ram || exhibit.ram) * MIB,
+                    memory_size: Number(sessionSettings?.ram || selected.ram || exhibit.ram) * MIB,
                     vga_memory_size: exhibit.video * MIB,
                     screen_container: screen,
                     boot_order: bootOrders[order],
@@ -563,12 +565,9 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     });
 
     onCatalogReturn(root, () => Boolean(emulator), () => serial(() => finish(true)));
-    if (checkpointKey) {
-        diskStore(checkpointKey, 'readonly').then(checkpoint => {
+    if (defaultMaster) {
+        diskStore(checkpointKeyFor(defaultMaster), 'readonly').then(checkpoint => {
             if (!checkpoint || starting || emulator || closing) return;
-            resumeState = checkpoint;
-            if (form.elements.ram) form.elements.ram.value = checkpoint.settings.ram;
-            form.elements.boot.value = checkpoint.settings.boot;
             form.requestSubmit();
         }).catch(() => {});
     }

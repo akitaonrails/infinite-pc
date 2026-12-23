@@ -220,6 +220,67 @@ def decode_mode1_cd(source, destination):
                 output.write(sector[16:16 + 2048])
 
 
+def grow_fat_disk(source, destination, size_mib):
+    """Grow a single primary DOS FAT volume without changing its cluster chains."""
+    sector = 512
+    track = 63
+    cylinder = 16 * track
+    size = (size_mib * 1024 * 1024 // (cylinder * sector)) * cylinder
+    total = size - track
+    with source.open("rb") as image:
+        mbr = bytearray(image.read(track * sector))
+        boot = bytearray(image.read(sector))
+        start, partition_total = struct.unpack_from("<II", mbr, 454)
+        short_total = struct.unpack_from("<H", boot, 19)[0]
+        old_total = short_total or struct.unpack_from("<I", boot, 32)[0]
+        bytes_per_sector, cluster, reserved, copies, root_entries = struct.unpack_from("<HBHBH", boot, 11)
+        old_fat, sectors, heads = struct.unpack_from("<HHH", boot, 22)
+        if (mbr[446] != 0x80 or mbr[450] not in {1, 4, 6, 14} or any(mbr[462:510])
+                or start != track or (sectors, heads) != (track, 16)
+                or mbr[510:512] != b"\x55\xaa" or boot[510:512] != b"\x55\xaa"
+                or bytes_per_sector != sector or cluster not in {4, 8, 16} or reserved != 1
+                or copies != 2 or not 0 < old_total <= partition_total < total or size > 1024 * cylinder
+                or not root_entries or not old_fat or source.stat().st_size < (track + old_total) * sector):
+            raise ValueError("Expected one active FAT12 or FAT16 partition on a 16-head DOS disk")
+
+        root_sectors = (root_entries * 32 + sector - 1) // sector
+        old_clusters = (old_total - reserved - copies * old_fat - root_sectors) // cluster
+        bits = 12 if mbr[450] == 1 else 16
+        fat_sectors = ((total // cluster + 2) * bits + sector * 8 - 1) // (sector * 8)
+        new_clusters = (total - reserved - copies * fat_sectors - root_sectors) // cluster
+        if not (0 < old_clusters < new_clusters < (4085 if bits == 12 else 65525)):
+            raise ValueError("The resized volume must fit its FAT format and cluster size")
+        if (bits == 16 and old_clusters < 4085) or (old_clusters + 2) * bits > old_fat * sector * 8:
+            raise ValueError("The original FAT is too short for its filesystem")
+
+        # The root directory and data move together. DOS boot files retain their directory
+        # entries, cluster numbers and order.
+        end_cylinder = size // cylinder - 1
+        if mbr[450] in {4, 6}:
+            mbr[450] = 4 if total <= 0xFFFF else 6
+        mbr[451:454] = bytes((15, 63 | ((end_cylinder >> 2) & 0xC0), end_cylinder & 0xFF))
+        struct.pack_into("<I", mbr, 458, total)
+        struct.pack_into("<H", boot, 19, total if total <= 0xFFFF else 0)
+        struct.pack_into("<H", boot, 22, fat_sectors)
+        if total > 0xFFFF:
+            struct.pack_into("<I", boot, 32, total)
+        with destination.open("wb") as output:
+            output.write(mbr)
+            output.write(boot)
+            for _ in range(copies):
+                fat = image.read(old_fat * sector)
+                fat_bytes = ((old_clusters + 2) * bits + 7) // 8
+                output.write(fat[:fat_bytes].ljust(fat_sectors * sector, b"\0"))
+            remaining = (old_total - reserved - copies * old_fat) * sector
+            while remaining:
+                chunk = image.read(min(remaining, 1024 * 1024))
+                if not chunk:
+                    raise ValueError("The source partition ended during the copy")
+                output.write(chunk)
+                remaining -= len(chunk)
+            output.truncate(size * sector)
+
+
 def external_entry(media, exhibit, spec, base, cache):
     if not isinstance(spec, dict) or spec.get("drive") not in {"hda", "fda", "fdb", "cdrom"}:
         raise ValueError(f"{exhibit}: specify hda, fda, fdb or cdrom")
@@ -373,6 +434,12 @@ def external_entry(media, exhibit, spec, base, cache):
             subprocess.run(["mkfs.fat", "--invariant", "-F", "12", wrapped], check=True)
             subprocess.run(["mcopy", "-spm", "-i", wrapped, *sorted(files.iterdir()), "::"], check=True)
             source = wrapped
+        if "growFatMiB" in spec:
+            if spec["drive"] != "hda" or type(spec["growFatMiB"]) is not int:
+                raise ValueError("growFatMiB requires an IDE disk and an integer size")
+            converted = scratch / "expanded.img"
+            grow_fat_disk(source, converted, spec["growFatMiB"])
+            source = converted
         if spec["drive"] == "hda" and spec.get("format", "raw") != "raw":
             converted = scratch / "disk.img"
             subprocess.run(["qemu-img", "convert", "-f", spec["format"], "-O", "raw", source, converted], check=True)
@@ -628,7 +695,9 @@ def main():
             staged = collection.setdefault(exhibit, [])
             for entry in entries:
                 item = external_entry(args.media, exhibit, entry, manifest.parent, args.cache)
-                if item not in staged:
+                if "growFatMiB" in entry:
+                    staged[:] = [item, *(disk for disk in staged if disk["sha256"] != item["sha256"])]
+                elif item not in staged:
                     staged.append(item)
     if args.workbench or args.library_dir:
         collection["workbench"] = prepare_workbench(args.media, args.cache, args.library_dir)

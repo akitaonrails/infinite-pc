@@ -29,7 +29,7 @@ export const software = [
     { name: 'Aldus PageMaker', families: ['Windows'], years: [1987, 1994], kind: 'Floppy', source: 'aldus-pagemaker', note: 'Desktop publishing for the early Windows environment.' },
     { name: 'Microsoft Excel 2.0', families: ['Windows'], years: [1987, 1992], kind: 'Floppy', source: 'microsoft-excel/2x', url: 'https://www.pcjs.org/software/pcx86/app/microsoft/excel/2.0/', note: 'The first Excel for Windows and a showcase for graphical spreadsheets.' },
     { name: 'Micrografx In-A-Vision', families: ['Windows'], years: [1985, 1987], kind: 'Floppy', source: 'in-a-vision/123', note: 'One of the first drawing applications for Windows 1.x.' },
-    { name: 'Microsoft Word 2.0c', families: ['Windows'], years: [1992, 1995], kind: 'Floppy', source: 'microsoft-word/2x-windows', note: 'A widely used graphical word processor from the Windows 3.x era.' },
+    { name: 'Microsoft Word 2.0c', families: ['Windows'], years: [1992, 1995], kind: 'Floppy', source: 'microsoft-word/2x-windows', note: 'Mount disk 1 in drive A, then run A:\\SETUP.EXE from Program Manager. If Setup repeats a disk prompt, press Enter again with that disk still mounted.' },
     { name: 'Microsoft Office 4.x', families: ['Windows', 'Windows NT'], years: [1992, 1996], kind: 'Floppy or CD', source: 'microsoft-office/4x', note: 'A representative office suite for Windows 3.x.' },
     { name: 'Microsoft Office 95', families: ['Windows', 'Windows NT'], years: [1995, 1998], kind: 'CD', source: 'microsoft-office/95', note: 'Microsoft’s office suite for the transition to 32-bit Windows.' },
     { name: 'Microsoft Office 97 Professional', families: ['Windows', 'Windows NT'], years: [1995, 2000], kind: 'CD', source: 'microsoft-office/97', note: 'The late-1990s suite that introduced the Office Assistant and bundled Access in the Professional edition.' },
@@ -64,6 +64,9 @@ export async function mountSoftwareDisk(button, entries, mount) {
     if (!option) return;
     const entry = entries[Number(option.value)];
     const drive = entry.drive === 'cdrom' ? 'cdrom' : advance ? controls.dataset.mountedDrive : floppy?.value || 'fda';
+    const driveName = { fda: 'A:', fdb: 'B:', cdrom: 'CD-ROM' }[drive];
+    status.dataset.mountState = 'loading';
+    status.textContent = `Mounting ${entry.name}…`;
     try {
         await mount(drive, entry);
         disks.selectedIndex = index;
@@ -71,9 +74,10 @@ export async function mountSoftwareDisk(button, entries, mount) {
         controls.dataset.mountedDrive = drive;
         if (next) next.hidden = index + 1 === disks.length;
         if (drive !== 'cdrom' && floppy) floppy.value = drive;
-        const name = { fda: 'A:', fdb: 'B:', cdrom: 'CD-ROM' };
-        status.textContent = `Mounted ${entry.name} in ${name[drive]}.`;
+        status.dataset.mountState = 'mounted';
+        status.textContent = `Mounted ${entry.name} in ${driveName}`;
     } catch (error) {
+        status.dataset.mountState = 'error';
         status.textContent = error.message;
         throw error;
     }
