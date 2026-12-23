@@ -2,6 +2,7 @@ import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk } from './storage.js';
 import { transferFiles, transferFloppy } from './floppy.js';
+import { diskLight, returnToCatalog } from './monitor.js';
 
 const MIB = 1024 * 1024;
 const bootOrders = { fda: 0x231, cdrom: 0x213, hda: 0x132 };
@@ -71,6 +72,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
     const screen = root.querySelector('.guest-screen');
     const controls = root.querySelectorAll('[data-runtime]');
     const status = root.querySelector('[role=status]');
+    const activity = diskLight(root);
     let emulator;
     let key;
     let persistentDisk;
@@ -79,6 +81,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
     let pending = Promise.resolve();
     let closing = false;
     let originDisk;
+    let pausing = false;
+    let finishing = false;
     const releases = [];
     const text = message => { status.textContent = message; };
     const update = enabled => controls.forEach(control => { control.disabled = !enabled; });
@@ -88,6 +92,22 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
             .catch(error => text(error.message || String(error)));
     }
 
+    async function finish() {
+        if (finishing || closing) return;
+        finishing = true;
+        try {
+            if (emulator.is_running()) await emulator.stop();
+            if (key && persistentDisk?.get_state) {
+                await diskStore(key, 'readwrite', persistentDisk.get_state());
+            }
+            if (savedKey && savedDrive) await diskStore(savedKey, 'readwrite', savedDrive.get_state());
+            returnToCatalog(root);
+        } catch (error) {
+            finishing = false;
+            text(error.message || 'The browser could not save this session.');
+        }
+    }
+
     function displayMounted(drive, name) {
         root.querySelector(`[data-mounted="${drive}"]`).textContent = name || 'Empty';
     }
@@ -95,7 +115,9 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
     function fit() {
         const display = [...screen.children].find(child => getComputedStyle(child).display !== 'none');
         if (!display) return;
-        const scale = Math.min(screen.clientWidth / display.offsetWidth, screen.clientHeight / display.offsetHeight);
+        const edge = parseFloat(getComputedStyle(screen).paddingLeft) * 2;
+        const scale = Math.min((screen.clientWidth - edge) / display.offsetWidth,
+            (screen.clientHeight - edge) / display.offsetHeight);
         if (Number.isFinite(scale) && scale > 0) display.style.transform = `scale(${scale})`;
     }
 
@@ -190,6 +212,34 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
                 if (sharedOverlay && savedDrive?.set_state) savedDrive.set_state(sharedOverlay);
                 emulator.keyboard_set_enabled(false);
                 emulator.mouse_set_enabled(false);
+                for (const event of ['ide-read-end', 'ide-write-end']) {
+                    emulator.add_listener(event, ([channel]) => {
+                        if (channel === 0) activity();
+                    });
+                }
+                emulator.add_listener('emulator-stopped', () => {
+                    if (!pausing && !finishing && !closing) serial(finish);
+                });
+                const ports = emulator.v86?.cpu?.io?.ports;
+                if (ports) {
+                    for (const port of [0x604, 0xb004]) {
+                        const original = ports[port].write16;
+                        ports[port].write16 = function (value) {
+                            if (value === 0x2000) serial(finish);
+                            else return original.call(this, value);
+                        };
+                    }
+                    // The older Bochs-style APM path emits this byte sequence.
+                    const apm = ports[0x8900];
+                    const original = apm.write8;
+                    const request = 'Shutdown';
+                    let offset = 0;
+                    apm.write8 = function (value) {
+                        offset = value === request.charCodeAt(offset) ? offset + 1 : 0;
+                        if (offset === request.length) serial(finish);
+                        else return original.call(this, value);
+                    };
+                }
                 await emulator.run();
                 screen.addEventListener('pointerdown', () => screen.focus());
                 screen.addEventListener('focus', () => {
@@ -205,7 +255,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
                 root.querySelector('.power').classList.add('lit');
                 form.querySelector('fieldset').disabled = true;
                 powerButton.textContent = 'Powered on';
-                form.closest('.media-tray').querySelector('details').open = false;
+                form.closest('.drawer').open = false;
                 update(true);
                 for (const control of root.querySelectorAll('[data-saved-hd]')) control.disabled = !savedDrive;
                 const savedStatus = root.querySelector('[data-saved-status]');
@@ -277,9 +327,14 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
             } else if (command === 'restart') {
                 emulator.restart();
                 text('Restarting PC…');
+            } else if (command === 'stop') {
+                if (originDisk || !persistentDisk || confirm('Power off and discard changes to the local disk image?')) await finish();
             } else if (command === 'pause') {
-                if (emulator.is_running()) await emulator.stop();
-                else await emulator.run();
+                if (emulator.is_running()) {
+                    pausing = true;
+                    try { await emulator.stop(); }
+                    finally { pausing = false; }
+                } else await emulator.run();
                 action.textContent = emulator.is_running() ? 'Pause' : 'Resume';
             } else if (command === 'save') {
                 if (!key || !persistentDisk?.get_state) throw new Error('This session has no browser-managed disk. Export your disk instead.');

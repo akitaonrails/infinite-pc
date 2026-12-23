@@ -54,7 +54,7 @@ For Warp 3, the AMI CMOS preset declares two 1.44 MB drives and the bundled 504 
 
 The PCem provisioner writes model-specific CMOS alongside the profiles. The Warp 4 preset enables the ASUS motherboard’s onboard floppy controller and leaves IDE detection on Auto. [ASUS P/I-P55TVP4 manual](https://dlcdnets.asus.com/pub/ASUS/mb/sock7/430vx/p55tvp4/p55tvp4-233.pdf#page=44). The IBM PC and XT use hardware configuration switches instead. Re-run `scripts/pcem.py` when deploying a profile change. If you substitute a disk with different geometry, update the matching BIOS and profile settings together.
 
-PCem starts each session from the staged disk. To retain your changes, select **Export session** under **PCem tools** before powering off. The export writes the machine profile, CMOS, and merged disk images to a folder using a browser that supports directory selection.
+PCem starts from the staged disk. On supported installed exhibits, a guest shutdown saves the personal disk overlay in the browser and returns to the catalog. The next power-on restores those changes. In an installer session, select **Export session** under **PCem tools** after shutting down. The export writes the machine profile, CMOS, and merged disk images to a folder using a browser that supports directory selection.
 
 The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOADDSKF floppies to raw media. It also extracts the Windows 95 guest disk from a pinned Debian package using `ar` and `tar`. It does not install or execute the package. Require the source checksum for archive imports you intend to reproduce.
 
@@ -87,7 +87,7 @@ The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOA
 
 Use Advanced Installation with an existing FAT16 partition for the Warp 4 master. Keep the active partition within the first 1024 cylinders. Use one reserved sector if formatting outside OS/2. For a standalone partition image beginning at disk sector 63, use `mkfs.fat -a -F 16 -R 1 -h 63 -g 16/63 partition.img`, then place that filesystem at sector 63 of the prepared disk. Select **Do not format the partition** in Setup.
 
-The site boots the installed disk by default. It mounts the installation media only on the separate installer boot path. Each session writes to a browser overlay on top of the read-only master.
+The Warp 3 and Warp 4 exhibits boot their installed disks by default. The installation media starts from the separate installer boot path. Each session writes to a browser overlay on top of the read-only master.
 
 ## Build Saved HD and the Library CD
 

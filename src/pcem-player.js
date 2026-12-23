@@ -1,4 +1,6 @@
 import screenStyles from './pcem-screen.css?inline';
+import { diskLight, os2ShutdownScreen, returnToCatalog } from './monitor.js';
+import { openPCemDisk } from './pcem-disk.js';
 
 // The standalone PCem UI stays available. In an exhibit, its engine runs
 // in a same-origin frame and the exhibit owns the visible controls.
@@ -8,8 +10,11 @@ export function attachPCem(root, config, entries) {
     const lamp = root.querySelector('.power');
     const status = root.querySelector('[role=status]');
     const controls = [...root.querySelectorAll('[data-runtime]')];
+    const activity = diskLight(root);
     let frame;
     let pc;
+    let personalDisk;
+    let finishing = false;
     let pending = Promise.resolve();
 
     const say = message => { status.textContent = message; };
@@ -20,6 +25,10 @@ export function attachPCem(root, config, entries) {
     }
 
     function off(message) {
+        personalDisk?.release();
+        personalDisk = undefined;
+        finishing = false;
+        activity(false);
         pc = undefined;
         frame?.remove();
         frame = undefined;
@@ -32,14 +41,36 @@ export function attachPCem(root, config, entries) {
         say(message);
     }
 
-    power.addEventListener('click', () => {
+    async function finish(emu, diskId) {
+        if (finishing) return;
+        finishing = true;
+        say('Saving the personal disk…');
+        try {
+            await personalDisk?.save(emu, diskId);
+            personalDisk?.release();
+            returnToCatalog(root);
+        } catch {
+            finishing = false;
+            say('The browser could not save this session. Use Export session under PCem tools.');
+        }
+    }
+
+    power.addEventListener('click', async () => {
         power.disabled = true;
         power.textContent = 'Starting…';
         say('Starting virtual PC…');
+        try {
+            if (config.installed) personalDisk = await openPCemDisk(config.url);
+        } catch (error) {
+            off(error.message);
+            return;
+        }
         const session = document.createElement('iframe');
         session.title = 'Virtual PC screen';
         session.allow = 'cross-origin-isolated; fullscreen';
-        session.src = config.url;
+        const source = new URL(config.url, location.href);
+        if (personalDisk?.hasChanges) source.searchParams.set('autostart', '0');
+        session.src = source.href;
         frame = session;
         session.addEventListener('load', () => {
             const doc = session.contentDocument;
@@ -50,13 +81,33 @@ export function attachPCem(root, config, entries) {
             const style = doc.createElement('style');
             style.textContent = screenStyles;
             doc.head.append(style);
+            const canvas = doc.getElementById('screen');
+            if (canvas) {
+                const fit = () => {
+                    const [width, height] = canvas.style.aspectRatio.split('/').map(Number);
+                    if (width > 0 && height > 0) canvas.parentElement.style.setProperty('--guest-aspect', width / height);
+                };
+                new MutationObserver(fit).observe(canvas, { attributes: true, attributeFilter: ['style'] });
+                fit();
+            }
             const started = performance.now();
+            let restored = false;
             const check = setInterval(() => {
                 if (frame !== session) {
                     clearInterval(check);
                     return;
                 }
                 const api = session.contentWindow.__pcem;
+                if (api?.ready && personalDisk?.hasChanges && !restored) {
+                    const index = api.ui.profiles.findLastIndex(profile =>
+                        api.emu.browserDisks.get(api.emu.diskPathId(profile.hdd?.[0]?.file))?.url === personalDisk.disk);
+                    if (index >= 0) {
+                        restored = true;
+                        const id = api.emu.diskPathId(api.ui.profiles[index].hdd[0].file);
+                        personalDisk.restore(api.emu, id);
+                        api.ui.bootMachine(index).catch(error => off(error.message));
+                    }
+                }
                 if (api?.ui.runningProfile) {
                     clearInterval(check);
                     pc = api;
@@ -67,14 +118,45 @@ export function attachPCem(root, config, entries) {
                     lamp.classList.add('lit');
                     power.textContent = 'Powered on';
                     say('Click the screen to use the PC. Ctrl+End releases the mouse.');
-                    const state = doc.getElementById('st-state');
-                    const observer = new MutationObserver(() => {
-                        if (frame !== session || state.textContent === 'idle') {
-                            observer.disconnect();
-                            if (frame === session) off('PCem stopped. Power on to start a new session.');
+                    const emu = api.emu;
+                    const diskId = emu.diskPathId(api.ui.runningProfile.hdd?.[0]?.file);
+                    const module = emu.Module;
+                    const requestedDisk = module._pcem_diskreq_disk;
+                    module._pcem_diskreq_disk = () => {
+                        const id = requestedDisk();
+                        if (id === diskId) activity();
+                        return id;
+                    };
+                    const originalState = emu.onState;
+                    emu.onState = state => {
+                        if (state === 0 && frame === session) {
+                            // Copy overlay blocks before the upstream UI releases the disk.
+                            finish(emu, diskId);
                         }
-                    });
-                    observer.observe(state, { childList: true });
+                        originalState(state);
+                    };
+                    let dirty = 0;
+                    let safe = 0;
+                    const monitor = setInterval(() => {
+                        if (frame !== session || emu.state() === 0) {
+                            clearInterval(monitor);
+                            return;
+                        }
+                        if (diskId !== null) {
+                            const count = module._wasm_diskio_nblocks(diskId);
+                            let changed = 0;
+                            for (let block = 0; block < count; block++) {
+                                if (module._wasm_diskio_block_state(diskId, block) === 2) changed++;
+                            }
+                            if (changed !== dirty) activity();
+                            dirty = changed;
+                        }
+                        if (!config.os2 || emu.state() !== 1) return;
+                        safe = os2ShutdownScreen(canvas) ? safe + 1 : 0;
+                        if (safe !== 2) return;
+                        if (personalDisk || diskId === null) finish(emu, diskId);
+                        else say('Shutdown complete. Export the session under PCem tools before returning to the catalog.');
+                    }, 450);
                     const toasts = doc.getElementById('toasts');
                     const notifications = new MutationObserver(records => {
                         for (const record of records) {
@@ -160,9 +242,10 @@ export function attachPCem(root, config, entries) {
         } else if (action === 'stop') {
             if (window.confirm('Power off this PC and discard changes from this session?')) {
                 run(() => {
+                    finishing = true;
                     pc.ui.stopMachine();
                     off('PC powered off.');
-                    power.focus();
+                    returnToCatalog(root);
                 });
             }
         } else if (action === 'export-pcem') {
@@ -172,6 +255,11 @@ export function attachPCem(root, config, entries) {
             else say('The session is unavailable to export.');
         }
     });
+
+    addEventListener('pageshow', event => {
+        if (event.persisted) location.reload();
+    });
+    addEventListener('pagehide', () => personalDisk?.release(), { once: true });
 
     for (const drive of root.querySelectorAll('[data-pcem-drive]')) {
         drive.querySelector('select').addEventListener('change', event => {
