@@ -12,6 +12,8 @@ The May 1998 Intel Software CD has no El Torito boot catalog. Boot the 1.44 MB M
 
 On December 23, 2026, v86 0.5.494 loaded the secondary boot program and stalled before the assistant. PCem-WebAssembly `1a3c3de7` on the ASUS P/I-P55T2P4 completed the installation and cold-booted the resulting IDE disk to the Solaris console. The generic VGA test in `kdmconfig` produced a black screen. The staged image starts in text mode and keeps the CDE packages on disk. [Solaris 2.6 desktop login controls](https://docs.oracle.com/cd/E19504-01/802-5737/802-5737.pdf#page=13)
 
+A separate browser trial with the Cirrus Logic GD5434 and the Kelvin 64 PCI ROM also reached the console. Its 800 × 600, 256-color test switched video modes and produced a black raster. The exhibit continues to start at the console. [Solaris 2.6 display compatibility list](https://docs.oracle.com/cd/E19504-01/802-5739/802-5739.pdf#page=115)
+
 ## FreeBSD 3.5.1
 
 The July 2000 i386 installation CD boots with a 2.88 MB floppy-emulation image. A native QEMU i440FX trial on December 23, 2026 reached the installer kernel, which stalled during the IDE probe. A native ISA PC profile with the secondary IDE probe disabled completed the base installation, and the installed disk reached the v86 console with the CD detached. The staged archive also contains the split `kern.flp` and `mfsroot.flp`; these provide a second way to boot the installer on a period hardware profile. [FreeBSD release archive](https://archive.freebsd.org/old-releases/).
