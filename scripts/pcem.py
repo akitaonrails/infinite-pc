@@ -24,6 +24,7 @@ ROMS = {
     "ami486/ami486.bin": ("machines/ali1429/ami486.BIN", 65536),
     "p55tvp4/tv5i0204.awd": ("machines/p55tvp4/0204_128.BIN", 131072),
     "ibm_vga.bin": ("video/vga/ibm_vga.bin", 32768),
+    "s3virge.bin": ("video/s3virge/s3virge.bin", 32768),
     "ibm_6277356_ega_card_u44_27128.bin": ("video/ega/ibm_6277356_ega_card_u44_27128.bin", 16384),
     "mda.rom": ("video/mda/mda.rom", 8192),
 }
@@ -39,6 +40,7 @@ PROFILES = {
     "os2-warp3": ("IBM OS/2 Warp 3", "ami486", 32768, "vga", 5, True, 10),
     "os2-warp4": ("IBM OS/2 Warp 4", "p55tvp4", 65536, "vga", 5, True, 7),
     "solaris-26": ("Sun Solaris 2.6", "p55tvp4", 65536, "vga", 5, True, 7),
+    "winme": ("Windows Millennium Edition", "p55tvp4", 131072, "stealth3d_2000", 5, True, 7),
 }
 
 WEB_FILES = ("index.html", "coi-sw.js", "css", "js", "pcem")
@@ -111,7 +113,7 @@ def firmware(exhibit):
             # The DOS installer base was built with 128 cylinders, 16 heads and 63 sectors.
             cmos[0x1B:0x1D] = cmos[0x21:0x23] = (128).to_bytes(2, "little")
         return "ami486", seal_cmos(cmos)
-    if exhibit in {"os2-warp4", "solaris-26"}:
+    if exhibit in {"os2-warp4", "solaris-26", "winme"}:
         cmos = at_cmos(0x44, 64512, disk_type=47, fpu=True)
         # Award setup captured with the onboard floppy controller enabled,
         # A: before C: in the boot order and the primary IDE disk on Auto.
@@ -155,14 +157,14 @@ def prepare(checkout, runtime, roms):
         atomic_write(destination / "roms" / target, lambda handle: handle.write(data))
 
     for exhibit, (name, machine, ram, video, floppy, hard_disk, cpu) in PROFILES.items():
-        network = exhibit in {"os2-13", "os2-1302", "os2-warp3", "os2-warp4"}
+        network = exhibit in {"os2-13", "os2-1302", "os2-warp3", "os2-warp4", "winme"}
         profile = {
             "version": 1, "name": name, "machine": machine, "mem_kb": ram, "gfxcard": video,
             "cpu_manufacturer": 0, "cpu": cpu, "fpu": "none",
             "netcard": "ne2000" if network else "", "net_mode": "local" if network else "off",
             "fdd": [{"type": floppy}, {"type": floppy}],
             "hdd_controller": "ide" if hard_disk else "none",
-            "cdrom": {"enabled": exhibit.startswith("os2-warp"), "channel": 2},
+            "cdrom": {"enabled": exhibit.startswith("os2-warp") or exhibit == "winme", "channel": 2},
             "mouse_type": 3 if machine == "p55tvp4" else 0,
         }
         if nvram := firmware(exhibit):
@@ -170,10 +172,10 @@ def prepare(checkout, runtime, roms):
             filename = f"{exhibit}.nvr"
             atomic_write(destination / "profiles" / filename, lambda handle: handle.write(data))
             profile["nvr"] = [{"name": f"web.{model}.nvr", "url": filename}]
-        if exhibit == "solaris-26":
-            # Keep the IDE topology used by the Solaris Device Configuration Assistant.
+        if exhibit in {"solaris-26", "winme"}:
             profile["hdd"] = [{"cylinders": 2080, "heads": 16, "sectors": 63}]
-            profile["cdrom"]["channel"] = 1
+            if exhibit == "solaris-26":
+                profile["cdrom"]["channel"] = 1
         if exhibit == "os2-13":
             # IBM AT BIOS drive type 2 (ST-225).
             geometry = {"cylinders": 615, "heads": 4, "sectors": 17}

@@ -106,6 +106,8 @@ To prepare a Chicago master, export the DOS setup disk at the first reboot promp
 
 Save the [IBM 1.30.2 Standard Edition archive](https://winworldpc.com/download/c394c388-c394-e280-a616-c38911c3a7ef) to the private downloads directory and set `archive` to its absolute path. The refresh boots on the AMI 486 profile with a 504 MiB IDE disk. Keep the installation diskette mounted through the first restart, then use **Disk drives → Mount next disk** as Setup requests subsequent floppies.
 
+After Diskette 5, reinsert the Installation Diskette and then mount Driver Diskette 1 when prompted. The installed profile uses the Microsoft serial mouse driver. Choose **Do Not Install Default Printer**, decline additional device-support media, and eject the floppy before the final restart. Export the disk after Presentation Manager opens. A cold boot from the exported disk with drive A empty should reach Desktop Manager before you import it as the master.
+
 ```sh
 root=/mnt/infinite-pc-storage/infinite-pc/web/private
 jq -n --arg file "$archive" '
@@ -238,6 +240,8 @@ python3 scripts/v86-disk.py winnt-31 "$root/web/private/masters/winnt-31.img"
 ```
 
 Record the final disk's SHA-256 in the private `hda` manifest. Set `readChunkSize` to `262144` for a disk aligned to 256 KiB, or `8192` for an 8 KiB aligned disk, to reduce range requests during boot. Keep the image in the authenticated deployment. The original installer remains separate. [v86 demo profiles](https://github.com/copy/v86/blob/master/src/browser/main.js).
+
+The installed Windows Me exhibit uses the PCem `winme` profile. It pairs the ASUS P/I-P55TVP4 with an S3 ViRGE PCI adapter and a 1 GiB IDE disk. On a working copy of the prepared disk, stage the original Windows Me `WIN9X` cabinet files in `C:\SETUP` before starting the PCem hardware detection pass. Install the inbox S3 ViRGE driver and the Plug and Play Monitor, then restart and verify that Windows reaches the desktop with both removable drives empty. Import that disk as the master. The original setup remains available from PCem tools.
 
 ### Leave room for installed applications
 

@@ -362,6 +362,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
         <button class="button small" type="button" data-runtime disabled data-action="save-pcem">Save personal disk</button>`) : '';
     const drawers = disks + storage + tools;
     const hardware = refresh ? { machine: 'AMI 486DX2', ram: 32, disk: 504 }
+        : exhibit.id === 'winme' && boot ? { machine: 'Pentium 166 · S3 ViRGE', ram: 128, video: 4, disk: boot.size / (1024 * 1024) }
         : exhibit.id === 'chicago-58s' && boot ? { disk: boot.size / (1024 * 1024) } : {};
     return { html, drawers, drives: diskDrives.map(([drive]) => drive), url, hardware, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
 }
@@ -376,7 +377,7 @@ async function player(exhibit) {
     const desktopFirst = Boolean(exhibit.desktopFirst);
     const installer = desktopFirst && new URLSearchParams(location.search).get('install') === '1';
     const installed = owned.some(item => item.drive === 'hda');
-    if (exhibit.id === 'chicago-58s' && installed && !installer) exhibit = { ...exhibit, engine: 'pcem' };
+    if (['chicago-58s', 'winme'].includes(exhibit.id) && installed && !installer) exhibit = { ...exhibit, engine: 'pcem' };
     const canBoot = exhibit.engine === 'v86';
     const chicagoSetup = installer && exhibit.id === 'chicago-58s';
     const installerBase = chicagoSetup ? media['msdos-622']?.find(item => item.drive === 'hda' && item.dosDevices)
@@ -433,7 +434,7 @@ async function player(exhibit) {
         ${chicagoSetup && installerBase ? '<p>At the DOS prompt, enter <code>E:</code> and then <code>DOSSETUP</code>. If Setup asks for <code>_MSNET.INF</code>, select <strong>Skip</strong> and continue without a network adapter.</p>' : ''}
         ${dosCDDrive && libraryCD ? `<p>The prepared DOS disk loads a PS/2 mouse driver. The Library CD starts in ${dosCDDrive} when using the default disk configuration.</p>` : ''}
         ${exhibit.source || exhibit.url ? `<a href="${escape(archiveSource(exhibit))}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
-    const pcemNetwork = Boolean(alternate.url) && ['os2-13', 'os2-warp3', 'os2-warp4'].includes(exhibit.id);
+    const pcemNetwork = Boolean(alternate.url) && ['os2-13', 'os2-warp3', 'os2-warp4', 'winme'].includes(exhibit.id);
     const network = canBoot || pcemNetwork ? drawer('Network', `
         <p>The ${pcemNetwork ? 'NE2000 (I/O 300h, IRQ 10)' : 'Realtek RTL8029 (NE2000-compatible PCI)'} connects to other Infinite PC tabs in this browser.</p>
         <p>In the guest, install the adapter driver and TCP/IP if needed. Give each PC a different static address, such as <code>192.168.77.10</code> and <code>192.168.77.11</code>, with subnet mask <code>255.255.255.0</code>. Leave the gateway and DNS blank.</p>`) : '';
