@@ -1,7 +1,7 @@
 import catalog from './catalog.json';
 import { software, softwareFor } from './software.js';
 import { attachDrawerDock, attachPowerSwitch } from './workbench.js';
-import { floppyDrawer } from './my-floppies.js';
+import { floppyDrawer, savedFloppyPicker } from './my-floppies.js';
 import './style.css';
 
 const app = document.querySelector('#app');
@@ -167,7 +167,7 @@ function drives() {
         ['fdb', 'Floppy B:', '.img,.ima,.dsk'],
         ['cdrom', 'CD-ROM', '.iso'],
     ].map(([drive, label, accept]) => `<div class="drive"><div><strong>${label}</strong><span data-mounted="${drive}">Empty</span></div>
-        <div class="drive-actions"><label class="file-label"><span class="sr-only">Mount local ${label} image</span><input type="file" accept="${accept}" data-mount="${drive}" data-runtime disabled></label>
+        <div class="drive-actions">${savedFloppyPicker(drive)}<label class="file-label"><span class="sr-only">Mount local ${label} image</span><input type="file" accept="${accept}" data-mount="${drive}" data-runtime disabled></label>
         <button class="button small" type="button" data-runtime disabled data-action="eject" data-drive="${drive}">Eject</button>
         ${drive !== 'cdrom' ? `<button class="button small" type="button" data-runtime disabled data-action="export" data-drive="${drive}">Export image</button>` : ''}</div></div>`).join('');
 }
@@ -325,6 +325,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
                     ${(drive === 'cdrom' ? cdEntries : floppyEntries).map(item =>
                         `<option value="${entries.indexOf(item)}">${escape(item.name)}</option>`).join('')}
                 </select>
+                ${savedFloppyPicker(drive)}
                 <label class="file-label"><span class="sr-only">Open a local image for ${label}</span>
                     <input type="file" accept="${drive === 'cdrom' ? '.iso' : '.img,.ima,.dsk'}" data-runtime disabled></label>
                 <button class="button small" type="button" data-eject data-runtime disabled>Eject</button>

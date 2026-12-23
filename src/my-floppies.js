@@ -30,12 +30,20 @@ export function floppyDrawer(exhibit) {
     <ul class="floppy-box" data-floppy-list></ul>`;
 }
 
+export function savedFloppyPicker(drive) {
+    if (drive === 'cdrom') return '';
+    return `<select data-pick-floppy="${drive}" aria-label="Mount a saved floppy in ${drive === 'fda' ? 'A:' : 'B:'}" disabled>
+        <option>My Floppies…</option>
+    </select>`;
+}
+
 export function attachMyFloppies(root, exhibit, { insert, read, eject, show, running, run }) {
     const drawer = root.querySelector('#my-floppies');
     const form = drawer.querySelector('form');
     const list = drawer.querySelector('[data-floppy-list]');
     const status = drawer.querySelector('[data-floppy-status]');
     const createAndMount = form.querySelector('[data-floppy-insert]');
+    const pickers = root.querySelectorAll('[data-pick-floppy]');
     const supported = supportedFormats(exhibit);
     const mounted = new Map();
     const channel = new BroadcastChannel('infinite-pc-floppies');
@@ -57,6 +65,14 @@ export function attachMyFloppies(root, exhibit, { insert, read, eject, show, run
         const disks = await floppyStore();
         createAndMount.disabled = creating || !running();
         disks.sort((first, second) => first.name.localeCompare(second.name));
+        const mountedIds = new Set([...mounted.values()].map(({ id }) => id));
+        const available = disks.filter(({ id, size }) => supported.includes(size) && !mountedIds.has(id));
+        for (const picker of pickers) {
+            const placeholder = !running() || available.length ? 'My Floppies…' : 'My Floppies (none available)';
+            picker.replaceChildren(new Option(placeholder, ''), ...available.map(({ id, name, size }) =>
+                new Option(`${name} · ${formatLabel(size)}`, id)));
+            picker.disabled = !running() || !available.length;
+        }
         list.replaceChildren();
         for (const record of disks) {
             const { id, name, size } = record;
@@ -174,6 +190,14 @@ export function attachMyFloppies(root, exhibit, { insert, read, eject, show, run
         if (mounted.size && running()) runUI(() => run(async () => {
             for (const [drive, active] of mounted) if (!active.ejected) await save(drive);
         }));
+    }
+
+    for (const picker of pickers) {
+        picker.addEventListener('change', () => {
+            const id = picker.value;
+            picker.value = '';
+            if (id) runUI(() => run(() => mount(picker.dataset.pickFloppy, id)));
+        });
     }
 
     form.addEventListener('submit', event => {

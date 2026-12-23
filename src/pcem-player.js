@@ -340,7 +340,7 @@ export function attachPCem(root, exhibit, config, entries) {
     addEventListener('pagehide', () => personalDisk?.release(), { once: true });
 
     for (const drive of root.querySelectorAll('[data-pcem-drive]')) {
-        drive.querySelector('select').addEventListener('change', event => {
+        drive.querySelector(`#pcem-${drive.dataset.pcemDrive}`).addEventListener('change', event => {
             const input = event.target;
             if (input.value === '') return;
             const entry = entries[Number(input.value)];

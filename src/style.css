@@ -440,6 +440,7 @@ input[type=file] { font-size: .75rem; width: 100%; max-width: 260px; }
 .drive > div:first-child { display: flex; gap: 10px; justify-content: space-between; }
 .drive span { color: var(--muted); overflow-wrap: anywhere; }
 .drive-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.drive-actions [data-pick-floppy] { max-width: 100%; }
 .profile dl { display: flex; flex-wrap: wrap; gap: 10px 30px; margin: 0 0 12px; }
 .profile dt { color: var(--muted); }
 .profile dd { margin: 3px 0 0; font-size: .9rem; }
