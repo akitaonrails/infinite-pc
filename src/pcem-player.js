@@ -3,6 +3,7 @@ import screenStyles from './pcem-screen.css?inline';
 import { attachMonitorMenu, diskActivity, fitDisplay, os2ShutdownScreen, returnToCatalog, scaleMouseMotion } from './monitor.js';
 import { openPCemDisk } from './pcem-disk.js';
 import { mountSoftwareDisk } from './software.js';
+import { onCatalogReturn } from './workbench.js';
 
 // The standalone PCem UI stays available. In an exhibit, its engine runs
 // in a same-origin frame and the exhibit owns the visible controls.
@@ -74,17 +75,21 @@ export function attachPCem(root, exhibit, config, entries) {
         say(message);
     }
 
-    async function finish(emu, diskId) {
+    async function finish(emu, diskId, freeze = false) {
         if (finishing) return;
         finishing = true;
+        let pausedForSave = false;
         say('Saving the personal disk…');
         try {
-            const savedDisk = personalDisk?.save(emu, diskId);
-            await Promise.all([savedDisk, pending.then(() => floppies.flush())]);
+            await pending;
+            pausedForSave = freeze && emu.state() === 1;
+            if (pausedForSave) emu.setPaused(true);
+            await Promise.all([personalDisk?.save(emu, diskId), floppies.flush()]);
             personalDisk?.release();
             returnToCatalog(root);
         } catch {
             finishing = false;
+            if (pausedForSave) emu.setPaused(false);
             say('The browser could not save this session. Use Export session under PCem tools.');
         }
     }
@@ -320,7 +325,11 @@ export function attachPCem(root, exhibit, config, entries) {
             button.textContent = paused ? 'Resume' : 'Pause';
             say(paused ? 'PC paused.' : 'PC running.');
         } else if (action === 'restart') {
-            run(() => pc.emu.reset(true));
+            run(() => {
+                pc.emu.reset(true);
+                if (pc.emu.state() === 2) pc.emu.setPaused(false);
+                root.querySelector('[data-action=pause]').textContent = 'Pause';
+            });
         } else if (action === 'stop') {
             if (window.confirm('Power off this PC and discard unsaved hard disk changes?')) {
                 run(async () => {
@@ -337,6 +346,10 @@ export function attachPCem(root, exhibit, config, entries) {
             if (exportButton) exportButton.click();
             else say('The session is unavailable to export.');
         }
+    });
+
+    onCatalogReturn(root, () => Boolean(pc), () => {
+        finish(pc.emu, pc.emu.diskPathId(pc.ui.runningProfile.hdd?.[0]?.file), true);
     });
 
     addEventListener('pageshow', event => {

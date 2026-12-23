@@ -213,7 +213,9 @@ function monitor(exhibit, contents, power, hasSoftware) {
                 ? '<span class="crt-flag" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : ''}
             ${family === 'OS/2' ? `<span class="crt-os2">OS/2</span>${badge.includes('Warp') ? '<b>Warp</b>' : ''}` : escape(badge)}</span>
             <div class="crt-switch"><span class="disk-indicator" aria-hidden="true">HDD <i class="disk-light"></i></span>
-                <span class="power" aria-hidden="true"></span>${power}</div></div>
+                <span class="power" aria-hidden="true"></span>${power}
+                <button type="button" class="reset-switch" aria-label="Reset PC" title="Reset PC"
+                    data-action="restart" data-runtime disabled>↻</button></div></div>
         <dialog class="monitor-settings" aria-labelledby="monitor-settings-title">
             <form method="dialog">
                 <h2 id="monitor-settings-title">Monitor settings</h2>

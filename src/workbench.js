@@ -1,3 +1,13 @@
+export function onCatalogReturn(root, isRunning, save) {
+    root.addEventListener('click', event => {
+        if (!event.target.closest('.crt-menu-panel a[href="/"]') || event.button !== 0
+            || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !isRunning()) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        save();
+    }, { capture: true });
+}
+
 export function attachDrawerDock(root) {
     const dock = root.querySelector('.player-drawers');
     const openDrawer = () => dock.querySelector('.drawer[open]');

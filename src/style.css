@@ -337,6 +337,20 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
 .power-rocker:is(:hover, [aria-expanded=true]) > span { filter: brightness(1.16); }
 .power-rocker:active > span { transform: translateY(1px); }
 .power-rocker:disabled { cursor: wait; opacity: .65; }
+.reset-switch {
+    width: 27px;
+    height: 27px;
+    padding: 0;
+    border: 1px solid #8c8067;
+    border-radius: 4px;
+    background: #cec2a5;
+    color: #42392e;
+    box-shadow: inset 1px 1px #fff8e6;
+    font-size: 1rem;
+    cursor: pointer;
+}
+.reset-switch:disabled { cursor: default; opacity: .5; }
+.reset-switch:active { box-shadow: inset 1px 1px #887d67; }
 .power-options { left: auto; right: 0; bottom: calc(100% - 4px); }
 .power-options[hidden] { display: none; }
 .player-status {

@@ -6,6 +6,7 @@ import { transferFiles, transferFloppy } from './floppy.js';
 import { mountSoftwareDisk } from './software.js';
 import { connectBrowserLan } from './network.js';
 import { attachMonitorMenu, diskActivity, fitDisplay, returnToCatalog, scaleMouseMotion } from './monitor.js';
+import { onCatalogReturn } from './workbench.js';
 
 const MIB = 1024 * 1024;
 const bootOrders = { fda: 0x231, cdrom: 0x213, hda: 0x132 };
@@ -85,6 +86,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     const controls = root.querySelectorAll('[data-runtime]');
     const status = root.querySelector('[role=status]');
     const disk = diskActivity(root);
+    const defaultMaster = !installer && entries.find(item => item.drive === 'hda');
+    const checkpointKey = defaultMaster && `v86-session-0.5.494:${exhibit.id}:${defaultMaster.sha256}:${exhibit.ram}:${exhibit.video}:${exhibit.cpuid ?? ''}`;
     let emulator;
     let key;
     let persistentDisk;
@@ -95,6 +98,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     let originDisk;
     let pausing = false;
     let finishing = false;
+    let starting = false;
+    let resumeState;
+    let sessionSettings;
+    let mountedCD;
     let disconnectLan = () => {};
     const releases = [];
     const text = message => { status.textContent = message; };
@@ -179,19 +186,43 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         return task;
     }
 
-    async function finish() {
+    async function finish(suspend = false) {
         if (finishing || closing) return;
+        if (!emulator) {
+            location.assign('/');
+            return;
+        }
         finishing = true;
+        const wasRunning = emulator.is_running();
         try {
-            if (emulator.is_running()) await emulator.stop();
+            if (wasRunning) await emulator.stop();
+            let checkpoint;
+            if (suspend && sessionSettings) {
+                text('Saving the running session…');
+                const floppy = drive => {
+                    const bytes = emulator[`get_disk_${drive}`]();
+                    return bytes ? new Uint8Array(bytes) : undefined;
+                };
+                checkpoint = {
+                    state: await emulator.save_state(),
+                    settings: sessionSettings,
+                    fda: floppy('fda'),
+                    fdb: floppy('fdb'),
+                    cd: mountedCD,
+                    names: ['fda', 'fdb', 'cdrom'].map(drive =>
+                        root.querySelector(`[data-mounted="${drive}"]`).textContent),
+                };
+            }
             await floppies.flush();
             if (key && persistentDisk?.get_state) {
                 await diskStore(key, 'readwrite', persistentDisk.get_state());
             }
             if (savedKey && savedDrive) await diskStore(savedKey, 'readwrite', savedDrive.get_state());
+            if (sessionSettings) await diskStore(checkpointKey, 'readwrite', checkpoint);
             returnToCatalog(root);
         } catch (error) {
             finishing = false;
+            if (wasRunning && !emulator.is_running()) await emulator.run().catch(() => {});
             text(error.message || 'The browser could not save this session.');
         }
     }
@@ -260,9 +291,13 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     }
     form.addEventListener('submit', event => {
         event.preventDefault();
+        if (starting || emulator) return;
+        starting = true;
         disk.prepareSound();
         serial(async () => {
             if (emulator) return;
+            const checkpoint = resumeState;
+            resumeState = undefined;
             const selected = Object.fromEntries(new FormData(form));
             const master = !installer && entries.find(item =>
                 item.drive === 'hda' && (!selected.systemDisk || item.sha256 === selected.systemDisk));
@@ -274,13 +309,18 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             savedKey = shared ? `saved-hd-v1:${shared.sha256}` : null;
             const attachInstallerMedia = !exhibit.desktopFirst || installer;
             const bootFloppy = attachInstallerMedia && entries.find(item => item.drive === 'fda');
-            const floppy = selected.fda?.size ? localImage(selected.fda, 'fda')
+            const floppy = checkpoint ? checkpoint.fda && { buffer: checkpoint.fda.buffer }
+                : selected.fda?.size ? localImage(selected.fda, 'fda')
                 : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
             const mountLibrary = master && (master.dosDevices || exhibit.id === 'freedos');
             const bundledCD = mountLibrary && !selected.hda?.size && selected.boot !== 'cdrom'
                 ? libraryCD
                 : attachInstallerMedia && entries.find(item => item.drive === 'cdrom');
-            const cd = selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
+            const cd = checkpoint ? checkpoint.cd
+                : selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
+            mountedCD = cd;
+            sessionSettings = master && master === defaultMaster && !selected.hda?.size && !shared
+                ? { ram: selected.ram || String(exhibit.ram), boot: selected.boot } : undefined;
             if (powerButton) powerButton.disabled = true;
             text('Starting virtual PC…');
             originDisk = selected.hda?.size ? null : baseDisk;
@@ -303,6 +343,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     hda,
                     hdb,
                     fda: floppy,
+                    fdb: checkpoint?.fdb && { buffer: checkpoint.fdb.buffer },
                     cdrom: cd,
                     memory_size: Number(selected.ram || exhibit.ram) * MIB,
                     vga_memory_size: exhibit.video * MIB,
@@ -327,6 +368,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 if (saved && persistentDisk?.set_state) persistentDisk.set_state(saved);
                 savedDrive = hdb ? ideDisk(emulator, 'slave') : undefined;
                 if (sharedOverlay && savedDrive?.set_state) savedDrive.set_state(sharedOverlay);
+                if (checkpoint) await emulator.restore_state(checkpoint.state);
                 emulator.keyboard_set_enabled(false);
                 emulator.mouse_set_enabled(false);
                 for (const event of ['ide-read-end', 'ide-write-end']) {
@@ -362,6 +404,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 attachInput();
                 displayMounted('fda', selected.fda?.size ? selected.fda.name : floppy && bootFloppy?.name);
                 displayMounted('cdrom', selected.cdrom?.size ? selected.cdrom.name : bundledCD?.name);
+                if (checkpoint) ['fda', 'fdb', 'cdrom'].forEach((drive, index) => displayMounted(drive, checkpoint.names[index]));
                 root.querySelector('.power').classList.add('lit');
                 form.querySelector('fieldset').disabled = true;
                 if (powerButton) {
@@ -376,7 +419,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 if (savedStatus && savedDrive) {
                     savedStatus.textContent = sharedOverlay ? 'Saved HD restored and mounted.' : 'Saved HD mounted.';
                 }
-                text(saved ? 'Personal disk restored. Click the screen to use the PC.' : 'PC running. Click the screen to use the keyboard.');
+                text(checkpoint ? 'Session resumed. Click the screen to use the PC.'
+                    : saved ? 'Personal disk restored. Click the screen to use the PC.' : 'PC running. Click the screen to use the keyboard.');
                 fit();
             } catch (error) {
                 disconnectLan();
@@ -384,14 +428,19 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 emulator = undefined;
                 releaseLocks();
                 if (powerButton) powerButton.disabled = false;
+                if (checkpoint) {
+                    await diskStore(checkpointKey, 'readwrite').catch(() => {});
+                    throw new Error('The saved session could not resume. Power on to start from the personal disk.');
+                }
                 throw error;
             }
-        });
+        }).catch(() => {}).finally(() => { starting = false; });
     });
 
     async function mount(drive, image, name) {
         await floppies.detach(drive);
         await emulator[`set_${drive}`](image);
+        if (drive === 'cdrom') mountedCD = image;
         displayMounted(drive, name);
         if (drive === 'fdb') root.querySelector('.transfer-files').replaceChildren();
         text(`${name} mounted.`);
@@ -454,11 +503,15 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             } else if (command === 'eject') {
                 await floppies.detach(drive);
                 emulator[`eject_${drive}`]();
+                if (drive === 'cdrom') mountedCD = undefined;
                 displayMounted(drive);
                 if (drive === 'fdb') root.querySelector('.transfer-files').replaceChildren();
                 text('Media ejected.');
             } else if (command === 'restart') {
+                if (sessionSettings) await diskStore(checkpointKey, 'readwrite');
                 emulator.restart();
+                if (!emulator.is_running()) await emulator.run();
+                root.querySelector('[data-action=pause]').textContent = 'Pause';
                 text('Restarting PC…');
             } else if (command === 'stop') {
                 if (originDisk || !persistentDisk || confirm('Power off and discard changes to the local disk image?')) await finish();
@@ -480,6 +533,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 if (!confirm('Discard the saved personal disk and reload this exhibit?')) return;
                 await floppies.flush();
                 await diskStore(key, 'readwrite');
+                if (sessionSettings) await diskStore(checkpointKey, 'readwrite');
                 location.reload();
             } else if (command === 'export-hd') {
                 if (!persistentDisk) throw new Error('No hard disk is attached.');
@@ -507,6 +561,17 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             }
         });
     });
+
+    onCatalogReturn(root, () => Boolean(emulator), () => serial(() => finish(true)));
+    if (checkpointKey) {
+        diskStore(checkpointKey, 'readonly').then(checkpoint => {
+            if (!checkpoint || starting || emulator || closing) return;
+            resumeState = checkpoint;
+            if (form.elements.ram) form.elements.ram.value = checkpoint.settings.ram;
+            form.elements.boot.value = checkpoint.settings.boot;
+            form.requestSubmit();
+        }).catch(() => {});
+    }
 
     addEventListener('pageshow', event => {
         if (event.persisted) location.reload();

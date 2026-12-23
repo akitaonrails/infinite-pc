@@ -56,6 +56,12 @@ Save a PNG from the exhibit’s bezel menu once the guest reaches its desktop or
 
 Before publishing a preview or an installed master, open the exhibit in a fresh browser profile. Use the normal power switch with the installation media ejected. Check that the guest reaches its expected sign-in, desktop, or DOS prompt and that its keyboard and mouse work there. Mount a disk through the exhibit’s drawer when the guest supports removable media. Capture the preview during that session.
 
+## Resume a browser session
+
+On an installed v86 exhibit, use **Infinite PC → Home** to save the running session in this browser. Reopening the exhibit resumes it automatically. Use **Reset PC** beside the power switch to reboot from the personal disk. **Power off** saves the personal disk and ends the resumable session.
+
+Live resume uses the exhibit’s default installed disk and applies to sessions without **Saved HD** attached. Export local hard disks before leaving a custom session. PCem exhibits save the personal disk on **Home** and cold-boot it on the next visit. Use the **Home** menu to give the browser time to complete the save before leaving.
+
 ## Prepare the archived collection for a private deployment
 
 `deploy/archival-media.json` pins direct sources hosted by PCjs, the v86 demo, the Internet Archive, and the Windows 95 Electron project. Run it only in the collection used by your authenticated deployment. It includes bootable PC DOS and Windows media, OS/2 and Windows installation sets, and floppy sets for VisiCalc, WordStar, dBASE II, Excel, and Word for Windows. The WinWorld edition links are still useful for releases outside the pinned collection.
