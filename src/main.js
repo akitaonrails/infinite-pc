@@ -304,8 +304,9 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const refresh = refreshDisks.length > 0 && profiles.includes('os2-1302') && (!boot || boot.size === media.blank?.[504]?.size);
     const setupDisks = refresh ? refreshDisks : owned;
     const floppy = !boot && setupDisks.find(item => item.drive === 'fda');
-    const optical = boot ? (exhibit.id === 'os2-warp3' ? workbench.libraryCD : undefined)
-        : owned.find(item => item.drive === 'cdrom');
+    const installCD = owned.find(item => item.drive === 'cdrom');
+    const optical = boot && exhibit.id !== 'chicago-58s' ? (exhibit.id === 'os2-warp3' ? workbench.libraryCD : undefined)
+        : installCD;
     const profile = refresh ? 'os2-1302' : exhibit.id;
     const params = new URLSearchParams({ system: `${runtime}profiles/${profile}.json` });
     const disk = boot || media.blank?.[refresh ? 504 : exhibit.disk];
@@ -333,7 +334,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
         ${master && installer ? `<a href="${exhibitPath(exhibit)}">Open installed system</a>` : ''}
         ${!installer ? masters.filter(item => item !== master).map(item =>
             `<a href="${exhibitPath(exhibit)}?disk=${encodeURIComponent(item.sha256)}">Open ${escape(item.name)}</a>`).join('') : ''}
-        ${master && !installer && owned.some(item => item.drive === 'fda') ?
+        ${master && !installer && owned.some(item => item.drive === 'fda' || item.drive === 'cdrom') ?
             `<a href="${exhibitPath(exhibit)}?install=1" target="_blank" rel="noopener">Boot installer ↗</a>` : ''}
         <a href="${escape(url + '&autostart=0')}" target="_blank" rel="noopener">Open PCem setup ↗</a>
         <a href="${runtime}source.tar.gz">PCem source</a></div>`, { id: 'pcem-tools' });
@@ -360,13 +361,13 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const storage = boot ? drawer('Personal storage', `<p>Changes are saved on guest shutdown. To save manually, first let the guest flush its files.</p>
         <button class="button small" type="button" data-runtime disabled data-action="save-pcem">Save personal disk</button>`) : '';
     const drawers = disks + storage + tools;
-    const hardware = refresh ? { machine: 'AMI 486DX2', ram: 32, disk: 504 } : {};
+    const hardware = refresh ? { machine: 'AMI 486DX2', ram: 32, disk: 504 }
+        : exhibit.id === 'chicago-58s' && boot ? { disk: boot.size / (1024 * 1024) } : {};
     return { html, drawers, drives: diskDrives.map(([drive]) => drive), url, hardware, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
 }
 
 async function player(exhibit) {
     const isCustom = exhibit === custom;
-    const canBoot = exhibit.engine === 'v86';
     const dosTools = workbench.dosLibraryCDs?.[exhibit.id];
     const libraryCD = dosTools || workbench.libraryCD;
     const savedHD = workbench.savedHD && (isCustom || exhibit.year >= 1990 && exhibit.disk >= 64);
@@ -374,10 +375,12 @@ async function player(exhibit) {
     const owned = media[exhibit.id] || [];
     const desktopFirst = Boolean(exhibit.desktopFirst);
     const installer = desktopFirst && new URLSearchParams(location.search).get('install') === '1';
+    const installed = owned.some(item => item.drive === 'hda');
+    if (exhibit.id === 'chicago-58s' && installed && !installer) exhibit = { ...exhibit, engine: 'pcem' };
+    const canBoot = exhibit.engine === 'v86';
     const chicagoSetup = installer && exhibit.id === 'chicago-58s';
     const installerBase = chicagoSetup ? media['msdos-622']?.find(item => item.drive === 'hda' && item.dosDevices)
         : installer && exhibit.id === 'geos' ? media['msdos-330']?.find(item => item.drive === 'hda') : undefined;
-    const installed = owned.some(item => item.drive === 'hda');
     const systemDisks = owned.filter(item => item.drive === 'hda' && libraryLink(item));
     const dosCDDrive = systemDisks[0]?.dosDevices ? 'E:' : installed && exhibit.id === 'freedos' ? 'D:' : '';
     const hasInstaller = owned.some(item => ['fda', 'cdrom'].includes(item.drive));

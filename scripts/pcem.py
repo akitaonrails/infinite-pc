@@ -35,6 +35,7 @@ PROFILES = {
     "os2-debugger": ("IBM OS/2 1.0 Debugger", "ibmat", 4096, "ega", 2, False, 0),
     "os2-13": ("IBM OS/2 1.30", "ibmat", 4096, "vga", 5, True, 1),
     "os2-1302": ("IBM OS/2 1.30.2", "ami486", 32768, "vga", 5, True, 10),
+    "chicago-58s": ("Windows Chicago Build 58s", "ami486", 32768, "vga", 5, True, 10),
     "os2-warp3": ("IBM OS/2 Warp 3", "ami486", 32768, "vga", 5, True, 10),
     "os2-warp4": ("IBM OS/2 Warp 4", "p55tvp4", 65536, "vga", 5, True, 7),
     "solaris-26": ("Sun Solaris 2.6", "p55tvp4", 65536, "vga", 5, True, 7),
@@ -100,12 +101,15 @@ def firmware(exhibit):
         return "at", at_cmos(0x22, 3456)
     if exhibit == "os2-13":
         return "at", at_cmos(0x44, 3456, disk_type=2)
-    if exhibit in {"os2-1302", "os2-warp3"}:
+    if exhibit in {"os2-1302", "os2-warp3", "chicago-58s"}:
         cmos = ami_cmos()
         if exhibit == "os2-1302":
             # The installer restarts from A: after partitioning its hard disk.
             cmos[0x2D] |= 0x20
             cmos[0x33] &= ~1
+        if exhibit == "chicago-58s":
+            # The DOS installer base was built with 128 cylinders, 16 heads and 63 sectors.
+            cmos[0x1B:0x1D] = cmos[0x21:0x23] = (128).to_bytes(2, "little")
         return "ami486", seal_cmos(cmos)
     if exhibit in {"os2-warp4", "solaris-26"}:
         cmos = at_cmos(0x44, 64512, disk_type=47, fpu=True)
@@ -177,6 +181,8 @@ def prepare(checkout, runtime, roms):
             disk_name = "at-type-2.img"
             atomic_write(destination / "profiles" / disk_name, lambda handle: handle.truncate(disk_size))
             profile["hdd"] = [geometry]
+        if exhibit == "chicago-58s":
+            profile["hdd"] = [{"cylinders": 128, "heads": 16, "sectors": 63}]
         atomic_write(destination / "profiles" / f"{exhibit}.json",
                      lambda handle: handle.write(json.dumps(profile, indent=2).encode()))
     atomic_write(destination / "index.json", lambda handle: handle.write(json.dumps(list(PROFILES)).encode()))

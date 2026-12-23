@@ -100,6 +100,8 @@ The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOA
 - [Windows 95 Electron release used for the guest disk](https://github.com/felixrieseberg/windows95/releases/tag/v2.2.2)
 - [PCem WebAssembly source and license](https://github.com/va3jfl/PCem-WebAssembly/tree/1a3c3de7eb14ea59131f9a7b02a8a7d0c8127b35)
 
+To prepare a Chicago master, export the DOS setup disk at the first reboot prompt. Boot the export on `profiles/chicago-58s.json` in PCem with the original CD mounted. Close the missing `NETWORK.DRV` dialog, finish Tracker and cancel printer setup. Export the installed disk and, on a copy, add an empty `C:\CHICAGO\SYSTEM\NETWORK.DRV` for the configuration without a network adapter. Remove the Chicago Beta Warning entry from `C:\CHICAGO\DESKTOP\PROGRAMS\STARTUP\DESKTOP.INI` to dismiss the recurring warning on subsequent boots. Import the copy as the exhibit's `hda` after verifying a cold boot reaches the desktop. [Chicago Build 58s configuration notes](https://wiki.win-story.cn/wiki/Windows_95_Build_58s).
+
 ### Prepare the OS/2 1.30.2 installer
 
 Save the [IBM 1.30.2 Standard Edition archive](https://winworldpc.com/download/c394c388-c394-e280-a616-c38911c3a7ef) to the private downloads directory and set `archive` to its absolute path. The refresh boots on the AMI 486 profile with a 504 MiB IDE disk. Keep the installation diskette mounted through the first restart, then use **Disk drives → Mount next disk** as Setup requests subsequent floppies.
