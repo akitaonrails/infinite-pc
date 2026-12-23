@@ -1,6 +1,14 @@
 {
   "pcdos-100": [
     {
+      "name": "IBM PC DOS 1.00 (configured startup)",
+      "drive": "fda",
+      "url": "https://diskettes.pcjs.org/pcx86/sys/dos/ibm/1.00/PCDOS100.json",
+      "sha256": "818402efc905a78c53af585a48c194bb27f7d98f339778b58c7d9da6a0dcb9fc",
+      "format": "pcjs",
+      "autoexec": "DIR"
+    },
+    {
       "name": "IBM PC DOS 1.00 system disk",
       "drive": "fda",
       "url": "https://diskettes.pcjs.org/pcx86/sys/dos/ibm/1.00/PCDOS100.json",
@@ -9,6 +17,14 @@
     }
   ],
   "pcdos-200": [
+    {
+      "name": "IBM PC DOS 2.00 (configured startup)",
+      "drive": "fda",
+      "url": "https://diskettes.pcjs.org/pcx86/sys/dos/ibm/2.00/PCDOS200-DISK1.json",
+      "sha256": "10c690137386dc06da8d4cc037d625e02b737d1a0d40a95d66f9f564acd030f6",
+      "format": "pcjs",
+      "autoexec": "VER"
+    },
     {
       "name": "IBM PC DOS 2.00 system disk",
       "drive": "fda",

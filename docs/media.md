@@ -80,6 +80,8 @@ For Warp 3, the AMI CMOS preset declares two 1.44 MB drives and the bundled 504 
 
 The PCem provisioner writes model-specific CMOS alongside the profiles. The Warp 4 preset enables the ASUS motherboard’s onboard floppy controller and leaves IDE detection on Auto. [ASUS P/I-P55TVP4 manual](https://dlcdnets.asus.com/pub/ASUS/mb/sock7/430vx/p55tvp4/p55tvp4-233.pdf#page=44). The IBM PC and XT use hardware configuration switches instead. Re-run `scripts/pcem.py` when deploying a profile change. If you substitute a disk with different geometry, update the matching BIOS and profile settings together.
 
+The PC DOS 1.00 and 2.00 exhibits boot prepared copies of the original system floppies. Their `AUTOEXEC.BAT` skips the startup date and time prompts. The archived originals remain selectable in the floppy drawer. The media provisioner creates the copies from the same pinned PCjs images with mtools.
+
 PCem starts from the staged disk. On supported installed exhibits, a guest shutdown saves the personal disk overlay in the browser and returns to the catalog. The next power-on restores those changes. In an installer session, select **Export session** under **PCem tools** after shutting down. The export writes the machine profile, CMOS, and merged disk images to a folder using a browser that supports directory selection.
 
 The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOADDSKF floppies to raw media. It also extracts the Windows 95 guest disk from a pinned Debian package using `ar` and `tar`. It does not install or execute the package. Require the source checksum for archive imports you intend to reproduce.

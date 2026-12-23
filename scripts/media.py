@@ -334,6 +334,11 @@ def external_entry(media, exhibit, spec, base, cache):
                 raise ValueError("PCjs conversion expects a floppy entry")
             converted = scratch / "floppy.img"
             decode_pcjs_floppy(source, converted)
+            if "autoexec" in spec:
+                batch = scratch / "AUTOEXEC.BAT"
+                batch.write_bytes((spec["autoexec"] + "\r\n").encode("ascii"))
+                os.utime(batch, (567993600, 567993600))
+                subprocess.run(["mcopy", "-m", "-i", converted, batch, "::"], check=True)
             source = converted
         if spec.get("format") == "load-dskf":
             if spec["drive"] not in {"fda", "fdb"}:
