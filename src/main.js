@@ -142,6 +142,10 @@ function softwareCard(item, entries, drives) {
         <a href="${escape(url)}" target="_blank" rel="noreferrer">Release information <span aria-hidden="true">↗</span></a></div></article>`;
 }
 
+function softwareSearchText(item) {
+    return [item.name, item.kind, item.note].join(' ').toLowerCase();
+}
+
 function installerDisks(entries, owned) {
     const disks = owned.filter(item => item.drive === 'fda' && entries.includes(item));
     if (disks.length < 2) return '';
@@ -388,9 +392,13 @@ async function player(exhibit) {
         <p>The ${pcemNetwork ? 'NE2000 (I/O 300h, IRQ 10)' : 'Realtek RTL8029 (NE2000-compatible PCI)'} connects to other Infinite PC tabs in this browser.</p>
         <p>In the guest, install the adapter driver and TCP/IP if needed. Give each PC a different static address, such as <code>192.168.77.10</code> and <code>192.168.77.11</code>, with subnet mask <code>255.255.255.0</code>. Leave the gateway and DNS blank.</p>`) : '';
     const programs = suggested.length ? drawer('Software library',
-        `<p>Mount the first disk and run the installer inside the guest. When asked for another disk, use <strong>Mount next disk</strong> or choose the requested disk by name.</p>
+        `<label class="drawer-search"><span class="sr-only">Search software</span>
+            <input type="search" placeholder="Search software…" autocomplete="off" aria-controls="drawer-software-results">
+        </label>
+        <p>Mount the first disk and run the installer inside the guest. When asked for another disk, use <strong>Mount next disk</strong> or choose the requested disk by name.</p>
         ${canBoot || alternate.installed ? '<p>Keep your installation by saving the personal disk under <strong>Personal storage</strong>.</p>' : ''}
-        <div class="grid">${suggested.map(item => softwareCard(item, entries, canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || [])).join('')}</div>`,
+        <div class="grid" id="drawer-software-results">${suggested.map(item => softwareCard(item, entries, canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || [])).join('')}</div>
+        <p aria-live="polite" data-software-empty></p>`,
         { id: 'software', open: location.hash === '#software' }) : '';
     const showMonitor = canBoot || alternate.url;
     app.innerHTML = `<main id="main" class="exhibit-page">
@@ -403,12 +411,27 @@ async function player(exhibit) {
     const root = document.querySelector('#player');
     attachDrawerDock(root);
     attachPowerSwitch(root);
+    const softwareDrawer = root.querySelector('#software');
+    if (softwareDrawer) {
+        const search = softwareDrawer.querySelector('input[type=search]');
+        const cards = [...softwareDrawer.querySelectorAll('.software-card')];
+        const labels = suggested.map(softwareSearchText);
+        const empty = softwareDrawer.querySelector('[data-software-empty]');
+        search.addEventListener('input', () => {
+            const words = search.value.toLowerCase().trim().split(/\s+/);
+            let matches = 0;
+            cards.forEach((card, index) => {
+                card.hidden = !words.every(word => labels[index].includes(word));
+                if (!card.hidden) matches++;
+            });
+            empty.textContent = matches ? '' : 'No software matches your search.';
+        });
+    }
     document.title = `${exhibit.name} — Infinite PC`;
     function showSoftware() {
-        const software = document.querySelector('#software');
-        if (location.hash !== '#software' || !software) return;
-        software.open = true;
-        software.querySelector('summary').focus({ preventScroll: true });
+        if (location.hash !== '#software' || !softwareDrawer) return;
+        softwareDrawer.open = true;
+        softwareDrawer.querySelector('summary').focus({ preventScroll: true });
     }
     showSoftware();
     addEventListener('hashchange', showSoftware);
@@ -472,7 +495,7 @@ function softwarePage() {
         const query = search.value.trim().toLowerCase();
         const matches = titles.filter(item => (!local.checked || staged.has(item.source))
             && (!family.value || item.families.includes(family.value))
-            && [item.name, item.kind, item.note].join(' ').toLowerCase().includes(query));
+            && softwareSearchText(item).includes(query));
         count.textContent = `${matches.length} ${matches.length === 1 ? 'title' : 'titles'}`;
         results.innerHTML = matches.length ? matches.map(libraryCard).join('')
             : '<p class="notice">No software matches your filters.</p>';

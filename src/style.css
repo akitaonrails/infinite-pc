@@ -445,6 +445,17 @@ input[type=file] { font-size: .75rem; width: 100%; max-width: 260px; }
 .profile dd { margin: 3px 0 0; font-size: .9rem; }
 .notice { border: 1px solid var(--line); padding: 12px; background: var(--surface); }
 .software-card p { margin-top: 6px; }
+.drawer-search {
+    position: sticky;
+    z-index: 1;
+    top: -13px;
+    display: block;
+    padding: 10px 0;
+    margin: -10px 0 6px;
+    background: #f4efe2;
+}
+.drawer-search input { max-width: 360px; }
+#drawer-software-results .software-card[hidden], [data-software-empty]:empty { display: none; }
 .software-card a { display: inline-block; font-size: .79rem; margin: 5px 0 0; }
 .software-card .status { display: block; }
 .software-mount label { display: block; font-size: .78rem; margin-bottom: 6px; }
