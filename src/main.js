@@ -25,6 +25,8 @@ async function loadMedia() {
     } catch { return {}; }
 }
 
+const previewIndex = location.pathname === '/' ? fetch('/runtime/previews/index.json')
+    .then(response => response.ok ? response.json() : []).catch(() => []) : [];
 const media = await loadMedia();
 const library = media.library || [];
 const workbench = media.workbench || {};
@@ -58,38 +60,41 @@ function state(exhibit) {
     if (exhibit.engine === 'archive') return ['Archive entry', 'archive'];
     if (exhibit.engine === 'pcem' && !media[exhibit.id]?.length) return ['Private setup', 'archive'];
     if (media[exhibit.id]?.some(item => item.drive === 'hda')) return ['Ready to boot', 'ready'];
-    if (media[exhibit.id]?.some(item => item.drive === 'fda' || item.drive === 'cdrom')) return ['Install media ready', 'ready'];
+    if (media[exhibit.id]?.some(item => item.drive === 'fda' || item.drive === 'cdrom')) {
+        return [exhibit.desktopFirst ? 'Installer only' : 'Install media ready', 'ready'];
+    }
     return ['Bring media', 'byo'];
 }
 
-function exhibitCard(exhibit) {
+function exhibitCard(exhibit, previews) {
     const [label, kind] = state(exhibit);
+    const path = exhibitPath(exhibit);
+    const family = exhibit.family.toLowerCase().replace(/\W/g, '');
     return `<article class="card">
-        <div class="card-head"><span class="family ${exhibit.family.toLowerCase().replace(/\W/g, '')}" aria-hidden="true">${familyInitials[exhibit.family]}</span>
-        <div><span class="card-year">${exhibit.year} / ${escape(exhibit.family)}</span><h3><a href="${exhibitPath(exhibit)}">${escape(exhibit.name)}</a></h3></div></div>
+        <a href="${path}" class="crt catalog-crt" aria-label="Open ${escape(exhibit.name)}">
+            <div class="bezel"><div class="catalog-screen ${family}" aria-hidden="true">
+                ${previews.has(exhibit.id)
+                    ? `<img src="/runtime/previews/${exhibit.id}.webp" alt="" width="480" height="360" loading="lazy" decoding="async">`
+                    : `<span>${familyInitials[exhibit.family]}</span>`}
+            </div></div>
+            <div class="catalog-bezel" aria-hidden="true"><span>${escape(exhibit.family)}</span><i class="power lit"></i></div>
+        </a>
+        <div><span class="card-year">${exhibit.year}</span><h3>${escape(exhibit.name)}</h3></div>
         <p>${escape(exhibit.description)}</p>
         <div class="card-bottom"><span class="status ${kind}">${label}</span>
-        <a class="button small ${kind === 'ready' ? 'primary' : ''}" href="${exhibitPath(exhibit)}">${kind === 'ready' ? 'Open PC' : 'View exhibit'} <span aria-hidden="true">→</span></a></div>
+        <a class="button small ${kind === 'ready' ? 'primary' : ''}" href="${path}">${kind === 'ready' ? 'Open PC' : 'View exhibit'} <span aria-hidden="true">→</span></a></div>
     </article>`;
 }
 
-function home() {
-    layout(`<section class="hero">
-        <div class="hero-copy">
-            <p class="eyebrow">The personal computer archive</p>
-            <h1>Infinite PC</h1>
-            <p class="intro">From the DOS prompt to the Windows desktop. Explore the operating systems and software that defined the IBM-compatible PC.</p>
-            <div class="hero-actions"><a class="button primary" href="#catalog">Browse the catalog <span aria-hidden="true">↓</span></a><a class="button" href="/2025/freedos">Try FreeDOS <span aria-hidden="true">→</span></a></div>
-        </div>
-        <div class="hero-image"><img src="/assets/pc-crt.webp" alt="Beige IBM-era PC monitor displaying a DOS prompt" width="1200" height="896" fetchpriority="high"></div>
-    </section>
-    <section id="catalog" class="catalog">
-        <div class="section-head"><h2>Operating systems</h2><p id="result-count" aria-live="polite"></p></div>
+function home(previews) {
+    layout(`<section id="catalog" class="catalog">
+        <div class="catalog-heading"><h1>Operating systems</h1>
+            <p>Start a PC from the DOS era through Windows 2000.</p></div>
         <div class="toolbar"><div class="tabs" aria-label="Filter by era">
             <button type="button" class="button" aria-pressed="true" data-era="all">All eras</button>
             ${periods.map(era => `<button type="button" class="button" aria-pressed="false" data-era="${era.id}">${era.label}</button>`).join('')}
         </div><label class="search"><span class="sr-only">Search operating systems</span><input type="search" placeholder="Search operating systems…"></label></div>
-        <div id="exhibits"></div>
+        <p id="result-count" class="sr-only" aria-live="polite"></p><div id="exhibits"></div>
     </section>`, 'Catalog');
     let era = 'all';
     const search = document.querySelector('input[type=search]');
@@ -101,8 +106,8 @@ function home() {
             const matches = catalog.filter(exhibit => exhibit.year >= period.start && exhibit.year <= period.end
                 && [exhibit.name, exhibit.family, exhibit.machine, exhibit.year].join(' ').toLowerCase().includes(query));
             count += matches.length;
-            return matches.length ? `<section class="era"><div class="era-heading"><span>${period.label}</span><h3>${period.title}</h3></div>
-                <div class="grid">${matches.map(exhibitCard).join('')}</div></section>` : '';
+            return matches.length ? `<section class="era"><div class="era-heading"><span>${period.label}</span><h2>${period.title}</h2></div>
+                <div class="grid">${matches.map(exhibit => exhibitCard(exhibit, previews)).join('')}</div></section>` : '';
         }).join('');
         document.querySelector('#exhibits').innerHTML = groups || '<p class="notice">No operating systems match your search.</p>';
         document.querySelector('#result-count').textContent = `${count} ${count === 1 ? 'exhibit' : 'exhibits'}`;
@@ -157,12 +162,51 @@ function monitor(exhibit, contents, power) {
     const windows = family.startsWith('Windows');
     return `<div class="crt"><div class="bezel">${contents}</div>
         <div class="crt-bottom">
-            <a href="/" class="crt-home" aria-label="Infinite PC home"><span aria-hidden="true">⌂</span><span>Infinite PC</span></a>
+            <details class="crt-menu">
+                <summary class="crt-home" aria-label="Infinite PC menu"><span aria-hidden="true">⌂</span><span>Infinite PC</span><span aria-hidden="true">▴</span></summary>
+                <div class="crt-menu-panel">
+                    <a href="/">Home</a>
+                    <button type="button" data-monitor="settings">Settings…</button>
+                    <button type="button" data-monitor="drawer" data-drawer="disk-drives">Disk drives…</button>
+                    <hr>
+                    <button type="button" data-monitor="fullscreen" data-runtime disabled>Fullscreen</button>
+                    <button type="button" data-monitor="save" data-runtime disabled>Save screenshot</button>
+                    <button type="button" data-monitor="copy" data-runtime disabled>Copy screenshot</button>
+                    <button type="button" data-monitor="keys" data-runtime disabled>Send Ctrl+Alt+Del</button>
+                </div>
+            </details>
             <span class="crt-emblem">${windows
                 ? '<span class="crt-flag" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : ''}
             ${family === 'OS/2' ? `<span class="crt-os2">OS/2</span>${badge.includes('Warp') ? '<b>Warp</b>' : ''}` : escape(badge)}</span>
             <div class="crt-switch"><span class="disk-indicator" aria-hidden="true">HDD <i class="disk-light"></i></span>
-                <span class="power" aria-hidden="true"></span>${power}</div></div></div>`;
+                <span class="power" aria-hidden="true"></span>${power}</div></div>
+        <dialog class="monitor-settings" aria-labelledby="monitor-settings-title">
+            <form method="dialog">
+                <h2 id="monitor-settings-title">Monitor settings</h2>
+                <label for="display-scaling">Display scaling</label>
+                <select id="display-scaling" name="scaling">
+                    <option value="auto">Automatic</option>
+                    <option value="sharp">Sharp pixels</option>
+                    <option value="smooth">Smooth</option>
+                </select>
+                <label for="mouse-speed">Mouse sensitivity</label>
+                <select id="mouse-speed" name="mouseSpeed">
+                    <option value="auto">Automatic</option>
+                    <option value="0.25">25%</option>
+                    <option value="0.5">50%</option>
+                    <option value="0.75">75%</option>
+                    <option value="1">100%</option>
+                    <option value="1.5">150%</option>
+                    <option value="2">200%</option>
+                </select>
+                <label class="monitor-check"><input type="checkbox" name="muted"> Mute guest audio</label>
+                <label class="monitor-check"><input type="checkbox" name="diskSound"> Mechanical hard drive sound</label>
+                <div class="monitor-settings-actions">
+                    <button type="button" class="button" data-monitor="drawer" data-drawer="${exhibit.engine === 'pcem' ? 'pcem-tools' : 'boot-settings'}">${exhibit.engine === 'pcem' ? 'PCem tools…' : 'Boot options…'}</button>
+                    <button class="button primary">Done</button>
+                </div>
+            </form>
+        </dialog></div>`;
 }
 
 function drawer(label, contents, { id = '', open = false } = {}) {
@@ -170,13 +214,12 @@ function drawer(label, contents, { id = '', open = false } = {}) {
         <summary>${label}</summary><div class="drawer-content">${contents}</div></details>`;
 }
 
-function playerControls(powerOff = false) {
+function playerControls(powerOff = false, status = 'PC powered off.') {
     return `<div class="player-actions">
         <button class="button" data-runtime disabled data-action="pause">Pause</button>
         <button class="button" data-runtime disabled data-action="restart">Restart</button>
-        <button class="button" data-runtime disabled data-action="fullscreen">Fullscreen</button>
         ${powerOff ? '<button class="button" data-runtime disabled data-action="stop">Power off</button>' : ''}
-    </div><p class="player-status" role="status">PC powered off.</p>`;
+    </div><p class="player-status" role="status">${status}</p>`;
 }
 
 async function pcemPanel(exhibit, owned, entries) {
@@ -217,7 +260,7 @@ async function pcemPanel(exhibit, owned, entries) {
         ${master && !installer && owned.some(item => item.drive === 'fda') ?
             `<a href="${exhibitPath(exhibit)}?install=1" target="_blank" rel="noopener">Boot installer ↗</a>` : ''}
         <a href="${escape(url + '&autostart=0')}" target="_blank" rel="noopener">Open PCem setup ↗</a>
-        <a href="${runtime}source.tar.gz">PCem source</a></div>`);
+        <a href="${runtime}source.tar.gz">PCem source</a></div>`, { id: 'pcem-tools' });
     const disks = drawer('Disk drives', `
         ${!boot && exhibit.id.startsWith('os2-warp') ?
             '<p>When the installer asks for Diskette 1, select it in Floppy A, then click the screen and press Enter.</p>' : ''}
@@ -234,7 +277,7 @@ async function pcemPanel(exhibit, owned, entries) {
                     <input type="file" accept="${drive === 'cdrom' ? '.iso' : '.img,.ima,.dsk'}" data-runtime disabled></label>
                 <button class="button small" type="button" data-eject data-runtime disabled>Eject</button>
             </div></div>`).join('')}
-    `);
+    `, { id: 'disk-drives' });
     const drawers = disks + tools;
     return { html, drawers, url, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
 }
@@ -245,6 +288,11 @@ async function player(exhibit) {
     const savedHD = workbench.savedHD && (isCustom || exhibit.year >= 1990 && exhibit.disk >= 64);
     const suggested = softwareFor(exhibit, titles);
     const owned = media[exhibit.id] || [];
+    const desktopFirst = Boolean(exhibit.desktopFirst);
+    const installer = desktopFirst && new URLSearchParams(location.search).get('install') === '1';
+    const installed = owned.some(item => item.drive === 'hda');
+    const hasInstaller = owned.some(item => ['fda', 'cdrom'].includes(item.drive));
+    const installerOnly = desktopFirst && !installer && !installed && hasInstaller;
     const libraryEntries = library.filter(item => isCustom || suggested.some(software => software.source === item.software));
     const entries = [...owned.filter(item => !libraryEntries.some(media => media.url === item.url)), ...libraryEntries];
     const [label, kind] = state(exhibit);
@@ -253,13 +301,14 @@ async function player(exhibit) {
     const screen = canBoot ? `<div class="player-stage">
         ${monitor(exhibit, `<div class="guest-screen" tabindex="0" aria-label="Virtual PC screen">
             <div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas hidden></canvas>
-        </div>`, '<button type="submit" form="boot-options" class="button primary monitor-power">Power on</button>')}
-        ${playerControls(true)}
+        </div>`, installerOnly ? '<a class="button primary monitor-power" href="?install=1">Open setup</a>'
+            : '<button type="submit" form="boot-options" class="button primary monitor-power">Power on</button>')}
+        ${playerControls(true, installerOnly ? 'Only installation media is available for this exhibit.' : undefined)}
     </div>` : alternate.html;
     const diskDrives = canBoot ? drawer('Disk drives', `${drives()}
         ${workbench.libraryCD ? '<h3>Library CD</h3><button class="button small" data-runtime disabled data-action="library">Mount Library CD</button>' : ''}
         ${entries.some(item => item.drive !== 'hda') ? `<h3>Available images</h3><div class="media-buttons">${entries.map((item, index) => item.drive === 'hda' ? '' :
-            `<button class="button small" type="button" data-runtime disabled data-action="mount" data-index="${index}">${escape(item.name)}</button>`).join('')}</div>` : ''}`) : '';
+            `<button class="button small" type="button" data-runtime disabled data-action="mount" data-index="${index}">${escape(item.name)}</button>`).join('')}</div>` : ''}`, { id: 'disk-drives' }) : '';
     const bootOptions = canBoot ? drawer('Boot options', `<form id="boot-options">
         <fieldset><legend class="sr-only">Boot configuration</legend>
         ${savedHD ? '<label class="check-label"><input type="checkbox" name="savedHD"> Attach Saved HD</label>' : ''}
@@ -269,7 +318,10 @@ async function player(exhibit) {
         <label>Boot floppy <input type="file" name="fda" accept=".img,.ima,.dsk"></label>
         <label>Boot CD <input type="file" name="cdrom" accept=".iso"></label>
         <label>Try booting from <select name="boot">${[['auto','Automatic'],['fda','Floppy first'],['cdrom','CD first'],['hda','Hard disk first']].map(([id, title]) => `<option value="${id}">${title}</option>`).join('')}</select></label>
-        </fieldset></form>`, { open: isCustom || !owned.length }) : '';
+        ${desktopFirst && hasInstaller ? (installer ? `<p><a href="${exhibitPath(exhibit)}">Return to the exhibit</a></p>`
+            : '<p><a href="?install=1" target="_blank" rel="noopener">Open installer in a new tab ↗</a></p>') : ''}
+        ${installerOnly ? '<button type="submit" class="button monitor-power">Boot from my image</button>' : ''}
+        </fieldset></form>`, { id: 'boot-settings', open: isCustom || !owned.length }) : '';
     const storage = canBoot ? drawer('Personal storage', `<p>Shut down the guest cleanly before saving or exporting its disk.</p>
         <div class="media-buttons"><button class="button small" data-runtime disabled data-action="save">Save personal disk</button>
         <button class="button small" data-runtime disabled data-action="export-hd">Export hard disk</button>
@@ -301,12 +353,12 @@ async function player(exhibit) {
     addEventListener('hashchange', showSoftware);
     if (alternate.url) {
         const { attachPCem } = await import('./pcem-player.js');
-        attachPCem(document.querySelector('#player'), alternate, entries);
+        attachPCem(document.querySelector('#player'), exhibit, alternate, entries);
     }
     if (canBoot) {
         try {
             const { attachPlayer } = await import('./player.js');
-            attachPlayer(document.querySelector('#player'), exhibit, entries, media.blank || {}, workbench);
+            attachPlayer(document.querySelector('#player'), exhibit, entries, media.blank || {}, workbench, installer);
         } catch {
             document.querySelector('[role=status]').textContent = 'The emulator could not be loaded.';
         }
@@ -378,7 +430,10 @@ function about() {
 
 const path = location.pathname.replace(/\/$/, '') || '/';
 const exhibit = catalog.find(item => exhibitPath(item) === path || (path === '/1994/chicago-58s' && item.id === 'chicago-58s'));
-if (path === '/') home();
+if (path === '/') {
+    const ids = await previewIndex;
+    home(new Set(Array.isArray(ids) ? ids : []));
+}
 else if (path === '/run') await player(custom);
 else if (path === '/library') softwarePage();
 else if (path === '/about') about();

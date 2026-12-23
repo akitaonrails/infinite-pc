@@ -32,6 +32,10 @@ python3 scripts/media.py \
 
 Keep private objects outside the public collection. The HTTP origin can serve any object in its mounted media directory by URL, so the complete private mount must sit behind access control.
 
+## Add catalog screenshots
+
+Save a PNG from the exhibit’s bezel menu once the guest reaches its desktop or command prompt. Convert it to a 480 × 360 WebP with padding to preserve the guest’s proportions. Store it as `runtime/previews/<exhibit-id>.webp` in the same deployment tree and add the exhibit ID to the JSON array in `runtime/previews/index.json`. If the index has no entry, the catalog displays the OS family mark on the CRT. Keep private guest captures with the private runtime.
+
 ## Prepare the archived collection for a private deployment
 
 `deploy/archival-media.json` pins direct sources hosted by PCjs, the v86 demo, the Internet Archive, and the Windows 95 Electron project. Run it only in the collection used by your authenticated deployment. It includes bootable PC DOS and Windows media, OS/2 and Windows installation sets, and floppy sets for VisiCalc, WordStar, dBASE II, Excel, and Word for Windows. The WinWorld edition links are still useful for releases outside the pinned collection.
@@ -88,6 +92,12 @@ The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOA
 Use Advanced Installation with an existing FAT16 partition for the Warp 4 master. Keep the active partition within the first 1024 cylinders. Use one reserved sector if formatting outside OS/2. For a standalone partition image beginning at disk sector 63, use `mkfs.fat -a -F 16 -R 1 -h 63 -g 16/63 partition.img`, then place that filesystem at sector 63 of the prepared disk. Select **Do not format the partition** in Setup.
 
 The Warp 3 and Warp 4 exhibits boot their installed disks by default. The installation media starts from the separate installer boot path. Each session writes to a browser overlay on top of the read-only master.
+
+## Publish late Windows desktop images
+
+For Windows Me, Windows 2000 Professional, and Windows NT 4.0, **Open setup** starts the installation media explicitly. Use an IDE disk, a generic VGA adapter, and the profile’s listed RAM. Disable ACPI for Windows 2000 and install the Standard PC HAL. Use an English Workstation disc for NT 4.0. Supply the media owner’s product key if prompted.
+
+After installation, shut down the guest cleanly and boot the raw disk in the browser with empty floppy and CD drives. Once the desktop is verified, register the image as an `hda` entry in the private manifest and rebuild the media index. The main exhibit will boot the installed disk, and the installer will remain available at `?install=1`.
 
 ## Build Saved HD and the Library CD
 

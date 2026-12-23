@@ -1,10 +1,174 @@
-export function diskLight(root) {
+import { download } from './storage.js';
+
+export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAudio, applyMouseSpeed, disk, guestDocument }) {
+    const crt = root.querySelector('.crt');
+    const menu = root.querySelector('.crt-menu');
+    const trigger = menu.querySelector('summary');
+    const settings = crt.querySelector('.monitor-settings');
+    const { scaling, muted, mouseSpeed, diskSound } = settings.querySelector('form').elements;
+    const status = root.querySelector('[role=status]');
+    const preferenceKey = 'infinite-pc-monitor';
+    try {
+        const preferences = JSON.parse(localStorage.getItem(preferenceKey));
+        scaling.value = ['sharp', 'smooth'].includes(preferences?.scaling) ? preferences.scaling : 'auto';
+        muted.checked = preferences?.muted === true;
+        diskSound.checked = preferences?.diskSound === true;
+        if ([...mouseSpeed.options].some(option => option.value === preferences?.mouseSpeed)) {
+            mouseSpeed.value = preferences.mouseSpeed;
+        }
+    } catch {
+        // The browser may restrict storage. Settings still work for this page.
+    }
+
+    function applySettings() {
+        crt.dataset.scaling = scaling.value;
+        const frameRoot = guestDocument?.()?.documentElement;
+        if (frameRoot) frameRoot.dataset.scaling = scaling.value;
+        applyAudio(muted.checked);
+        applyMouseSpeed(mouseSpeed.value === 'auto' ? (exhibitId === 'win-31' ? 0.5 : 1) : Number(mouseSpeed.value));
+        disk.setSound(diskSound.checked);
+    }
+    applySettings();
+
+    settings.addEventListener('change', event => {
+        applySettings();
+        if (event.target === diskSound && diskSound.checked) disk.prepareSound();
+        try {
+            localStorage.setItem(preferenceKey, JSON.stringify({
+                scaling: scaling.value, muted: muted.checked, mouseSpeed: mouseSpeed.value, diskSound: diskSound.checked,
+            }));
+        } catch {
+            // Keep the current page settings when storage is unavailable.
+        }
+    });
+    menu.querySelector('[data-monitor=copy]').hidden = !navigator.clipboard?.write || !window.ClipboardItem;
+    document.addEventListener('pointerdown', event => {
+        if (!menu.contains(event.target)) menu.open = false;
+    });
+    menu.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !menu.open) return;
+        menu.open = false;
+        trigger.focus({ preventScroll: true });
+    });
+
+    crt.addEventListener('click', async event => {
+        const button = event.target.closest('button[data-monitor]');
+        if (!button || button.disabled) return;
+        const command = button.dataset.monitor;
+        if (menu.open) {
+            menu.open = false;
+            trigger.focus({ preventScroll: true });
+        }
+        try {
+            if (command === 'settings') {
+                settings.showModal();
+            } else if (command === 'drawer') {
+                if (settings.open) settings.close();
+                const drawer = document.getElementById(button.dataset.drawer);
+                drawer.open = true;
+                requestAnimationFrame(() => {
+                    drawer.querySelector('summary').focus({ preventScroll: true });
+                    drawer.scrollIntoView({ block: 'nearest' });
+                });
+            } else if (command === 'fullscreen') {
+                await crt.requestFullscreen();
+            } else if (command === 'keys') {
+                await sendKeys();
+            } else if (command === 'save') {
+                const date = new Date().toISOString().replace(/[:.]/g, '-');
+                download(await capture(), `${exhibitId}-${date}.png`);
+                status.textContent = 'Screenshot downloaded.';
+            } else if (command === 'copy') {
+                // Start clipboard access in the click handler while PNG encoding completes.
+                const png = capture();
+                try {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+                } catch {
+                    await png;
+                    throw new Error('Clipboard access is unavailable. Use Save screenshot instead.');
+                }
+                status.textContent = 'Screenshot copied.';
+            }
+        } catch (error) {
+            status.textContent = error.message;
+        }
+    });
+
+    return applySettings;
+}
+
+export function scaleMouseMotion() {
+    let speed = 1;
+    let carryX = 0;
+    let carryY = 0;
+    return {
+        setSpeed(value) {
+            if (value === speed) return;
+            speed = value;
+            carryX = carryY = 0;
+        },
+        scale(x, y) {
+            carryX += x * speed;
+            carryY += y * speed;
+            const dx = Math.trunc(carryX);
+            const dy = Math.trunc(carryY);
+            carryX -= dx;
+            carryY -= dy;
+            return [dx, dy];
+        },
+    };
+}
+
+export function diskActivity(root) {
     const lamp = root.querySelector('.disk-light');
     let timeout;
-    return (active = true) => {
-        clearTimeout(timeout);
-        lamp.classList.toggle('lit', active);
-        if (active) timeout = setTimeout(() => lamp.classList.remove('lit'), 160);
+    let enabled = false;
+    let audio;
+    let gain;
+    let recording;
+    let loading;
+    let lastSeek = -Infinity;
+    return {
+        setSound(value) {
+            enabled = value;
+            if (gain) gain.gain.value = value ? 0.25 : 0;
+        },
+        prepareSound() {
+            if (!enabled || !window.AudioContext) return;
+            try {
+                if (!audio) {
+                    audio = new AudioContext();
+                    gain = audio.createGain();
+                    gain.gain.value = 0.25;
+                    gain.connect(audio.destination);
+                }
+                audio.resume().catch(() => {});
+                if (!loading && !recording) {
+                    loading = fetch('/assets/hdd-seek.wav').then(response => {
+                        if (!response.ok) throw new Error('Seek sound unavailable.');
+                        return response.arrayBuffer();
+                    }).then(bytes => audio.decodeAudioData(bytes)).then(buffer => {
+                        recording = buffer;
+                    }).catch(() => {}).finally(() => { loading = undefined; });
+                }
+            } catch {
+                // Keep the activity indicator usable without browser audio.
+            }
+        },
+        pulse(active = true) {
+            clearTimeout(timeout);
+            lamp.classList.toggle('lit', active);
+            if (!active) return;
+            timeout = setTimeout(() => lamp.classList.remove('lit'), 160);
+            if (!enabled || !recording || audio.state !== 'running' || audio.currentTime - lastSeek < 0.075) return;
+            lastSeek = audio.currentTime;
+            const seek = audio.createBufferSource();
+            seek.buffer = recording;
+            seek.playbackRate.value = 0.92 + Math.random() * 0.18;
+            seek.connect(gain);
+            seek.onended = () => seek.disconnect();
+            seek.start();
+        },
     };
 }
 

@@ -2,11 +2,16 @@ import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk } from './storage.js';
 import { transferFiles, transferFloppy } from './floppy.js';
-import { diskLight, returnToCatalog } from './monitor.js';
+import { attachMonitorMenu, diskActivity, returnToCatalog, scaleMouseMotion } from './monitor.js';
 
 const MIB = 1024 * 1024;
 const bootOrders = { fda: 0x231, cdrom: 0x213, hda: 0x132 };
 const floppySizes = new Set([160, 180, 320, 360, 720, 1200, 1440, 2880].map(kb => kb * 1024));
+
+function hasLegacyPixelAspect(canvas) {
+    // CGA, EGA and VGA rasters with non-square pixels filled a 4:3 monitor.
+    return [320, 360, 640, 720].includes(canvas.width) && [200, 350, 400].includes(canvas.height);
+}
 
 function localImage(file, drive) {
     if (!file.size || (drive === 'cdrom' ? file.size % 2048
@@ -66,13 +71,13 @@ async function exportRemoteDisk(entry, blocks, file = 'personal-disk.img') {
     }
 }
 
-export function attachPlayer(root, exhibit, entries, blank, workbench) {
+export function attachPlayer(root, exhibit, entries, blank, workbench, installer) {
     const form = root.querySelector('#boot-options');
-    const powerButton = root.querySelector('.monitor-power');
+    const powerButton = root.querySelector('button.monitor-power');
     const screen = root.querySelector('.guest-screen');
     const controls = root.querySelectorAll('[data-runtime]');
     const status = root.querySelector('[role=status]');
-    const activity = diskLight(root);
+    const disk = diskActivity(root);
     let emulator;
     let key;
     let persistentDisk;
@@ -86,6 +91,79 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
     const releases = [];
     const text = message => { status.textContent = message; };
     const update = enabled => controls.forEach(control => { control.disabled = !enabled; });
+    const motion = scaleMouseMotion();
+    const applyMonitorSettings = attachMonitorMenu(root, exhibit.id, {
+        async capture() {
+            const image = emulator?.screen_make_screenshot();
+            if (!image?.src) throw new Error('The guest has no screen to capture yet.');
+            const display = screen.querySelector('canvas');
+            if (display.offsetWidth && hasLegacyPixelAspect(display)) {
+                await image.decode();
+                const corrected = document.createElement('canvas');
+                corrected.width = image.naturalWidth;
+                corrected.height = corrected.width * 3 / 4;
+                const context = corrected.getContext('2d');
+                context.imageSmoothingEnabled = root.querySelector('.crt').dataset.scaling === 'smooth';
+                context.drawImage(image, 0, 0, corrected.width, corrected.height);
+                return (await fetch(corrected.toDataURL('image/png'))).blob();
+            }
+            return (await fetch(image.src)).blob();
+        },
+        sendKeys() {
+            if (!emulator?.is_running()) throw new Error('Resume the PC before sending keys.');
+            return emulator.keyboard_send_scancodes([0x1d, 0x38, 0xe0, 0x53, 0xe0, 0xd3, 0xb8, 0x9d]);
+        },
+        applyAudio(muted) {
+            emulator?.speaker_adapter?.mixer?.set_volume(muted ? 0 : 1);
+        },
+        applyMouseSpeed: motion.setSpeed,
+        disk,
+    });
+
+    function attachInput() {
+        const mouse = emulator.mouse_adapter;
+        const bus = mouse.bus;
+        const send = bus.send.bind(bus);
+        bus.send = (event, data, ...args) =>
+            send(event, event === 'mouse-delta' ? motion.scale(...data) : data, ...args);
+
+        let captured = false;
+        screen.addEventListener('pointerdown', async event => {
+            screen.focus();
+            if (document.pointerLockElement === screen || event.button !== 0) return;
+            if (mouse.absolute_mouse || event.pointerType === 'touch' || !screen.requestPointerLock) {
+                emulator.mouse_set_enabled(true);
+                return;
+            }
+            if (!mouse.enabled) return;
+            try {
+                try {
+                    await screen.requestPointerLock({ unadjustedMovement: true });
+                } catch (error) {
+                    if (error.name !== 'NotSupportedError') throw error;
+                    await screen.requestPointerLock();
+                }
+            } catch {
+                // Keep direct input available when the browser blocks capture.
+                emulator.mouse_set_enabled(true);
+                text('Mouse capture is unavailable in this browser.');
+            }
+        });
+        document.addEventListener('pointerlockchange', () => {
+            const locked = document.pointerLockElement === screen;
+            if (locked === captured) return;
+            captured = locked;
+            emulator.mouse_set_enabled(locked);
+            if (!locked) send('mouse-click', [false, false, false]);
+            text(locked ? 'Mouse captured. Press Esc to release it.' : 'Mouse released. Click the screen to capture it again.');
+        });
+        screen.addEventListener('focus', () => emulator.keyboard_set_enabled(true));
+        screen.addEventListener('blur', () => {
+            if (document.pointerLockElement === screen) document.exitPointerLock();
+            emulator.keyboard_set_enabled(false);
+            emulator.mouse_set_enabled(false);
+        });
+    }
 
     function serial(action) {
         pending = pending.then(() => closing ? undefined : action())
@@ -116,9 +194,12 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
         const display = [...screen.children].find(child => getComputedStyle(child).display !== 'none');
         if (!display) return;
         const edge = parseFloat(getComputedStyle(screen).paddingLeft) * 2;
-        const scale = Math.min((screen.clientWidth - edge) / display.offsetWidth,
-            (screen.clientHeight - edge) / display.offsetHeight);
-        if (Number.isFinite(scale) && scale > 0) display.style.transform = `scale(${scale})`;
+        const width = display.offsetWidth;
+        const height = display instanceof HTMLCanvasElement && hasLegacyPixelAspect(display) ? width * 3 / 4 : display.offsetHeight;
+        const scale = Math.min((screen.clientWidth - edge) / width, (screen.clientHeight - edge) / height);
+        if (Number.isFinite(scale) && scale > 0) {
+            display.style.transform = `scale(${scale}, ${scale * height / display.offsetHeight})`;
+        }
     }
 
     const observer = new ResizeObserver(fit);
@@ -151,24 +232,26 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
 
     form.addEventListener('submit', event => {
         event.preventDefault();
+        disk.prepareSound();
         serial(async () => {
             if (emulator) return;
             const selected = Object.fromEntries(new FormData(form));
-            const master = entries.find(item => item.drive === 'hda');
-            const hda = selected.hda?.size ? localImage(selected.hda, 'hda')
-                : foundImage(master || blank[selected.disk || exhibit.disk]);
+            const master = !installer && entries.find(item => item.drive === 'hda');
+            const baseDisk = master || blank[selected.disk || exhibit.disk];
+            const hda = selected.hda?.size ? localImage(selected.hda, 'hda') : foundImage(baseDisk);
             const shared = selected.savedHD ? workbench.savedHD : undefined;
             if (shared && !hda) throw new Error('Attach a primary hard disk to use Saved HD.');
             const hdb = foundImage(shared);
             savedKey = shared ? `saved-hd-v1:${shared.sha256}` : null;
-            const bootFloppy = entries.find(item => item.drive === 'fda');
+            const attachInstallerMedia = !exhibit.desktopFirst || installer;
+            const bootFloppy = attachInstallerMedia && entries.find(item => item.drive === 'fda');
             const floppy = selected.fda?.size ? localImage(selected.fda, 'fda')
                 : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
-            const bundledCD = entries.find(item => item.drive === 'cdrom');
+            const bundledCD = attachInstallerMedia && entries.find(item => item.drive === 'cdrom');
             const cd = selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
-            powerButton.disabled = true;
+            if (powerButton) powerButton.disabled = true;
             text('Starting virtual PC…');
-            originDisk = selected.hda?.size ? null : master || blank[selected.disk || exhibit.disk];
+            originDisk = selected.hda?.size ? null : baseDisk;
             const diskIdentity = originDisk?.sha256;
             key = diskIdentity ? `v86-0.5.494:${exhibit.id}:${diskIdentity}` : null;
             try {
@@ -207,6 +290,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
                     });
                 });
                 persistentDisk = ideDisk(emulator);
+                applyMonitorSettings();
                 if (saved && persistentDisk?.set_state) persistentDisk.set_state(saved);
                 savedDrive = hdb ? ideDisk(emulator, 'slave') : undefined;
                 if (sharedOverlay && savedDrive?.set_state) savedDrive.set_state(sharedOverlay);
@@ -214,7 +298,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
                 emulator.mouse_set_enabled(false);
                 for (const event of ['ide-read-end', 'ide-write-end']) {
                     emulator.add_listener(event, ([channel]) => {
-                        if (channel === 0) activity();
+                        if (channel === 0) disk.pulse();
                     });
                 }
                 emulator.add_listener('emulator-stopped', () => {
@@ -241,20 +325,12 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
                     };
                 }
                 await emulator.run();
-                screen.addEventListener('pointerdown', () => screen.focus());
-                screen.addEventListener('focus', () => {
-                    emulator?.keyboard_set_enabled(true);
-                    emulator?.mouse_set_enabled(true);
-                });
-                screen.addEventListener('blur', () => {
-                    emulator?.keyboard_set_enabled(false);
-                    emulator?.mouse_set_enabled(false);
-                });
+                attachInput();
                 displayMounted('fda', selected.fda?.size ? selected.fda.name : floppy && bootFloppy?.name);
                 displayMounted('cdrom', selected.cdrom?.size ? selected.cdrom.name : bundledCD?.name);
                 root.querySelector('.power').classList.add('lit');
                 form.querySelector('fieldset').disabled = true;
-                powerButton.textContent = 'Powered on';
+                if (powerButton) powerButton.textContent = 'Powered on';
                 form.closest('.drawer').open = false;
                 update(true);
                 for (const control of root.querySelectorAll('[data-saved-hd]')) control.disabled = !savedDrive;
@@ -268,7 +344,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
                 await emulator?.destroy().catch(() => {});
                 emulator = undefined;
                 releaseLocks();
-                powerButton.disabled = false;
+                if (powerButton) powerButton.disabled = false;
                 throw error;
             }
         });
@@ -313,8 +389,6 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
             } else if (command === 'export-shared') {
                 if (!savedDrive) throw new Error('Saved HD is empty.');
                 await exportRemoteDisk(workbench.savedHD, savedDrive.get_state()[0], 'saved-hd.img');
-            } else if (command === 'fullscreen') {
-                await root.querySelector('.crt').requestFullscreen();
             } else if (command === 'mount') {
                 const entry = entries[Number(action.dataset.index)];
                 const image = entry.drive === 'cdrom' ? foundImage(entry) : { buffer: await mediaBuffer(entry) };

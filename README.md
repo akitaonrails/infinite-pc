@@ -23,6 +23,14 @@ curl -fsS http://127.0.0.1:3128/healthz
 
 Docker serves disk ranges over a read-only media mount. Use [the homelab runbook](docs/deployment.md) for the NAS layout, remote deployment, HTTPS, and switching to a private collection.
 
+## CRT controls
+
+Open **Infinite PC** on the lower-left bezel for Home, settings, disk drives, fullscreen, PNG screenshots, and Ctrl+Alt+Del. Screenshots capture the guest display, including DOS text mode. Clipboard copying requires a browser that supports writing images to the clipboard.
+
+Display scaling, mouse sensitivity, and guest audio preferences are shared across exhibits in the same browser. Click the guest display to capture a relative mouse. Press **Esc** to release it in v86, or **Ctrl+End** in PCem. Windows 3.1 uses a slower automatic sensitivity. Ctrl+Alt+Del goes to the guest and may restart it, depending on the OS.
+
+**Mechanical hard drive sound** uses the same disk activity as the bezel light. The seek sample is from a [1995 Compaq hard drive recorded by jaegrover](https://freesound.org/people/jaegrover/sounds/262870/) and released under CC0. This option is off by default.
+
 ## Guest disks and software
 
 - Start a prepared exhibit or select an installation floppy, ISO, or raw IDE hard disk. The profile shows the RAM, VGA memory, disk size, and relevant setup details for the guest.

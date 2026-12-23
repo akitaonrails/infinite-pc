@@ -1,21 +1,44 @@
 import screenStyles from './pcem-screen.css?inline';
-import { diskLight, os2ShutdownScreen, returnToCatalog } from './monitor.js';
+import { attachMonitorMenu, diskActivity, os2ShutdownScreen, returnToCatalog, scaleMouseMotion } from './monitor.js';
 import { openPCemDisk } from './pcem-disk.js';
 
 // The standalone PCem UI stays available. In an exhibit, its engine runs
 // in a same-origin frame and the exhibit owns the visible controls.
-export function attachPCem(root, config, entries) {
+export function attachPCem(root, exhibit, config, entries) {
     const screen = root.querySelector('.pcem-screen');
     const power = root.querySelector('[data-power]');
     const lamp = root.querySelector('.power');
     const status = root.querySelector('[role=status]');
     const controls = [...root.querySelectorAll('[data-runtime]')];
-    const activity = diskLight(root);
+    const disk = diskActivity(root);
     let frame;
     let pc;
     let personalDisk;
     let finishing = false;
     let pending = Promise.resolve();
+    const motion = scaleMouseMotion();
+    const applyMonitorSettings = attachMonitorMenu(root, exhibit.id, {
+        async capture() {
+            const canvas = frame?.contentDocument?.getElementById('screen');
+            if (!canvas?.width || !canvas.height) throw new Error('The guest has no screen to capture yet.');
+            return new Promise((resolve, reject) => canvas.toBlob(blob => {
+                if (blob) resolve(blob);
+                else reject(new Error('Could not capture the guest screen.'));
+            }, 'image/png'));
+        },
+        sendKeys() {
+            if (pc?.emu.state() !== 1) throw new Error('Resume the PC before sending keys.');
+            // PCem uses bit 7 for extended keys. The PC and XT use keypad Delete.
+            const del = ['pcdos-100', 'pcdos-200'].includes(exhibit.id) ? 0x53 : 0xd3;
+            const keys = [0x1d, 0x38, del];
+            for (const key of keys) pc.emu.Module.keyEvent(key, true);
+            for (const key of keys.reverse()) pc.emu.Module.keyEvent(key, false);
+        },
+        applyAudio(muted) { pc?.emu.setMuted(muted); },
+        applyMouseSpeed: motion.setSpeed,
+        disk,
+        guestDocument: () => frame?.contentDocument,
+    });
 
     const say = message => { status.textContent = message; };
     const enabled = value => controls.forEach(control => { control.disabled = !value; });
@@ -28,7 +51,7 @@ export function attachPCem(root, config, entries) {
         personalDisk?.release();
         personalDisk = undefined;
         finishing = false;
-        activity(false);
+        disk.pulse(false);
         pc = undefined;
         frame?.remove();
         frame = undefined;
@@ -56,6 +79,7 @@ export function attachPCem(root, config, entries) {
     }
 
     power.addEventListener('click', async () => {
+        disk.prepareSound();
         power.disabled = true;
         power.textContent = 'Starting…';
         say('Starting virtual PC…');
@@ -81,6 +105,7 @@ export function attachPCem(root, config, entries) {
             const style = doc.createElement('style');
             style.textContent = screenStyles;
             doc.head.append(style);
+            applyMonitorSettings();
             const canvas = doc.getElementById('screen');
             if (canvas) {
                 const fit = () => {
@@ -111,6 +136,7 @@ export function attachPCem(root, config, entries) {
                 if (api?.ui.runningProfile) {
                     clearInterval(check);
                     pc = api;
+                    applyMonitorSettings();
                     // Linked sessions contain temporary emulator paths. Leave
                     // the standalone PCem machine list and its saved profiles alone.
                     api.ui._persist = () => {};
@@ -121,10 +147,12 @@ export function attachPCem(root, config, entries) {
                     const emu = api.emu;
                     const diskId = emu.diskPathId(api.ui.runningProfile.hdd?.[0]?.file);
                     const module = emu.Module;
+                    const mouseEvent = module.mouseEvent.bind(module);
+                    module.mouseEvent = (x, y, wheel, buttons) => mouseEvent(...motion.scale(x, y), wheel, buttons);
                     const requestedDisk = module._pcem_diskreq_disk;
                     module._pcem_diskreq_disk = () => {
                         const id = requestedDisk();
-                        if (id === diskId) activity();
+                        if (id === diskId) disk.pulse();
                         return id;
                     };
                     const originalState = emu.onState;
@@ -148,7 +176,7 @@ export function attachPCem(root, config, entries) {
                             for (let block = 0; block < count; block++) {
                                 if (module._wasm_diskio_block_state(diskId, block) === 2) changed++;
                             }
-                            if (changed !== dirty) activity();
+                            if (changed !== dirty) disk.pulse();
                             dirty = changed;
                         }
                         if (!config.os2 || emu.state() !== 1) return;
@@ -226,9 +254,7 @@ export function attachPCem(root, config, entries) {
         const button = event.target.closest('button');
         if (!button || button.disabled || !pc) return;
         const { action } = button.dataset;
-        if (action === 'fullscreen') {
-            root.querySelector('.crt').requestFullscreen().catch(error => say(error.message));
-        } else if (action === 'mount') {
+        if (action === 'mount') {
             const entry = entries[Number(button.dataset.index)];
             run(() => mount(entry.drive, entry, []));
         } else if (button.hasAttribute('data-eject')) {
