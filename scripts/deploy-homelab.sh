@@ -20,7 +20,7 @@ if [[ -n "$access_origin" ]]; then
     fi
     for resource in / /media/index.json /media/objects/verify.img /runtime/pcem/roms/verify.bin; do
         headers=$(curl --silent --show-error --max-time 15 --output /dev/null --dump-header - "$access_origin$resource")
-        if ! grep -iq '^location: https://[^/]+/cdn-cgi/access/login/' <<< "$headers"; then
+        if ! grep -Eiq '^location: https://[^/]+/cdn-cgi/access/login/' <<< "$headers"; then
             echo "Cloudflare Access did not intercept $resource." >&2
             exit 1
         fi
