@@ -134,6 +134,8 @@ input[type=file] { font-size: .75rem; width: 100%; max-width: 260px; }
 .software-card .status { display: block; }
 .software-section { margin-top: 24px; }
 .about { max-width: 760px; }
+.pcem-setup select { max-width: 26em; }
+.pcem-setup .pcem-source { margin: 12px 0 0; }
 
 @media (max-width: 900px) {
     .shell { width: calc(100% - 40px); }

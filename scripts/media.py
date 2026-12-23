@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import tempfile
 from urllib.request import Request, urlopen
@@ -122,6 +123,33 @@ def defaults(media, runtime, cache):
     return {"freedos": entries, "msdos-4-beta": dos, "library": library, "blank": blank}
 
 
+def decode_pcjs_floppy(source, destination):
+    image = json.loads(source.read_bytes())
+    info, cylinders = image["imageInfo"], image["diskData"]
+    track_size = info["trackDefault"]
+    if info.get("type") != "CHS" or info["sectorDefault"] != 512 or len(cylinders) != info["cylinders"]:
+        raise ValueError(f"{source}: expected a standard CHS floppy")
+    with destination.open("wb") as output:
+        for cylinder_number, cylinder in enumerate(cylinders):
+            if len(cylinder) != info["heads"]:
+                raise ValueError(f"{source}: nonstandard cylinder layout")
+            for head_number, track in enumerate(cylinder):
+                if len(track) != track_size:
+                    raise ValueError(f"{source}: nonstandard track layout")
+                for sector_number, sector in enumerate(track, start=1):
+                    if set(sector) - {"c", "h", "s", "l", "d", "f", "o"} or (
+                        sector["c"], sector["h"], sector["s"], sector["l"]
+                    ) != (cylinder_number, head_number, sector_number, 512):
+                        raise ValueError(f"{source}: nonstandard sector layout")
+                    words = sector["d"]
+                    if len(words) > 128:
+                        raise ValueError(f"{source}: oversized sector")
+                    words = words + [words[-1] if words else 0] * (128 - len(words))
+                    output.write(struct.pack("<128I", *(word & 0xFFFFFFFF for word in words)))
+        if output.tell() != info["diskSize"]:
+            raise ValueError(f"{source}: disk size mismatch")
+
+
 def external_entry(media, exhibit, spec, base, cache):
     if not isinstance(spec, dict) or spec.get("drive") not in {"hda", "fda", "fdb", "cdrom"}:
         raise ValueError(f"{exhibit}: specify hda, fda, fdb or cdrom")
@@ -145,7 +173,12 @@ def external_entry(media, exhibit, spec, base, cache):
             if not isinstance(member, str) or member.startswith(("-", "@")):
                 raise ValueError(f"{exhibit}: invalid archive member")
             with extracted.open("wb") as data:
-                if source.suffix.lower() == ".zip" or spec.get("archive") == "zip":
+                if spec.get("archive") == "deb":
+                    package = scratch / "package.tar.xz"
+                    with package.open("wb") as stream:
+                        subprocess.run(["ar", "p", source, "data.tar.xz"], stdout=stream, check=True)
+                    subprocess.run(["tar", "-xOf", package, "--", member], stdout=data, check=True)
+                elif source.suffix.lower() == ".zip" or spec.get("archive") == "zip":
                     with ZipFile(source) as archive, archive.open(member) as stream:
                         shutil.copyfileobj(stream, data)
                 else:
@@ -163,6 +196,21 @@ def external_entry(media, exhibit, spec, base, cache):
             shutil.copyfile(source, tree / name)
             subprocess.run(["xorriso", "-as", "mkisofs", "-iso-level", "1", "-o", wrapped, tree], check=True)
             source = wrapped
+        if spec.get("format") == "pcjs":
+            if spec["drive"] not in {"fda", "fdb"}:
+                raise ValueError("PCjs conversion expects a floppy entry")
+            converted = scratch / "floppy.img"
+            decode_pcjs_floppy(source, converted)
+            source = converted
+        if spec.get("format") == "load-dskf":
+            if spec["drive"] not in {"fda", "fdb"}:
+                raise ValueError("LOADDSKF conversion expects a floppy entry")
+            data = source.read_bytes()
+            geometry = 1440 * 1024
+            if len(data) != geometry + 41 or data[:2] != b"\xaa\x59" or struct.unpack_from("<H", data, 38)[0] != 41:
+                raise ValueError(f"{source}: expected an uncompressed 1.44 MB LOADDSKF image")
+            source = scratch / "floppy.img"
+            source.write_bytes(data[41:])
         if spec["drive"] == "hda" and spec.get("format", "raw") != "raw":
             converted = scratch / "disk.img"
             subprocess.run(["qemu-img", "convert", "-f", spec["format"], "-O", "raw", source, converted], check=True)
@@ -178,7 +226,7 @@ def main():
     parser.add_argument("--media", type=Path, default=ROOT / "public/media")
     parser.add_argument("--runtime", type=Path, default=ROOT / "public/runtime")
     parser.add_argument("--cache", type=Path, default=CACHE)
-    parser.add_argument("--manifest", type=Path, help="Additional local or directly downloadable media")
+    parser.add_argument("--manifest", type=Path, action="append", default=[], help="Additional private media manifest (repeatable)")
     parser.add_argument("--builder-master", type=Path, help="Finished 86Box builder directory for FreeDOS")
     args = parser.parse_args()
     collection = defaults(args.media, args.runtime, args.cache)
@@ -188,13 +236,13 @@ def main():
             parser.error("--builder-master expects a finished FreeDOS build")
         collection["freedos"].insert(0, add_media(args.media, args.builder_master / "disk.img",
                                                   f"Installed FreeDOS · {build['preset']}", "hda"))
-    if args.manifest:
-        config = json.loads(args.manifest.read_text())
+    for manifest in args.manifest:
+        config = json.loads(manifest.read_text())
         for exhibit, entries in config.items():
             if exhibit not in CATALOG and exhibit != "library":
                 parser.error(f"Unknown exhibit: {exhibit}")
             collection.setdefault(exhibit, []).extend(
-                external_entry(args.media, exhibit, entry, args.manifest.parent, args.cache) for entry in entries
+                external_entry(args.media, exhibit, entry, manifest.parent, args.cache) for entry in entries
             )
     atomic_write(args.media / "index.json", lambda handle: handle.write(json.dumps(collection, indent=2).encode()))
     print(f"Prepared {sum(len(entries) for key, entries in collection.items() if key != "blank")} media objects in {args.media}")

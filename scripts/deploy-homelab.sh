@@ -1,14 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-host=${1:?Usage: deploy-homelab.sh SSH_HOST SERVER_ASSET_ROOT}
+host=${1:?Usage: deploy-homelab.sh SSH_HOST SERVER_ASSET_ROOT [ACCESS_ORIGIN]}
 assets=${2:?Pass the server-side directory containing media/ and runtime/}
+access_origin=${3:-}
 stack=/var/opt/docker/infinite-pc
 revision=$(git rev-parse --short HEAD)
 image="infinite-pc:$revision"
 
 if [[ ! "$assets" =~ ^/[a-zA-Z0-9._/-]+$ ]]; then
     echo "Use an absolute server asset path without spaces." >&2
+    exit 1
+fi
+
+if [[ -n "$access_origin" ]]; then
+    if [[ ! "$access_origin" =~ ^https://[a-zA-Z0-9.-]+$ ]]; then
+        echo "Pass an HTTPS Access origin without a path." >&2
+        exit 1
+    fi
+    for resource in / /media/index.json /media/objects/verify.img /runtime/pcem/roms/verify.bin; do
+        headers=$(curl --silent --show-error --max-time 15 --output /dev/null --dump-header - "$access_origin$resource")
+        if ! grep -iq '^location: https://[^/]+/cdn-cgi/access/login/' <<< "$headers"; then
+            echo "Cloudflare Access did not intercept $resource." >&2
+            exit 1
+        fi
+    done
+elif [[ "$assets" == */private ]]; then
+    echo "Pass the Cloudflare Access origin when deploying the private collection." >&2
     exit 1
 fi
 

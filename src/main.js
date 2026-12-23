@@ -44,6 +44,7 @@ function layout(content, current = '') {
 
 function state(exhibit) {
     if (exhibit.engine === 'archive') return ['Archive entry', 'archive'];
+    if (exhibit.engine === 'pcem' && !media[exhibit.id]?.length) return ['Private setup', 'archive'];
     if (media[exhibit.id]?.some(item => item.drive === 'hda')) return ['Ready to boot', 'ready'];
     if (media[exhibit.id]?.some(item => item.drive === 'fda' || item.drive === 'cdrom')) return ['Install media ready', 'ready'];
     return ['Bring media', 'byo'];
@@ -125,11 +126,55 @@ function drives() {
         ${drive !== 'cdrom' ? `<button class="button small" type="button" data-runtime disabled data-action="export" data-drive="${drive}">Export image</button>` : ''}</div></div>`).join('');
 }
 
+function memoryLabel(size) {
+    return size < 1 ? `${size * 1024} KiB` : `${size} MiB`;
+}
+
 function profile(exhibit) {
     return `<div class="profile"><dl><div><dt>Period reference</dt><dd>${escape(exhibit.machine)}</dd></div>
-        <div><dt>Guest RAM</dt><dd>${exhibit.ram} MiB</dd></div><div><dt>Video RAM</dt><dd>${exhibit.video} MiB</dd></div>
+        <div><dt>Guest RAM</dt><dd>${memoryLabel(exhibit.ram)}</dd></div><div><dt>Video RAM</dt><dd>${memoryLabel(exhibit.video)}</dd></div>
         <div><dt>Suggested disk</dt><dd>${exhibit.disk ? `${exhibit.disk} MiB` : 'Floppy only'}</dd></div></dl>
         <p>${escape(exhibit.note)}</p></div>`;
+}
+
+async function pcemPanel(exhibit, owned, entries) {
+    const runtime = '/runtime/pcem/';
+    let supported = false;
+    try {
+        const response = await fetch(runtime + 'index.json');
+        supported = response.ok && (await response.json()).includes(exhibit.id);
+    } catch { /* Optional private runtime. */ }
+    if (!supported) {
+        return '<p class="notice">This machine uses PCem. Its firmware and player are available on a prepared private deployment.</p>';
+    }
+    const safe = entry => /^\/media\/objects\/[a-z0-9.-]+$/.test(entry?.url ?? '');
+    const params = new URLSearchParams({ system: `${runtime}profiles/${exhibit.id}.json` });
+    const boot = owned.find(item => item.drive === 'hda');
+    const floppy = owned.find(item => item.drive === 'fda');
+    const optical = owned.find(item => item.drive === 'cdrom');
+    const disk = boot || media.blank?.[exhibit.disk];
+    if (safe(disk)) params.set('disk', disk.url);
+    if (!boot && safe(floppy)) params.set('fd', floppy.url);
+    if (safe(optical)) params.set('cd', optical.url);
+    if (!safe(boot) && !safe(floppy) && !safe(optical)) params.set('autostart', '0');
+    const removable = entries.filter(entry => entry.drive !== 'hda' && safe(entry));
+    const programs = removable.filter(entry => entry.drive === 'fdb');
+    return `<section class="panel pcem-setup"><h2>PCem player</h2>
+        <p>PCem runs the original BIOS startup checks. Use its Media menu to swap images or export your session's disk writes.</p>
+        <form action="${runtime}index.html">
+            <fieldset><legend class="sr-only">PCem media</legend>
+            ${[...params].map(([name, value]) => `<input type="hidden" name="${name}" value="${escape(value)}">`).join('')}
+            ${programs.length ? `<label>Program disk in drive B:
+                <select name="fd2"><option value="">Empty</option>${programs.map(entry =>
+                    `<option value="${entry.url}">${escape(entry.name)}</option>`).join('')}</select>
+                </label>` : ''}
+            <button class="button primary" type="submit">${params.has('autostart') ? 'Open PCem setup' : 'Power on in PCem'} →</button>
+            </fieldset>
+        </form>
+        ${removable.length ? `<h3>Download removable media</h3><div class="media-buttons">${removable.map(entry =>
+            `<a class="button small" download href="${entry.url}">${escape(entry.name)}</a>`).join('')}</div>` : ''}
+        <p class="pcem-source"><a href="${runtime}source.tar.gz">PCem source</a></p>
+    </section>`;
 }
 
 async function player(exhibit) {
@@ -140,6 +185,8 @@ async function player(exhibit) {
     const libraryEntries = library.filter(item => isCustom || suggested.some(software => software.source === item.software));
     const entries = [...owned.filter(item => !libraryEntries.some(media => media.url === item.url)), ...libraryEntries];
     const [label, kind] = state(exhibit);
+    const alternate = exhibit.engine === 'pcem' ? await pcemPanel(exhibit, owned, entries)
+        : '<p class="notice">This exhibit needs a different emulator. Its history and software selection are available below.</p>';
     layout(`<div class="page-top"><a href="/">← All operating systems</a>
         <h1>${escape(exhibit.name)}</h1>${isCustom ? '' : `<span class="status ${kind}">${label}</span>`}
         <p>${escape(exhibit.description || 'Configure an x86 PC and boot it from your own media.')}</p></div>
@@ -172,7 +219,7 @@ async function player(exhibit) {
         <label>Add files to a new floppy <input type="file" multiple data-transfer data-runtime disabled></label>
         <p><button class="button small" data-runtime disabled data-action="files">List files on B:</button></p><div class="transfer-files media-buttons"></div>
         </section></div>`
-    : '<p class="notice">This exhibit needs a different emulator. Its history and software selection are available below.</p>'}
+    : alternate}
     <section class="panel"><h2>Machine profile</h2>${profile(exhibit)}
     ${exhibit.source ? `<a href="${hostname + exhibit.source}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}</section>
     ${suggested.length ? `<section class="software-section"><h2>Software from this era</h2><div class="grid">${suggested.map(item => softwareCard(item, entries, canBoot)).join('')}</div></section>` : ''}
@@ -197,7 +244,7 @@ function softwarePage() {
 function about() {
     layout(`<div class="page-top"><h1>About Infinite PC</h1><p>A browsable timeline of the operating systems and applications that shaped the IBM-compatible PC.</p></div>
         <section class="panel about"><h2>How it works</h2>
-        <p>The player runs <a href="https://copy.sh/v86/">v86</a> in your browser. Period PCs in the catalog identify the intended experience. v86 provides its own x86 hardware, BIOS, and VGA adapter.</p>
+        <p>The player runs <a href="https://copy.sh/v86/">v86</a> in your browser using its own x86 hardware, BIOS, and VGA adapter. Selected exhibits can use <a href="https://github.com/va3jfl/PCem-WebAssembly">PCem</a> for specific period hardware on a prepared private deployment.</p>
         <p>Guest disk changes stay in the browser. Save a personal disk to return to it on this browser and site, or export it as a raw image. Floppies and CDs can be changed while the guest is running.</p>
         <p>Infinite PC takes inspiration from <a href="https://infinitemac.org/">Infinite Mac</a>.</p></section>`, 'About');
 }

@@ -32,6 +32,30 @@ python3 scripts/media.py \
 
 Keep private objects outside the public collection. The HTTP origin can serve any object in its mounted media directory by URL, so the complete private mount must sit behind access control.
 
+## Prepare the archived collection for a private deployment
+
+`deploy/archival-media.json` pins direct sources hosted by PCjs, the v86 demo, the Internet Archive, and the Windows 95 Electron project. Run it only in the collection used by your authenticated deployment. It includes bootable PC DOS and Windows media, the OS/2 debugger and Warp Connect installer, and complete floppy sets for WordStar, dBASE II, Excel, and Word for Windows. The WinWorld edition links are still useful for releases outside the pinned collection.
+
+```sh
+root=/mnt/infinite-pc-storage/infinite-pc
+python3 scripts/media.py \
+  --cache "$root/web/downloads" \
+  --runtime "$root/web/private/runtime" \
+  --media "$root/web/private/media" \
+  --builder-master "$root/images/hdd/doom-486dx2-66/freedos" \
+  --manifest deploy/archival-media.json
+python3 scripts/pcem.py --roms "$root/roms" --runtime "$root/web/private/runtime"
+```
+
+Run the browser checks with both paths pointed at the private collection. For PCem, start the exhibit through its **Power on in PCem** button. On the early PCs, the original POST and memory checks take time. On a new Warp installation, follow the BIOS prompts and use PCem's **Media** menu to swap floppies. Use the disk download in the same menu to retain PCem changes. PCem starts the next session from the staged master.
+
+The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOADDSKF floppies to raw media. It also extracts the Windows 95 guest disk from a pinned Debian package using `ar` and `tar`. It does not install or execute the package. Require the source checksum for archive imports you intend to reproduce.
+
+- [PCjs WordStar 3.30](https://www.pcjs.org/software/pcx86/app/other/wordstar/3.30/) records WinWorld as the source of the archived disks.
+- [PCjs OS/2 debugger reference](https://www.pcjs.org/software/pcx86/sys/os2/misc/88286/)
+- [Windows 95 Electron release used for the guest disk](https://github.com/felixrieseberg/windows95/releases/tag/v2.2.2)
+- [PCem WebAssembly source and license](https://github.com/va3jfl/PCem-WebAssembly/tree/1a3c3de7eb14ea59131f9a7b02a8a7d0c8127b35)
+
 ## Reuse an 86Box-Enhanced master
 
 The local builder puts completed, boot-verified masters in `images/hdd/<preset>/<os>/`. Use the finished directory. Work-in-progress files under `~/.cache/86box-builder` can be changing and may be incomplete. The web provisioner copies the disk and verifies that its source did not change during import. It does not require the 86Box NVR, emulator binary, or ROM files.
@@ -56,6 +80,6 @@ That FreeDOS raw IDE master reaches the v86 guest. For other OSes, import a veri
 | Windows 95 | Prefer a generic IDE/VGA installation. Mount the boot floppy and CD together for releases with a nonbootable CD. |
 | Windows 98 SE / ME | Use a bootable setup CD and FAT32 where supported. Prefer positive boot checks with v86-compatible IDE and display drivers. |
 | Windows NT / 2000 | Boot setup media or an already installed generic IDE image. Windows 2000 should use the Standard PC HAL with ACPI disabled. FAT transfer floppies can be used even with an NTFS system disk. |
-| IBM OS/2 | Preserve the 86Box disk alongside its preset and NVR. The v86 player cannot boot it reliably. A period PCjs target or an alternate 86Box backend needs its own validation. |
+| IBM OS/2 | Preserve the 86Box disk alongside its preset and NVR. The v86 player cannot boot it reliably. Use the optional PCem backend. The debugger disk has been boot-tested on its IBM AT preset. Validate Warp and any imported 86Box master separately. |
 
 Image slots use v86's browser-side write overlay. The save key includes the emulator version, exhibit ID, and base disk identity. Replacing a master starts a new personal disk. Export the old disk before switching if you want to retain that installation.

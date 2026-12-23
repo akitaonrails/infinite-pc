@@ -1,0 +1,310 @@
+{
+  "pcdos-100": [
+    {
+      "name": "IBM PC DOS 1.00 system disk",
+      "drive": "fda",
+      "url": "https://diskettes.pcjs.org/pcx86/sys/dos/ibm/1.00/PCDOS100.json",
+      "sha256": "818402efc905a78c53af585a48c194bb27f7d98f339778b58c7d9da6a0dcb9fc",
+      "format": "pcjs"
+    }
+  ],
+  "pcdos-200": [
+    {
+      "name": "IBM PC DOS 2.00 system disk",
+      "drive": "fda",
+      "url": "https://diskettes.pcjs.org/pcx86/sys/dos/ibm/2.00/PCDOS200-DISK1.json",
+      "sha256": "10c690137386dc06da8d4cc037d625e02b737d1a0d40a95d66f9f564acd030f6",
+      "format": "pcjs"
+    },
+    {
+      "name": "IBM PC DOS 2.00 supplemental disk",
+      "drive": "fda",
+      "url": "https://diskettes.pcjs.org/pcx86/sys/dos/ibm/2.00/PCDOS200-DISK2.json",
+      "sha256": "616c1414252d57f45fbfdb83189c709ef85a310cf131c76200b2b96b18ef4ed6",
+      "format": "pcjs"
+    }
+  ],
+  "os2-debugger": [
+    {
+      "name": "IBM OS/2 1.0 debugger disk",
+      "drive": "fda",
+      "url": "https://diskettes.pcjs.org/pcx86/sys/os2/misc/88286/OS210-88286.json",
+      "sha256": "4a77a42121c51d2e0d98f8d9bbac53dc7824da557d9de59207d1421c015e7491",
+      "format": "pcjs"
+    }
+  ],
+  "win-101": [
+    {
+      "name": "Windows 1.01 boot floppy",
+      "drive": "fda",
+      "url": "https://i.copy.sh/windows101.img",
+      "sha256": "bcf92b918e6c6fecb7a8cc8faa418746cc675fc349b16ba45f4ff1cc5f993f0d"
+    }
+  ],
+  "win-203": [
+    {
+      "name": "Windows 2.03 installed IDE image",
+      "drive": "hda",
+      "url": "https://i.copy.sh/windows2.img",
+      "sha256": "4ce57d076a17dcb04253e15e88e40f3e4a29b487c1e71e8fbd99d5feb6176545"
+    }
+  ],
+  "msdos-622": [
+    {
+      "name": "MS-DOS 6.22 installed IDE disk",
+      "drive": "hda",
+      "url": "https://i.copy.sh/msdos.img",
+      "sha256": "2cfeb5f9797f496265df11a259215b1a0028dc2461e95691ccf63c0378b727ed"
+    }
+  ],
+  "library": [
+    {
+      "software": "wordstar",
+      "name": "WordStar 3.30 (Disk 1)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/wordstar/3.30/WS330-DISK1-INST.json",
+      "sha256": "b16de11699243d777b5708b3fdf6941d2ac4ce138636d3d7ef76a8672665c752"
+    },
+    {
+      "software": "wordstar",
+      "name": "WordStar 3.30 (Disk 2)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/wordstar/3.30/WS330-DISK2-PROG.json",
+      "sha256": "e5c8127c054b9dde30a1f7d9d8583a7c11898dfa7f2d70d2e251a33005cbbe9a"
+    },
+    {
+      "software": "wordstar",
+      "name": "WordStar 3.30 (Disk 3)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/wordstar/3.30/WS330-DISK3-SPELL.json",
+      "sha256": "eb859f4f626a28c2c442018735995293db6c706dd22f99886628732e4161d0d5"
+    },
+    {
+      "software": "wordstar",
+      "name": "WordStar 3.30 (Disk 4)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/wordstar/3.30/WS330-DISK4-STIDX.json",
+      "sha256": "528924c9b64dcbd093a6431d7d1d57c63c9f532d8fb24db5efa3cb6da401577d"
+    },
+    {
+      "software": "wordstar",
+      "name": "WordStar 3.30 (Disk 5)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/wordstar/3.30/WS330-DISK5-MMRG.json",
+      "sha256": "b3ad9a624ad6130145aeff85094a173636c61b8636c0f347687919c641bf0eca"
+    },
+    {
+      "software": "dbase/ii",
+      "name": "dBASE II 2.4 (PROGRAM)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/dbase2/2.4/DBII-240-PROG.json",
+      "sha256": "ff830db145c11d19397ce6731afc1c2d5a3363cb714bafa996858a7bef502ad5"
+    },
+    {
+      "software": "dbase/ii",
+      "name": "dBASE II 2.4 (DEMO)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/dbase2/2.4/DBII-240-DEMO.json",
+      "sha256": "7dc22b16e23f726e0a1f204397698dda439247e19479f40f6851042425c77718"
+    },
+    {
+      "software": "dbase/ii",
+      "name": "dBASE II 2.4 (TUTORIAL1)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/dbase2/2.4/DBII-240-ODT1.json",
+      "sha256": "6d1eef07d63cd46d85e0809af771d6e8848645c536d38a88ac11395d119c9ada"
+    },
+    {
+      "software": "dbase/ii",
+      "name": "dBASE II 2.4 (TUTORIAL2)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/dbase2/2.4/DBII-240-ODT2.json",
+      "sha256": "878361615789b229a376d93b3a5cf222f2f0cc2d3ee5a963405fbfb7fe200366"
+    },
+    {
+      "software": "dbase/ii",
+      "name": "dBASE II 2.4 (TUTORIAL3)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/dbase2/2.4/DBII-240-ODT3.json",
+      "sha256": "a44726c79a3f3dbdc7558bb532a712121d4473a342cbccc7c6c6dec51bdfc44e"
+    },
+    {
+      "software": "dbase/ii",
+      "name": "dBASE II 2.4 (SAMPLES)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/dbase2/2.4/DBII-240-SAMP.json",
+      "sha256": "0db56adc4e91d4660e781dd9b9b3dbe587f361e1a5763f116dd72bbadb97e066"
+    },
+    {
+      "software": "dbase/ii",
+      "name": "dBASE II 2.4 (EDITOR)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/dbase2/2.4/DBII-240-SCED.json",
+      "sha256": "eb17f12ba460e7603af62ac4417d943e6c02e9f4f4b5bd749c175da7549331bd"
+    },
+    {
+      "software": "microsoft-excel/2x",
+      "name": "MS Excel 2.0 (1200K Disk 1)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/excel/2.0/EXCEL20-1200K-DISK1-SETUP.json",
+      "sha256": "42c965c390cdc54710a425d94ea1a983aebe4eed413fd38a8fd34c5a2a233e0b"
+    },
+    {
+      "software": "microsoft-excel/2x",
+      "name": "MS Excel 2.0 (1200K Disk 2)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/excel/2.0/EXCEL20-1200K-DISK2-DOC.json",
+      "sha256": "053e847920469d3f81293518d3d6e268d0ce687fe2fb767b8adae94e16106707"
+    },
+    {
+      "software": "microsoft-excel/2x",
+      "name": "MS Excel 2.0 (1200K Disk 3)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/excel/2.0/EXCEL20-1200K-DISK3-LIBRARY.json",
+      "sha256": "e8c92d28112da19eaf8145a4e0d9d6d2e3a631784d26be46f9e0bc26445dcdad"
+    },
+    {
+      "software": "microsoft-excel/2x",
+      "name": "MS Excel 2.0 (1200K Disk 4)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/excel/2.0/EXCEL20-1200K-DISK4-FONTS.json",
+      "sha256": "971981507e2fcf9348d44c7da5681a60474347a7c4665c576040d29fe63cd3c9"
+    },
+    {
+      "software": "microsoft-excel/2x",
+      "name": "MS Excel 2.0 (1200K Disk 5)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/excel/2.0/EXCEL20-1200K-DISK5-UTILITIES.json",
+      "sha256": "f5f3256dad2c7c03184d7f434ac9af4bfebd1707832f2bea24fbc1b4b2a80375"
+    },
+    {
+      "software": "microsoft-word/2x-windows",
+      "name": "Word for Windows 2.0c (Disk 1)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/winword/2.0c/WINWORD20-DISK1.json",
+      "sha256": "1000c7735e5b41aeca03d1a73298a40070e474af81f039616636449ba8583b4e"
+    },
+    {
+      "software": "microsoft-word/2x-windows",
+      "name": "Word for Windows 2.0c (Disk 2)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/winword/2.0c/WINWORD20-DISK2.json",
+      "sha256": "ccb11eb0c84a416d8bd455923a308e1fad5f03083cb60261b59c7addc505ac06"
+    },
+    {
+      "software": "microsoft-word/2x-windows",
+      "name": "Word for Windows 2.0c (Disk 3)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/winword/2.0c/WINWORD20-DISK3.json",
+      "sha256": "15b79a3132a1b78fdf26fcce352912192ba31d4fb7cd879ed7d61decc0cf8053"
+    },
+    {
+      "software": "microsoft-word/2x-windows",
+      "name": "Word for Windows 2.0c (Disk 4)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/winword/2.0c/WINWORD20-DISK4.json",
+      "sha256": "3d0d34cbaa9107da44cf0cee855bc36657e0a05b318d9fdb9fdb5feaa6b4ef88"
+    },
+    {
+      "software": "microsoft-word/2x-windows",
+      "name": "Word for Windows 2.0c (Disk 5)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/winword/2.0c/WINWORD20-DISK5.json",
+      "sha256": "36f5d8ebc55acbf1519d10f1c0fddcd9ad054d493c7218c9fa143c1df7c9c621"
+    },
+    {
+      "software": "microsoft-word/2x-windows",
+      "name": "Word for Windows 2.0c (Disk 6)",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/winword/2.0c/WINWORD20-DISK6.json",
+      "sha256": "9d04885cfbfeb25756cbce04bf8ca5130cf999ec0bcda55b2d66bebf72ce1d87"
+    }
+  ],
+  "win95": [
+    {
+      "name": "Windows 95 OSR2 installed IDE image",
+      "drive": "hda",
+      "url": "https://github.com/felixrieseberg/windows95/releases/download/v2.2.2/windows95_2.2.2_amd64.deb",
+      "sha256": "4e59cb8d122d562024cd85d1917f9ad87093202393a81dd7c580522ba996b506",
+      "archive": "deb",
+      "member": "./usr/lib/windows95/resources/app/images/windows95.img"
+    }
+  ],
+  "win-30": [
+    {
+      "name": "Windows 3.0 installed IDE image",
+      "drive": "hda",
+      "url": "https://i.copy.sh/windows30.img",
+      "sha256": "4a830f3cd2d33baed2742dec43d3093fa27850462558c7646201ad5118458587"
+    }
+  ],
+  "win-31": [
+    {
+      "name": "Windows 3.1 installed IDE image",
+      "drive": "hda",
+      "url": "https://i.copy.sh/win31.img",
+      "sha256": "0c2d083442da004acb2518832c7f78326a8593069e2b436896b710e8306d6a66"
+    }
+  ],
+  "win98se": [
+    {
+      "name": "Windows 98 SE installed IDE image",
+      "drive": "hda",
+      "url": "https://archive.org/download/bochs_windows_images/Windows%2098.zip",
+      "sha256": "fcae51716aa84768f348e3c818fb793301f0340871ed27ece1fd87059a35d31d",
+      "archive": "zip",
+      "member": "windows98se.img"
+    }
+  ],
+  "os2-warp3": [
+    {
+      "name": "Warp Connect installation floppy",
+      "drive": "fda",
+      "url": "https://archive.org/download/IBMOS2Warp3Collection/IBM%20OS2%20Warp%203%20Connect%20-%20Blue%20-%208.200%20-%20English%20-%20CDROM.zip",
+      "sha256": "9018f7bebff00563bd7efba516354372abbf0f24414b28fe68455b58f2e97479",
+      "member": "INSTALL.DSK",
+      "archive": "zip",
+      "format": "load-dskf"
+    },
+    {
+      "name": "Warp Connect Diskette 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/IBMOS2Warp3Collection/IBM%20OS2%20Warp%203%20Connect%20-%20Blue%20-%208.200%20-%20English%20-%20CDROM.zip",
+      "sha256": "9018f7bebff00563bd7efba516354372abbf0f24414b28fe68455b58f2e97479",
+      "member": "DISK1.DSK",
+      "archive": "zip",
+      "format": "load-dskf"
+    },
+    {
+      "name": "Warp Connect installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/IBMOS2Warp3Collection/IBM%20OS2%20Warp%203%20Connect%20-%20Blue%20-%208.200%20-%20English%20-%20CDROM.zip",
+      "sha256": "9018f7bebff00563bd7efba516354372abbf0f24414b28fe68455b58f2e97479",
+      "member": "LANCLNT.iso",
+      "archive": "zip"
+    }
+  ]
+}

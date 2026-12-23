@@ -14,9 +14,9 @@ The catalog and styles are implemented in `src/`. The [Stitch catalog design](ht
 | Milestone | Completion condition |
 | --- | --- |
 | DOS starter collection | Verify the official floppy boots and an installed FreeDOS IDE master survives browser save and reload. |
-| Windows installations | Stage legitimate source media, produce one generic IDE master per exhibit, then validate boot and disable or replace period-specific drivers as needed. Keep 9x and NT setup procedures separate. |
-| OS/2 and earliest IBM PC | Choose and test a backend that supports the specific machine and removable-drive formats. Preserve the 86Box master and guest configuration while testing alternatives. |
-| Software collection | Choose exact floppy or CD editions through the release pages, stage them on the NAS, and validate a representative install from each OS family. |
+| Windows installations | The private collection has early Windows and Windows 95 IDE masters. Validate each later retail installer or master and keep 9x and NT setup procedures separate. |
+| OS/2 and earliest IBM PC | PCem is optional on private deployments. The IBM AT debugger profile reached the OS/2 Program Selector. Finish validating the Warp installers and each early PC boot. Preserve the 86Box master and guest configuration for future imports. |
+| Software collection | The private manifest stages WordStar, dBASE II, Excel, and Word for Windows. Add the remaining WinWorld editions and validate a representative install from each OS family. |
 | Larger guest transfer | Evaluate read/write FAT secondary disk support and a lazy overlay export path for guests without usable floppy drivers. Avoid relying on guest networking. |
 
 A Sharp X68000 exhibit would need a separate 68000 emulator and software profile. It is outside the IBM-compatible collection currently implemented.

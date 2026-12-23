@@ -34,7 +34,14 @@ docker compose -f compose.yaml -f compose.tunnel.yaml up -d --no-build tunnel
 
 Check `https://infinitepc.example.com/healthz` and verify the browser reports `crossOriginIsolated === true`. Verify that the Cloudflare edge forwards Range requests using a prepared media object from `/media/index.json`; a request for `Range: bytes=0-511` should return HTTP 206 and the matching `Content-Range`.
 
-Before deploying the private collection, configure Cloudflare Access for the entire hostname and verify anonymous requests to `/media/` require authentication. Then rerun the deploy script with `/var/mnt/infinite-pc-storage/infinite-pc/web/private`. Leave the domain and its browser origin unchanged to preserve personal disk state.
+Configure Cloudflare Access for the entire hostname before switching to the private collection. The deploy script checks that anonymous requests to the page, media index, disk objects, and ROM directory are intercepted by Access before replacing the origin mount.
+
+```sh
+scripts/deploy-homelab.sh admin@docker-host.example \
+  /var/mnt/infinite-pc-storage/infinite-pc/web/private https://infinitepc.example.com
+```
+
+Keep the domain and its browser origin unchanged to preserve personal disk state.
 
 For rollback, set `INFINITE_PC_IMAGE` in the stack's `.env` to a previous local revision tag and run `docker compose up -d --no-build --wait web`. To stop this deployment, use Compose `stop` with the same Compose files. The other homelab services and the existing shared tunnel run separately.
 
