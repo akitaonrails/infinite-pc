@@ -72,6 +72,18 @@ The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOA
 - [Windows 95 Electron release used for the guest disk](https://github.com/felixrieseberg/windows95/releases/tag/v2.2.2)
 - [PCem WebAssembly source and license](https://github.com/va3jfl/PCem-WebAssembly/tree/1a3c3de7eb14ea59131f9a7b02a8a7d0c8127b35)
 
+## Build the MS-DOS tools CDs
+
+Add `--dos-tools` when provisioning with the archived media manifest. To update an existing private collection, keep its index and run the following command. It requires `mcopy` from mtools, Info-ZIP `unzip`, and `xorriso`.
+
+```sh
+root=/mnt/infinite-pc-storage/infinite-pc
+python3 scripts/media.py --media "$root/web/private/media" \
+  --cache "$root/web/downloads" --dos-tools-only
+```
+
+The command builds both ISO images from the staged Norton, Sidekick, XTree, QEMM, and PKZIP 1.10 floppies. It also downloads and verifies the pinned PKZIP 2.04g and QEdit Advanced 3.0 shareware packages. It adds the finished CDs to the media index without changing the boot disks. [PKZIP archive listing](https://sta.c64.org/dosprg.html#pkzip), [QEdit archive listing](https://pub.agrarix.net/PC/UTILS/)
+
 ## Publish a preinstalled OS/2 disk
 
 1. Stage the archived installer media and PCem runtime. On an exhibit with an installed master, open **PCem tools → Boot installer** to start from a separate blank disk.

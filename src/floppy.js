@@ -28,47 +28,63 @@ function setFat(bytes, cluster, next) {
     }
 }
 
-export async function transferFloppy(files) {
-    if (files.length > 224) throw new Error('A transfer floppy can hold up to 224 files.');
-    const bytes = new Uint8Array(CAPACITY);
+const formats = {
+    160: [8, 1, 1, 64, 0xfe, 1],
+    360: [9, 2, 2, 112, 0xfd, 2],
+    720: [9, 2, 2, 112, 0xf9, 3],
+    1200: [15, 2, 1, 224, 0xf9, 7],
+    1440: [18, 2, 1, 224, 0xf0, 9],
+};
+
+export async function transferFloppy(files, size = 1440) {
+    const [sectors, heads, sectorsPerCluster, rootEntries, media, fatSectors] = formats[size];
+    const fatSize = fatSectors * SECTOR;
+    const root = SECTOR + fatSize * 2;
+    const data = root + rootEntries * 32;
+    const capacity = size * 1024;
+    const clusterSize = sectorsPerCluster * SECTOR;
+    const clusters = Math.floor((capacity - data) / clusterSize);
+    if (files.length > rootEntries) throw new Error(`This floppy can hold up to ${rootEntries} files in its root directory.`);
+    const bytes = new Uint8Array(capacity);
     const view = new DataView(bytes.buffer);
     bytes.set([0xeb, 0x3c, 0x90]);
     bytes.set(encoder.encode('INFINIPC'), 3);
     view.setUint16(11, SECTOR, true);
-    bytes[13] = 1;
+    bytes[13] = sectorsPerCluster;
     view.setUint16(14, 1, true);
     bytes[16] = 2;
-    view.setUint16(17, 224, true);
-    view.setUint16(19, 2880, true);
-    bytes[21] = 0xf0;
-    view.setUint16(22, 9, true);
-    view.setUint16(24, 18, true);
-    view.setUint16(26, 2, true);
+    view.setUint16(17, rootEntries, true);
+    view.setUint16(19, capacity / SECTOR, true);
+    bytes[21] = media;
+    view.setUint16(22, fatSectors, true);
+    view.setUint16(24, sectors, true);
+    view.setUint16(26, heads, true);
     bytes[38] = 0x29;
-    bytes.set(encoder.encode('TRANSFER   FAT12   '), 43);
+    bytes.set(encoder.encode('NO NAME    FAT12   '), 43);
+    bytes.set([0xcd, 0x18, 0xeb, 0xfe], 62);
     bytes.set([0x55, 0xaa], 510);
-    bytes.set([0xf0, 0xff, 0xff], FAT);
+    bytes.set([media, 0xff, 0xff], FAT);
 
     let cluster = 2;
     const names = new Set();
     for (const [index, file] of files.entries()) {
-        const count = Math.ceil(file.size / SECTOR);
-        if (cluster + count > CLUSTERS + 2) throw new Error('Files exceed the 1.44 MB transfer floppy capacity.');
+        const count = Math.ceil(file.size / clusterSize);
+        if (cluster + count > clusters + 2) throw new Error('Files exceed the floppy’s capacity.');
         const name = name83(file.name);
         if (names.has(name)) throw new Error('Two files map to the same DOS name. Shorten or rename one.');
         names.add(name);
-        const entry = ROOT + index * 32;
+        const entry = root + index * 32;
         bytes.set(encoder.encode(name), entry);
         bytes[entry + 11] = 0x20;
         view.setUint16(entry + 24, 33, true);
         view.setUint16(entry + 26, count ? cluster : 0, true);
         view.setUint32(entry + 28, file.size, true);
-        bytes.set(new Uint8Array(await file.arrayBuffer()), DATA + (cluster - 2) * SECTOR);
+        bytes.set(new Uint8Array(await file.arrayBuffer()), data + (cluster - 2) * clusterSize);
         for (let block = 0; block < count; block++, cluster++) {
             setFat(bytes, cluster, block === count - 1 ? 0xfff : cluster + 1);
         }
     }
-    bytes.copyWithin(FAT + FAT_SIZE, FAT, FAT + FAT_SIZE);
+    bytes.copyWithin(FAT + fatSize, FAT, FAT + fatSize);
     return bytes;
 }
 

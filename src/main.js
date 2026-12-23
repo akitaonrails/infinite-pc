@@ -1,6 +1,7 @@
 import catalog from './catalog.json';
 import { software, softwareFor } from './software.js';
 import { attachDrawerDock, attachPowerSwitch } from './workbench.js';
+import { floppyDrawer } from './my-floppies.js';
 import './style.css';
 
 const app = document.querySelector('#app');
@@ -338,6 +339,8 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
 async function player(exhibit) {
     const isCustom = exhibit === custom;
     const canBoot = exhibit.engine === 'v86';
+    const dosTools = workbench.dosLibraryCDs?.[exhibit.id];
+    const libraryCD = dosTools || workbench.libraryCD;
     const savedHD = workbench.savedHD && (isCustom || exhibit.year >= 1990 && exhibit.disk >= 64);
     const suggested = softwareFor(exhibit, titles);
     const owned = media[exhibit.id] || [];
@@ -362,7 +365,8 @@ async function player(exhibit) {
             : installerBase ? 'Power on and run A:\\INSTALL from the DOS prompt.' : undefined)}
     </div>` : alternate.html;
     const diskDrives = canBoot ? drawer('Disk drives', `${installer ? installerDisks(entries, owned) : ''}${drives()}
-        ${workbench.libraryCD ? '<h3>Library CD</h3><button class="button small" data-runtime disabled data-action="library">Mount Library CD</button>' : ''}
+        ${libraryCD ? `<h3>${escape(libraryCD.name)}</h3><button class="button small" data-runtime disabled data-action="library">Mount Library CD</button>` : ''}
+        ${dosTools ? '<p>At the DOS prompt, type <code>TYPE E:\\README.TXT</code> for programs and examples.</p>' : ''}
         ${entries.some(item => item.drive !== 'hda') ? `<h3>Available images</h3><div class="media-buttons">${entries.map((item, index) => item.drive === 'hda' ? '' :
             `<button class="button small" type="button" data-runtime disabled data-action="mount" data-index="${index}">${escape(item.name)}</button>`).join('')}</div>` : ''}`, { id: 'disk-drives' }) : '';
     const bootOptions = canBoot ? drawer('Boot options', `<form id="boot-options">
@@ -391,7 +395,7 @@ async function player(exhibit) {
     const about = drawer('Machine details', `${isCustom ? '' : `<span class="status ${kind}">${label}</span>`}
         <p>${escape(exhibit.description || 'Configure an x86 PC and boot it from your own media.')}</p>
         ${profile(exhibit)}
-        ${dosCDDrive && workbench.libraryCD ? `<p>The prepared DOS disk loads a PS/2 mouse driver. The Library CD starts in ${dosCDDrive} when using the default disk configuration.</p>` : ''}
+        ${dosCDDrive && libraryCD ? `<p>The prepared DOS disk loads a PS/2 mouse driver. The Library CD starts in ${dosCDDrive} when using the default disk configuration.</p>` : ''}
         ${exhibit.source ? `<a href="${hostname + exhibit.source}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
     const pcemNetwork = Boolean(alternate.url) && ['os2-13', 'os2-warp3', 'os2-warp4'].includes(exhibit.id);
     const network = canBoot || pcemNetwork ? drawer('Network', `
@@ -407,12 +411,13 @@ async function player(exhibit) {
         <p aria-live="polite" data-software-empty></p>`,
         { id: 'software', open: location.hash === '#software' }) : '';
     const showMonitor = canBoot || alternate.url;
+    const myFloppies = showMonitor ? drawer('My Floppies', floppyDrawer(exhibit), { id: 'my-floppies' }) : '';
     app.innerHTML = `<main id="main" class="exhibit-page">
         <h1 class="sr-only">${escape(exhibit.name)}</h1>
         <section id="player">
             ${showMonitor ? '' : '<p><a href="/">← Catalog</a></p>'}
             ${screen}
-            <div class="player-drawers" role="group" aria-label="Workbench drawers">${diskDrives}${programs}${storage}${bootOptions}${alternate.drawers || ''}${about}${network}</div>
+            <div class="player-drawers" role="group" aria-label="Workbench drawers">${diskDrives}${programs}${myFloppies}${storage}${bootOptions}${alternate.drawers || ''}${about}${network}</div>
         </section></main>`;
     const root = document.querySelector('#player');
     attachDrawerDock(root);
@@ -448,7 +453,7 @@ async function player(exhibit) {
     if (canBoot) {
         try {
             const { attachPlayer } = await import('./player.js');
-            attachPlayer(root, exhibit, entries, media.blank || {}, workbench, { installer, installerBase });
+            attachPlayer(root, exhibit, entries, media.blank || {}, workbench, { installer, installerBase, libraryCD });
         } catch {
             document.querySelector('[role=status]').textContent = 'The emulator could not be loaded.';
         }

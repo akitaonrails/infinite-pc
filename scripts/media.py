@@ -401,6 +401,128 @@ def prepare_workbench(media, cache, extra_directory):
         return {"savedHD": saved, "libraryCD": add_media(media, contents, "Infinite PC Library CD", "cdrom")}
 
 
+
+DOS_TOOL_FLOPPIES = {
+    "xtree/106": ("XTREE", 1),
+    "sidekick/1x": ("SIDEKICK", 1),
+    "norton-commander/2x": ("NC", 1),
+    "norton-utilities/40": ("NORTON4", 2),
+    "pkzip/1x": ("PKZIP", 1),
+    "norton-utilities/80": ("NORTON8", 4),
+    "qemm/6x": ("QEMM", 1),
+}
+DOS_TOOL_PACKAGES = {
+    "pkz204g.zip": ("https://sta.c64.org/dosprg/pkz204g.zip",
+                    "4e5cc7255a953f839e349acb6a55aa5bb66bcdbda484eba4c93f6c9fd1682fd6"),
+    "qedit3.zip": ("https://pub.agrarix.net/PC/UTILS/QEDIT3.ZIP",
+                   "1e2739732affde2a644dbc7cd01d3f6d356158f92a2008f4a553999332d43f0a"),
+}
+DOS_GUIDES = {
+    "msdos-330": r"""
+Late-1980s tools for the MS-DOS 3.30 exhibit
+-------------------------------------------
+E:\NC\NC.EXE          Norton Commander 2.0, dual-pane file manager
+E:\XTREE\XT.EXE       XTree 1.06, directory tree and file operations
+E:\NORTON4\DISK1      Norton Utilities 4.00, file find and system info
+E:\NORTON4\DISK2      Norton Utilities 4.00, integrator and quick unerase
+E:\SIDEKICK            Borland Sidekick 1.56, notes and calculator
+E:\PKZIP               PKZIP and PKUNZIP 1.10 (1990), plus their manuals
+
+Try E:\NORTON4\DISK1\SI to inspect the PC, or E:\XTREE\XT to browse files.
+To run Sidekick and save notes, copy its files to a writable directory:
+    MD C:\SIDEKICK
+    COPY E:\SIDEKICK\*.* C:\SIDEKICK
+    C:
+    CD \SIDEKICK
+    SK
+Use the matching floppy set in Software library if you need original
+disk swaps or want to run a recovery tool from diskette.
+""",
+    "msdos-622": r"""
+Early-1990s tools for the MS-DOS 6.22 exhibit
+--------------------------------------------
+E:\NC\NC.EXE             Norton Commander 2.0, dual-pane file manager
+E:\XTREE\XT.EXE          XTree 1.06, directory tree and file operations
+E:\QEDIT\Q.EXE           QEdit Advanced 3.0, text and batch file editor
+E:\PKZIP\PKZIP.EXE       PKZIP 2.04g, ZIP archive creation
+E:\PKZIP\PKUNZIP.EXE     PKUNZIP 2.04g, ZIP archive extraction
+E:\NORTON8\DISK2\NDD.EXE Norton Disk Doctor 8.0
+E:\NORTON8\DISK2\DISKEDIT.EXE  Norton Disk Editor 8.0
+E:\NORTON8\DISK3\SYSINFO.EXE   Norton System Information 8.0
+E:\QEMM                   QEMM-386 6.02 setup files
+
+Examples from a writable drive:
+    E:\QEDIT\Q C:\NOTES.TXT
+    E:\PKZIP\PKZIP C:\NOTES.ZIP C:\NOTES.TXT
+    E:\PKZIP\PKUNZIP -V C:\NOTES.ZIP
+
+For a full Norton Utilities installation or QEMM setup, mount the
+original diskettes in Software library and follow the installer.
+""",
+}
+
+
+def prepare_dos_tools(media, cache, library):
+    entries = {
+        key: [entry for entry in library if entry.get("software") == key]
+        for key in DOS_TOOL_FLOPPIES
+    }
+    for key, (_, count) in DOS_TOOL_FLOPPIES.items():
+        if len(entries[key]) != count:
+            raise ValueError(f"DOS tools require {count} staged floppy image(s) for {key}")
+
+    packages = {name: download(name, url, digest, cache=cache)
+                for name, (url, digest) in DOS_TOOL_PACKAGES.items()}
+    discs = {}
+    with tempfile.TemporaryDirectory() as temporary:
+        scratch = Path(temporary)
+        for exhibit, guide in DOS_GUIDES.items():
+            tree = scratch / exhibit
+            tree.mkdir()
+            for key, (folder, count) in DOS_TOOL_FLOPPIES.items():
+                if (exhibit == "msdos-330" and folder in {"NORTON8", "QEMM"}
+                        or exhibit == "msdos-622" and folder in {"NORTON4", "SIDEKICK", "PKZIP"}):
+                    continue
+                for number, entry in enumerate(entries[key], 1):
+                    image = media / "objects" / (entry["sha256"] + ".img")
+                    destination = tree / folder
+                    if count > 1:
+                        destination /= f"DISK{number}"
+                    destination.mkdir(parents=True)
+                    subprocess.run(["mcopy", "-s", "-i", image, "::*", destination], check=True)
+
+            pkzip = tree / "PKZIP"
+            if exhibit == "msdos-330":
+                package = pkzip / "PKZ110.EXE"
+            else:
+                pkzip.mkdir()
+                with ZipFile(packages["pkz204g.zip"]) as original:
+                    package = Path(original.extract("PKZ204G.EXE", pkzip))
+                with ZipFile(packages["qedit3.zip"]) as original:
+                    original.extractall(tree / "QEDIT")
+            # Info-ZIP can read the original Implode-compressed self-extractors.
+            with ZipFile(package) as original:
+                for name in original.namelist():
+                    if not re.fullmatch(r"[A-Z0-9_]{1,8}\.[A-Z0-9_]{1,3}", name):
+                        raise ValueError(f"Unexpected filename in {package.name}: {name}")
+                    with (pkzip / name).open("wb") as output:
+                        subprocess.run(["unzip", "-p", package, name], check=True, stdout=output)
+
+            guide = guide.lstrip() + "\nThis CD is read-only. Save changes to C: or a data floppy.\n"
+            (tree / "README.TXT").write_bytes(guide.replace("\n", "\r\n").encode("ascii"))
+            (tree / "TOOLS.BAT").write_bytes(b"@echo off\r\ntype E:\\README.TXT | more\r\n")
+            timestamp = 768268800  # 1994-05-07 UTC
+            for path in [tree, *tree.rglob("*")]:
+                os.utime(path, (timestamp, timestamp))
+            image = scratch / f"{exhibit}.iso"
+            subprocess.run([
+                "xorriso", "-as", "mkisofs", "-quiet", "-iso-level", "1", "-r",
+                "--modification-date=1994050700000000", "-V", f"DOS{exhibit[-3:]}_TOOLS", "-o", image, tree,
+            ], check=True, env={**os.environ, "SOURCE_DATE_EPOCH": str(timestamp), "TZ": "UTC"})
+            discs[exhibit] = add_media(media, image, f"{CATALOG[exhibit]['name']} Tools CD", "cdrom")
+    return discs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--media", type=Path, default=ROOT / "public/media")
@@ -408,10 +530,20 @@ def main():
     parser.add_argument("--cache", type=Path, default=CACHE)
     parser.add_argument("--manifest", type=Path, action="append", default=[], help="Additional private media manifest (repeatable)")
     parser.add_argument("--workbench", action="store_true", help="Build the shared FAT16 disk and Library CD")
+    parser.add_argument("--dos-tools", action="store_true", help="Build tools CDs from the staged DOS floppy collection")
+    parser.add_argument("--dos-tools-only", action="store_true", help="Add tools CDs to an existing media index")
     parser.add_argument("--library-dir", type=Path, help="Add an operator-curated directory to the Library CD")
     parser.add_argument("--builder-master", type=Path, action="append", default=[],
                         help="Finished 86Box builder directory whose OS matches an exhibit (repeatable)")
     args = parser.parse_args()
+    if args.dos_tools_only:
+        index = args.media / "index.json"
+        collection = json.loads(index.read_text())
+        collection.setdefault("workbench", {})["dosLibraryCDs"] = prepare_dos_tools(
+            args.media, args.cache, collection.get("library", [])
+        )
+        atomic_write(index, lambda handle: handle.write(json.dumps(collection, indent=2).encode()))
+        return
     collection = defaults(args.media, args.runtime, args.cache)
     for master in args.builder_master:
         build = json.loads((master / "build.json").read_text())
@@ -444,6 +576,10 @@ def main():
             )
     if args.workbench or args.library_dir:
         collection["workbench"] = prepare_workbench(args.media, args.cache, args.library_dir)
+    if args.dos_tools:
+        collection.setdefault("workbench", {})["dosLibraryCDs"] = prepare_dos_tools(
+            args.media, args.cache, collection.get("library", [])
+        )
     atomic_write(args.media / "index.json", lambda handle: handle.write(json.dumps(collection, indent=2).encode()))
     print(f"Prepared {sum(len(entries) for key, entries in collection.items() if isinstance(entries, list) and key != "libraryTitles")} media objects in {args.media}")
 

@@ -1,3 +1,4 @@
+import { attachMyFloppies } from './my-floppies.js';
 import screenStyles from './pcem-screen.css?inline';
 import { attachMonitorMenu, diskActivity, fitDisplay, os2ShutdownScreen, returnToCatalog, scaleMouseMotion } from './monitor.js';
 import { openPCemDisk } from './pcem-disk.js';
@@ -77,7 +78,8 @@ export function attachPCem(root, exhibit, config, entries) {
         finishing = true;
         say('Saving the personal disk…');
         try {
-            await personalDisk?.save(emu, diskId);
+            const savedDisk = personalDisk?.save(emu, diskId);
+            await Promise.all([savedDisk, pending.then(() => floppies.flush())]);
             personalDisk?.release();
             returnToCatalog(root);
         } catch {
@@ -154,6 +156,7 @@ export function attachPCem(root, exhibit, config, entries) {
                     // the standalone PCem machine list and its saved profiles alone.
                     api.ui._persist = () => {};
                     enabled(true);
+                    floppies.refresh();
                     lamp.classList.add('lit');
                     power.disabled = false;
                     power.setAttribute('aria-label', 'Power controls');
@@ -225,6 +228,7 @@ export function attachPCem(root, exhibit, config, entries) {
     });
 
     async function mount(drive, entry, files) {
+        await floppies.detach(drive);
         const { ui, emu } = pc;
         const name = root.querySelector(`[data-mounted="${drive}"]`);
         const previous = name.textContent;
@@ -259,10 +263,34 @@ export function attachPCem(root, exhibit, config, entries) {
     }
 
     function run(action) {
-        if (!pc) return;
+        if (!pc || finishing) return;
         const session = pc;
-        pending = pending.then(() => pc === session && action()).catch(error => say(error.message));
+        const task = pending.then(() => pc === session && action());
+        pending = task.catch(error => say(error.message));
+        return task;
     }
+
+    const floppyPath = id => `/pcem/media/user-${id}.img`;
+    const floppySlot = drive => drive === 'fdb' ? 1 : 0;
+    const floppies = attachMyFloppies(root, exhibit, {
+        insert(drive, id, bytes, name) {
+            pc.emu.FS.writeFile(floppyPath(id), bytes);
+            pc.ui.setFloppy(floppySlot(drive), floppyPath(id));
+            showDisk(drive, name);
+        },
+        read: (drive, id) => pc.emu.FS.readFile(floppyPath(id)),
+        eject(drive, id) {
+            const slot = floppySlot(drive);
+            if (pc.emu.state() === 0) pc.emu.fddEject(slot);
+            else pc.ui.setFloppy(slot, '');
+            const bytes = pc.emu.FS.readFile(floppyPath(id));
+            pc.emu.FS.unlink(floppyPath(id));
+            return bytes;
+        },
+        show: showDisk,
+        running: () => Boolean(pc),
+        run,
+    });
 
     root.addEventListener('click', event => {
         const button = event.target.closest('button');
@@ -289,8 +317,9 @@ export function attachPCem(root, exhibit, config, entries) {
         } else if (action === 'restart') {
             run(() => pc.emu.reset(true));
         } else if (action === 'stop') {
-            if (window.confirm('Power off this PC and discard changes from this session?')) {
-                run(() => {
+            if (window.confirm('Power off this PC and discard unsaved hard disk changes?')) {
+                run(async () => {
+                    await floppies.flush();
                     finishing = true;
                     pc.ui.stopMachine();
                     off('PC powered off.');

@@ -1,0 +1,225 @@
+import { transferFloppy } from './floppy.js';
+import { download, floppyStore } from './storage.js';
+
+const formats = [160, 360, 720, 1200, 1440];
+const formatLabel = size => ({ 1200: '1.2 MB', 1440: '1.44 MB' })[size] || `${size} KB`;
+const earlyPC = ['pcdos-100', 'pcdos-200', 'msdos-4-beta'];
+
+function supportedFormats(exhibit) {
+    if (exhibit.id === 'pcdos-100') return [160];
+    if (earlyPC.includes(exhibit.id)) return [360, 160];
+    if (exhibit.id === 'msdos-330') return [360, 720, 1440, 1200, 160];
+    if (exhibit.id === 'os2-debugger') return [360, 1200, 160];
+    if (['os2-13', 'os2-warp3'].includes(exhibit.id)) return [1440, 720];
+    return [...formats].reverse();
+}
+
+export function floppyDrawer(exhibit) {
+    const choices = supportedFormats(exhibit);
+    return `<form data-floppy-create class="floppy-create">
+        <label>Disk name <input name="name" maxlength="48" placeholder="Untitled floppy"></label>
+        <label>Capacity <select name="size">${choices.map(size =>
+            `<option value="${size}">${formatLabel(size)}</option>`).join('')}</select></label>
+        <label>Start with files <input name="files" type="file" multiple></label>
+        <div class="media-buttons">
+            <button class="button small" type="submit">Create floppy</button>
+            <button class="button small" type="submit" name="mount" data-floppy-insert disabled>Create &amp; mount in B:</button>
+        </div>
+    </form>
+    <p data-floppy-status aria-live="polite">Disks are saved in this browser and can be used in compatible PCs.</p>
+    <ul class="floppy-box" data-floppy-list></ul>`;
+}
+
+export function attachMyFloppies(root, exhibit, { insert, read, eject, show, running, run }) {
+    const drawer = root.querySelector('#my-floppies');
+    const form = drawer.querySelector('form');
+    const list = drawer.querySelector('[data-floppy-list]');
+    const status = drawer.querySelector('[data-floppy-status]');
+    const createAndMount = form.querySelector('[data-floppy-insert]');
+    const supported = supportedFormats(exhibit);
+    const mounted = new Map();
+    const channel = new BroadcastChannel('infinite-pc-floppies');
+    let timer;
+    let creating = false;
+
+    const say = message => { status.textContent = message; };
+    function button(label, action, disabled = false) {
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.className = 'button small';
+        control.textContent = label;
+        control.disabled = disabled;
+        control.addEventListener('click', () => runUI(action));
+        return control;
+    }
+
+    async function listDisks() {
+        const disks = await floppyStore();
+        createAndMount.disabled = creating || !running();
+        disks.sort((first, second) => first.name.localeCompare(second.name));
+        list.replaceChildren();
+        for (const record of disks) {
+            const { id, name, size } = record;
+            const drive = [...mounted].find(([, active]) => active.id === id)?.[0];
+            const item = document.createElement('li');
+            item.className = 'floppy-disk';
+            const icon = document.createElement('span');
+            icon.className = 'floppy-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            const label = document.createElement('strong');
+            label.textContent = name;
+            const detail = document.createElement('small');
+            detail.textContent = drive ? `${formatLabel(size)} · In ${drive === 'fda' ? 'A:' : 'B:'}` : formatLabel(size);
+            const title = document.createElement('div');
+            title.append(label, detail);
+            const controls = document.createElement('div');
+            controls.className = 'media-buttons';
+            if (drive) controls.append(button('Save & eject', () => run(() => detach(drive, true))));
+            else {
+                const disabled = !running() || !supported.includes(size);
+                controls.append(button('Mount in B:', () => run(() => mount('fdb', id)), disabled),
+                    button('Mount in A:', () => run(() => mount('fda', id)), disabled));
+                if (!supported.includes(size)) detail.textContent += ' · Incompatible with this PC';
+            }
+            controls.append(button('Rename', async () => {
+                const next = window.prompt('Disk name', name)?.trim().slice(0, 48);
+                if (!next || next === name) return;
+                const updated = await floppyStore(id, current => current && { ...current, name: next });
+                if (!updated) throw new Error('This floppy was deleted.');
+                if (drive) show(drive, next);
+                await changed();
+            }), button('Download', async () => {
+                const current = await floppyStore(id);
+                if (current) download(current.image, current.name + '.img');
+            }, Boolean(drive)), button('Delete', async () => {
+                if (!window.confirm(`Delete “${name}” from this browser?`)) return;
+                await navigator.locks.request('infinite-pc-floppy:' + id, { ifAvailable: true }, async lock => {
+                    if (!lock) throw new Error('Eject this floppy before deleting it.');
+                    await floppyStore(id, () => undefined);
+                });
+                say('Floppy deleted.');
+                await changed();
+            }, Boolean(drive)));
+            item.append(icon, title, controls);
+            list.append(item);
+        }
+        if (!disks.length) {
+            const empty = document.createElement('li');
+            empty.className = 'floppy-empty';
+            empty.textContent = 'No saved floppies yet.';
+            list.append(empty);
+        }
+    }
+
+    async function changed() {
+        channel.postMessage('changed');
+        await listDisks();
+    }
+
+    async function runUI(action) {
+        try { await action(); }
+        catch (error) { say(error.message); }
+    }
+
+    async function save(drive) {
+        const active = mounted.get(drive);
+        if (!active) return;
+        const bytes = active.ejected || read(drive, active.id);
+        if (bytes.length === active.bytes.length && bytes.every((byte, index) => byte === active.bytes[index])) return;
+        await floppyStore(active.id, record => record && { ...record, image: new Blob([bytes]) });
+        active.bytes = bytes;
+    }
+
+    async function detach(drive, notify = false) {
+        const active = mounted.get(drive);
+        if (!active) return;
+        // PCem closes the image on eject and flushes its stdio buffers.
+        if (!active.ejected) {
+            active.ejected = eject(drive, active.id);
+            show(drive);
+        }
+        await save(drive);
+        active.release();
+        mounted.delete(drive);
+        if (!mounted.size) clearInterval(timer);
+        if (notify) say('Floppy saved and ejected.');
+        await listDisks();
+    }
+
+    async function mount(drive, id) {
+        const release = await new Promise((resolve, reject) => {
+            navigator.locks.request('infinite-pc-floppy:' + id, { ifAvailable: true }, lock => {
+                if (!lock) throw new Error('This floppy is already mounted. Eject it first.');
+                return new Promise(done => resolve(done));
+            }).catch(reject);
+        });
+        try {
+            const record = await floppyStore(id);
+            if (!record || !supported.includes(record.size)) throw new Error('This floppy is unavailable for this PC.');
+            const bytes = new Uint8Array(await record.image.arrayBuffer());
+            await detach(drive);
+            await insert(drive, id, bytes.slice(), record.name);
+            mounted.set(drive, { id, bytes, release });
+        } catch (error) {
+            release();
+            throw error;
+        }
+        clearInterval(timer);
+        timer = setInterval(checkpoint, 2500);
+        say(`Floppy mounted in ${drive === 'fda' ? 'A:' : 'B:'}.`);
+        await listDisks();
+    }
+
+    function checkpoint() {
+        if (mounted.size && running()) runUI(() => run(async () => {
+            for (const [drive, active] of mounted) if (!active.ejected) await save(drive);
+        }));
+    }
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        const submit = form.querySelector('button');
+        creating = true;
+        submit.disabled = true;
+        createAndMount.disabled = true;
+        runUI(async () => {
+            const fields = new FormData(form);
+            const size = Number(fields.get('size'));
+            const name = fields.get('name').trim() || 'Untitled floppy';
+            const bytes = await transferFloppy(fields.getAll('files').filter(file => file.name), size);
+            const id = crypto.randomUUID();
+            await floppyStore(id, () => ({ id, name, size, image: new Blob([bytes]) }));
+            form.reset();
+            say(`${name} created. Mount it in B: or A: when the PC is running.`);
+            await changed();
+            if (event.submitter === createAndMount) await run(() => mount('fdb', id));
+        }).finally(() => {
+            creating = false;
+            submit.disabled = false;
+            createAndMount.disabled = !running();
+        });
+    });
+
+    async function flush() {
+        for (const drive of mounted.keys()) await detach(drive);
+    }
+
+    root.querySelector('.crt-menu-panel a[href="/"]')?.addEventListener('click', event => {
+        if (!mounted.size || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        runUI(async () => {
+            await run(flush);
+            location.assign('/');
+        });
+    });
+    channel.onmessage = () => runUI(listDisks);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) checkpoint();
+    });
+    runUI(listDisks);
+    return {
+        detach,
+        flush,
+        refresh: () => runUI(listDisks),
+    };
+}

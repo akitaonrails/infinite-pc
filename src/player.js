@@ -1,3 +1,4 @@
+import { attachMyFloppies } from './my-floppies.js';
 import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk } from './storage.js';
@@ -77,7 +78,7 @@ async function exportRemoteDisk(entry, blocks, file = 'personal-disk.img') {
     }
 }
 
-export function attachPlayer(root, exhibit, entries, blank, workbench, { installer, installerBase }) {
+export function attachPlayer(root, exhibit, entries, blank, workbench, { installer, installerBase, libraryCD }) {
     const form = root.querySelector('#boot-options');
     const powerButton = root.querySelector('[data-power]');
     const screen = root.querySelector('.guest-screen');
@@ -173,8 +174,9 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     }
 
     function serial(action) {
-        pending = pending.then(() => closing ? undefined : action())
-            .catch(error => text(error.message || String(error)));
+        const task = pending.then(() => closing ? undefined : action());
+        pending = task.catch(error => text(error.message || String(error)));
+        return task;
     }
 
     async function finish() {
@@ -182,6 +184,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         finishing = true;
         try {
             if (emulator.is_running()) await emulator.stop();
+            await floppies.flush();
             if (key && persistentDisk?.get_state) {
                 await diskStore(key, 'readwrite', persistentDisk.get_state());
             }
@@ -270,7 +273,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
             const mountLibrary = master && (master.dosDevices || exhibit.id === 'freedos');
             const bundledCD = mountLibrary && !selected.hda?.size && selected.boot !== 'cdrom'
-                ? workbench.libraryCD
+                ? libraryCD
                 : attachInstallerMedia && entries.find(item => item.drive === 'cdrom');
             const cd = selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
             if (powerButton) powerButton.disabled = true;
@@ -362,6 +365,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 }
                 form.closest('.drawer').open = false;
                 update(true);
+                floppies.refresh();
                 for (const control of root.querySelectorAll('[data-saved-hd]')) control.disabled = !savedDrive;
                 const savedStatus = root.querySelector('[data-saved-status]');
                 if (savedStatus && savedDrive) {
@@ -381,11 +385,25 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     });
 
     async function mount(drive, image, name) {
+        await floppies.detach(drive);
         await emulator[`set_${drive}`](image);
         displayMounted(drive, name);
         if (drive === 'fdb') root.querySelector('.transfer-files').replaceChildren();
         text(`${name} mounted.`);
     }
+
+    const floppies = attachMyFloppies(root, exhibit, {
+        insert: (drive, id, bytes, name) => mount(drive, { buffer: bytes.buffer }, name),
+        read: drive => emulator[`get_disk_${drive}`]().slice(),
+        eject(drive) {
+            const bytes = emulator[`get_disk_${drive}`]().slice();
+            emulator[`eject_${drive}`]();
+            return bytes;
+        },
+        show: displayMounted,
+        running: () => Boolean(emulator),
+        run: serial,
+    });
 
     root.addEventListener('change', event => {
         const input = event.target;
@@ -411,7 +429,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             const drive = action.dataset.drive;
             const command = action.dataset.action;
             if (command === 'library') {
-                await mount('cdrom', foundImage(workbench.libraryCD), workbench.libraryCD.name);
+                await mount('cdrom', foundImage(libraryCD), libraryCD.name);
             } else if (command === 'save-shared') {
                 if (!savedDrive || !savedKey) throw new Error('Enable Saved HD before powering on this PC.');
                 await diskStore(savedKey, 'readwrite', savedDrive.get_state());
@@ -429,6 +447,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     await mount(target, image, entry.name);
                 });
             } else if (command === 'eject') {
+                await floppies.detach(drive);
                 emulator[`eject_${drive}`]();
                 displayMounted(drive);
                 if (drive === 'fdb') root.querySelector('.transfer-files').replaceChildren();
@@ -454,6 +473,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             } else if (command === 'reset') {
                 if (!key) throw new Error('This session has no browser-managed disk.');
                 if (!confirm('Discard the saved personal disk and reload this exhibit?')) return;
+                await floppies.flush();
                 await diskStore(key, 'readwrite');
                 location.reload();
             } else if (command === 'export-hd') {
