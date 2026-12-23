@@ -25,6 +25,8 @@ Docker serves disk ranges over a read-only media mount. Use [the homelab runbook
 
 ## CRT controls
 
+Press the rocker to start the PC. While it runs, click or tap the rocker, right-click it, or hover briefly to open Pause, Restart, and Power off. The drawer handles at the bottom open over the monitor. Click the same handle again or press Esc to close a drawer.
+
 Open **Infinite PC** on the lower-left bezel for Home, settings, disk drives, fullscreen, PNG screenshots, and Ctrl+Alt+Del. Screenshots capture the guest display, including DOS text mode. Clipboard copying requires a browser that supports writing images to the clipboard.
 
 Display scaling, mouse sensitivity, and guest audio preferences are shared across exhibits in the same browser. Click the guest display to capture a relative mouse. Press **Esc** to release it in v86, or **Ctrl+End** in PCem. Windows 3.1 uses a slower automatic sensitivity. Ctrl+Alt+Del goes to the guest and may restart it, depending on the OS.

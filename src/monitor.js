@@ -65,11 +65,9 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
             } else if (command === 'drawer') {
                 if (settings.open) settings.close();
                 const drawer = document.getElementById(button.dataset.drawer);
+                if (!drawer) return;
                 drawer.open = true;
-                requestAnimationFrame(() => {
-                    drawer.querySelector('summary').focus({ preventScroll: true });
-                    drawer.scrollIntoView({ block: 'nearest' });
-                });
+                drawer.querySelector('summary').focus({ preventScroll: true });
             } else if (command === 'fullscreen') {
                 await crt.requestFullscreen();
             } else if (command === 'keys') {

@@ -1,0 +1,78 @@
+export function attachDrawerDock(root) {
+    const dock = root.querySelector('.player-drawers');
+    const openDrawer = () => dock.querySelector('.drawer[open]');
+    function closeDrawer(restoreFocus) {
+        const drawer = openDrawer();
+        if (!drawer) return;
+        drawer.open = false;
+        if (restoreFocus) drawer.querySelector('summary').focus({ preventScroll: true });
+    }
+
+    function measure() {
+        root.style.setProperty('--dock-height', `${dock.offsetHeight}px`);
+    }
+    measure();
+    new ResizeObserver(measure).observe(dock);
+
+    dock.addEventListener('click', event => {
+        if (event.target.closest('[data-close-drawer]')) closeDrawer(true);
+    });
+    dock.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || !openDrawer()) return;
+        event.preventDefault();
+        closeDrawer(true);
+    });
+    document.addEventListener('pointerdown', event => {
+        if (!dock.contains(event.target)) closeDrawer(false);
+    });
+}
+
+export function attachPowerSwitch(root) {
+    const rocker = root.querySelector('.power-rocker');
+    if (!rocker) return;
+    const housing = rocker.parentElement;
+    const menu = housing.querySelector('.power-options');
+    const lamp = root.querySelector('.power');
+    let hoverTimer;
+    const powered = () => lamp.classList.contains('lit');
+
+    function show(open, focus = false) {
+        clearTimeout(hoverTimer);
+        menu.hidden = !open;
+        rocker.setAttribute('aria-expanded', String(open));
+        if (focus) (open ? menu.querySelector('button:enabled') : rocker)?.focus({ preventScroll: true });
+    }
+
+    // The first click reaches the engine's existing power-on handler.
+    // A live switch opens the controls instead of cutting power immediately.
+    rocker.addEventListener('click', event => {
+        if (!powered()) return;
+        event.stopImmediatePropagation();
+        show(menu.hidden, event.detail === 0);
+    }, { capture: true });
+    rocker.addEventListener('contextmenu', event => {
+        if (!powered()) return;
+        event.preventDefault();
+        show(true, true);
+    });
+    rocker.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse' && powered() && menu.hidden) {
+            hoverTimer = setTimeout(() => show(true), 1600);
+        }
+    });
+    rocker.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
+    housing.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || menu.hidden) return;
+        event.preventDefault();
+        show(false, true);
+    });
+    menu.addEventListener('click', event => {
+        if (event.target.closest('button:enabled')) show(false, true);
+    });
+    document.addEventListener('pointerdown', event => {
+        if (!housing.contains(event.target)) show(false);
+    });
+    new MutationObserver(() => {
+        if (!powered()) show(false);
+    }).observe(lamp, { attributes: true, attributeFilter: ['class'] });
+}

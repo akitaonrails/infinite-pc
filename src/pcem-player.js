@@ -65,7 +65,7 @@ export function attachPCem(root, exhibit, config, entries) {
         frame = undefined;
         lamp.classList.remove('lit');
         power.disabled = false;
-        power.textContent = 'Power on';
+        power.setAttribute('aria-label', 'Power on');
         root.querySelector('[data-action=pause]').textContent = 'Pause';
         enabled(false);
         for (const drive of ['fda', 'fdb', 'cdrom']) showDisk(drive, config.initial[drive]);
@@ -86,10 +86,10 @@ export function attachPCem(root, exhibit, config, entries) {
         }
     }
 
+    if (power) power.disabled = false;
     power?.addEventListener('click', async () => {
         disk.prepareSound();
         power.disabled = true;
-        power.textContent = 'Starting…';
         say('Starting virtual PC…');
         try {
             if (config.installed) personalDisk = await openPCemDisk(config.url);
@@ -155,7 +155,8 @@ export function attachPCem(root, exhibit, config, entries) {
                     api.ui._persist = () => {};
                     enabled(true);
                     lamp.classList.add('lit');
-                    power.textContent = 'Powered on';
+                    power.disabled = false;
+                    power.setAttribute('aria-label', 'Power controls');
                     say('Click the screen to use the PC. Ctrl+End releases the mouse.');
                     const emu = api.emu;
                     const diskId = emu.diskPathId(api.ui.runningProfile.hdd?.[0]?.file);
@@ -284,6 +285,7 @@ export function attachPCem(root, exhibit, config, entries) {
             const paused = pc.emu.state() !== 2;
             pc.emu.setPaused(paused);
             button.textContent = paused ? 'Resume' : 'Pause';
+            say(paused ? 'PC paused.' : 'PC running.');
         } else if (action === 'restart') {
             run(() => pc.emu.reset(true));
         } else if (action === 'stop') {

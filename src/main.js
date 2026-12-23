@@ -1,5 +1,6 @@
 import catalog from './catalog.json';
 import { software, softwareFor } from './software.js';
+import { attachDrawerDock, attachPowerSwitch } from './workbench.js';
 import './style.css';
 
 const app = document.querySelector('#app');
@@ -236,15 +237,29 @@ function monitor(exhibit, contents, power, hasSoftware) {
 
 function drawer(label, contents, { id = '', open = false } = {}) {
     return `<details class="drawer" name="pc-drawers"${id ? ` id="${id}"` : ''}${open ? ' open' : ''}>
-        <summary>${label}</summary><div class="drawer-content">${contents}</div></details>`;
+        <summary>${label}</summary><section class="drawer-tray" aria-label="${label}">
+            <header class="drawer-heading"><h2>${label}</h2><button type="button" data-close-drawer aria-label="Close ${label.toLowerCase()}">×</button></header>
+            <div class="drawer-content">${contents}</div>
+        </section></details>`;
 }
 
-function playerControls(powerOff = false, status = 'PC powered off.') {
-    return `<div class="player-actions">
-        <button class="button" data-runtime disabled data-action="pause">Pause</button>
-        <button class="button" data-runtime disabled data-action="restart">Restart</button>
-        ${powerOff ? '<button class="button" data-runtime disabled data-action="stop">Power off</button>' : ''}
-    </div><p class="player-status" role="status">${status}</p>`;
+function powerControl(installerOnly) {
+    if (installerOnly) return '<a class="button small" href="?install=1">Open setup</a>';
+    return `<div class="power-control">
+        <button class="power-rocker" type="button" data-power aria-label="Power on" aria-expanded="false" aria-controls="power-options" disabled>
+            <span aria-hidden="true">I</span><span aria-hidden="true">O</span>
+        </button>
+        <div id="power-options" class="crt-menu-panel power-options" role="group" aria-label="Power options" hidden>
+            <button type="button" data-runtime disabled data-action="pause">Pause</button>
+            <button type="button" data-runtime disabled data-action="restart">Restart</button>
+            <hr>
+            <button type="button" data-runtime disabled data-action="stop">Power off</button>
+        </div>
+    </div>`;
+}
+
+function playerStatus(status = 'PC powered off.') {
+    return `<p class="player-status" role="status">${status}</p>`;
 }
 
 async function pcemPanel(exhibit, owned, entries, hasSoftware) {
@@ -276,10 +291,8 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const floppyEntries = entries.filter(item => ['fda', 'fdb'].includes(item.drive) && libraryLink(item));
     const cdEntries = entries.filter(item => item.drive === 'cdrom' && libraryLink(item));
     const html = `<div class="player-stage">
-        ${monitor(exhibit, '<div class="guest-screen pcem-screen"></div>',
-            installerOnly ? '<a class="button primary monitor-power" href="?install=1">Open setup</a>'
-                : '<button class="button primary monitor-power" type="button" data-power>Power on</button>', hasSoftware)}
-        ${playerControls(true, installerOnly ? 'Only installation media is available for this exhibit.' : undefined)}
+        ${monitor(exhibit, '<div class="guest-screen pcem-screen"></div>', powerControl(installerOnly), hasSoftware)}
+        ${playerStatus(installerOnly ? 'Only installation media is available for this exhibit.' : undefined)}
     </div>`;
     const tools = drawer('PCem tools', `<p>
         <button class="button small" type="button" data-runtime disabled data-action="export-pcem">Export session</button></p><div class="media-buttons">
@@ -334,9 +347,8 @@ async function player(exhibit) {
     const screen = canBoot ? `<div class="player-stage">
         ${monitor(exhibit, `<div class="guest-screen" tabindex="0" aria-label="Virtual PC screen">
             <div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas hidden></canvas>
-        </div>`, installerOnly ? '<a class="button primary monitor-power" href="?install=1">Open setup</a>'
-            : '<button type="submit" form="boot-options" class="button primary monitor-power">Power on</button>', Boolean(suggested.length))}
-        ${playerControls(true, installerOnly ? 'Only installation media is available for this exhibit.'
+        </div>`, powerControl(installerOnly), Boolean(suggested.length))}
+        ${playerStatus(installerOnly ? 'Only installation media is available for this exhibit.'
             : installerBase ? 'Power on and run A:\\INSTALL from the DOS prompt.' : undefined)}
     </div>` : alternate.html;
     const diskDrives = canBoot ? drawer('Disk drives', `${installer ? installerDisks(entries, owned) : ''}${drives()}
@@ -356,7 +368,7 @@ async function player(exhibit) {
         <label>Try booting from <select name="boot">${[['auto','Automatic'],['fda','Floppy first'],['cdrom','CD first'],['hda','Hard disk first']].map(([id, title]) => `<option value="${id}">${title}</option>`).join('')}</select></label>
         ${desktopFirst && hasInstaller ? (installer ? `<p><a href="${exhibitPath(exhibit)}">Return to the exhibit</a></p>`
             : '<p><a href="?install=1" target="_blank" rel="noopener">Open installer in a new tab ↗</a></p>') : ''}
-        ${installerOnly ? '<button type="submit" class="button monitor-power">Boot from my image</button>' : ''}
+        ${installerOnly ? '<button type="submit" class="button">Boot from my image</button>' : ''}
         </fieldset></form>`, { id: 'boot-settings', open: isCustom || !owned.length }) : '';
     const storage = canBoot ? drawer('Personal storage', `<p>Shut down the guest cleanly before saving or exporting its disk.</p>
         <div class="media-buttons"><button class="button small" data-runtime disabled data-action="save">Save personal disk</button>
@@ -380,28 +392,34 @@ async function player(exhibit) {
         ${canBoot || alternate.installed ? '<p>Keep your installation by saving the personal disk under <strong>Personal storage</strong>.</p>' : ''}
         <div class="grid">${suggested.map(item => softwareCard(item, entries, canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || [])).join('')}</div>`,
         { id: 'software', open: location.hash === '#software' }) : '';
-    layout(`<header class="exhibit-heading"><h1>${escape(exhibit.name)}</h1></header>
+    const showMonitor = canBoot || alternate.url;
+    app.innerHTML = `<main id="main" class="exhibit-page">
+        <h1 class="sr-only">${escape(exhibit.name)}</h1>
         <section id="player">
+            ${showMonitor ? '' : '<p><a href="/">← Catalog</a></p>'}
             ${screen}
-            <div class="player-drawers">${diskDrives}${bootOptions}${storage}${alternate.drawers || ''}${about}${network}${programs}</div>
-        </section>`, isCustom ? 'Custom PC' : '');
+            <div class="player-drawers" role="group" aria-label="Workbench drawers">${diskDrives}${programs}${storage}${bootOptions}${alternate.drawers || ''}${about}${network}</div>
+        </section></main>`;
+    const root = document.querySelector('#player');
+    attachDrawerDock(root);
+    attachPowerSwitch(root);
     document.title = `${exhibit.name} — Infinite PC`;
     function showSoftware() {
         const software = document.querySelector('#software');
         if (location.hash !== '#software' || !software) return;
         software.open = true;
-        requestAnimationFrame(() => software.scrollIntoView());
+        software.querySelector('summary').focus({ preventScroll: true });
     }
     showSoftware();
     addEventListener('hashchange', showSoftware);
     if (alternate.url) {
         const { attachPCem } = await import('./pcem-player.js');
-        attachPCem(document.querySelector('#player'), exhibit, alternate, entries);
+        attachPCem(root, exhibit, alternate, entries);
     }
     if (canBoot) {
         try {
             const { attachPlayer } = await import('./player.js');
-            attachPlayer(document.querySelector('#player'), exhibit, entries, media.blank || {}, workbench, { installer, installerBase });
+            attachPlayer(root, exhibit, entries, media.blank || {}, workbench, { installer, installerBase });
         } catch {
             document.querySelector('[role=status]').textContent = 'The emulator could not be loaded.';
         }

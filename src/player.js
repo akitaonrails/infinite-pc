@@ -79,7 +79,7 @@ async function exportRemoteDisk(entry, blocks, file = 'personal-disk.img') {
 
 export function attachPlayer(root, exhibit, entries, blank, workbench, { installer, installerBase }) {
     const form = root.querySelector('#boot-options');
-    const powerButton = root.querySelector('button.monitor-power');
+    const powerButton = root.querySelector('[data-power]');
     const screen = root.querySelector('.guest-screen');
     const controls = root.querySelectorAll('[data-runtime]');
     const status = root.querySelector('[role=status]');
@@ -246,6 +246,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         for (const release of releases.splice(0)) release();
     }
 
+    if (powerButton) {
+        powerButton.addEventListener('click', () => form.requestSubmit());
+        powerButton.disabled = false;
+    }
     form.addEventListener('submit', event => {
         event.preventDefault();
         disk.prepareSound();
@@ -352,7 +356,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 displayMounted('cdrom', selected.cdrom?.size ? selected.cdrom.name : bundledCD?.name);
                 root.querySelector('.power').classList.add('lit');
                 form.querySelector('fieldset').disabled = true;
-                if (powerButton) powerButton.textContent = 'Powered on';
+                if (powerButton) {
+                    powerButton.disabled = false;
+                    powerButton.setAttribute('aria-label', 'Power controls');
+                }
                 form.closest('.drawer').open = false;
                 update(true);
                 for (const control of root.querySelectorAll('[data-saved-hd]')) control.disabled = !savedDrive;
@@ -437,7 +444,9 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     try { await emulator.stop(); }
                     finally { pausing = false; }
                 } else await emulator.run();
-                action.textContent = emulator.is_running() ? 'Pause' : 'Resume';
+                const running = emulator.is_running();
+                action.textContent = running ? 'Pause' : 'Resume';
+                text(running ? 'PC running.' : 'PC paused.');
             } else if (command === 'save') {
                 if (!key || !persistentDisk?.get_state) throw new Error('This session has no browser-managed disk. Export your disk instead.');
                 await diskStore(key, 'readwrite', persistentDisk.get_state());
