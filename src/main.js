@@ -271,6 +271,11 @@ function playerStatus(status = 'PC powered off.') {
     return `<p class="player-status" role="status">${status}</p>`;
 }
 
+function signInHint(exhibit, bootingInstalledDisk) {
+    return bootingInstalledDisk && exhibit.signIn
+        ? `<p class="player-status">${escape(exhibit.signIn)}</p>` : '';
+}
+
 async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const runtime = '/runtime/pcem/';
     try {
@@ -307,6 +312,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const html = `<div class="player-stage">
         ${monitor(exhibit, '<div class="guest-screen pcem-screen"></div>', powerControl(installerOnly), hasSoftware)}
         ${playerStatus(installerOnly ? 'Only installation media is available for this exhibit.' : undefined)}
+        ${signInHint(exhibit, Boolean(boot))}
     </div>`;
     const tools = drawer('PCem tools', `<p>
         <button class="button small" type="button" data-runtime disabled data-action="export-pcem">Export session</button></p><div class="media-buttons">
@@ -370,6 +376,7 @@ async function player(exhibit) {
         </div>`, powerControl(installerOnly), Boolean(suggested.length))}
         ${playerStatus(installerOnly ? 'Only installation media is available for this exhibit.'
             : installerBase ? 'Power on and run A:\\INSTALL from the DOS prompt.' : undefined)}
+        ${signInHint(exhibit, installed && !installer)}
     </div>` : alternate.html;
     const diskDrives = canBoot ? drawer('Disk drives', `${installer ? installerDisks(entries, owned) : ''}${drives()}
         ${libraryCD ? `<h3>${escape(libraryCD.name)}</h3><button class="button small" data-runtime disabled data-action="library">Mount Library CD</button>` : ''}
