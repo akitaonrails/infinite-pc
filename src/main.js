@@ -45,7 +45,7 @@ function libraryLink(entry) {
 
 const exhibitPath = exhibit => `/${exhibit.year}/${exhibit.id}`;
 const mark = '<span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>';
-const familyInitials = { DOS: 'C:\\>', Windows: '▦', 'Windows NT': 'NT', 'OS/2': 'OS', Unix: 'UNIX', Other: 'PC' };
+const familyInitials = { DOS: 'C:\\>', Windows: '▦', 'Windows NT': 'NT', 'OS/2': 'OS', Linux: 'Linux', Unix: 'UNIX', Other: 'PC' };
 
 function layout(content, current = '') {
     const nav = (href, name) => `<a href="${href}" ${current === name ? 'aria-current="page"' : ''}>${name}</a>`;
@@ -63,7 +63,7 @@ function state(exhibit) {
     if (exhibit.engine === 'pcem' && !media[exhibit.id]?.length) return ['Private setup', 'archive'];
     if (media[exhibit.id]?.some(item => item.drive === 'hda')) return ['Ready to boot', 'ready'];
     if (media[exhibit.id]?.some(item => item.drive === 'fda' || item.drive === 'cdrom')) {
-        return [exhibit.desktopFirst ? 'Installer only' : 'Ready to boot', 'ready'];
+        return exhibit.desktopFirst ? ['Installer only', 'archive'] : ['Ready to boot', 'ready'];
     }
     return ['Bring media', 'byo'];
 }
@@ -91,7 +91,7 @@ function exhibitCard(exhibit, previews) {
 function home(previews) {
     layout(`<section id="catalog" class="catalog">
         <div class="catalog-heading"><h1>Operating systems</h1>
-            <p>Start a PC and explore DOS, Windows, OS/2, and Unix.</p></div>
+            <p>Start a PC and explore DOS, Windows, OS/2, Linux, and Unix.</p></div>
         <div class="toolbar"><div class="tabs" aria-label="Filter by era">
             <button type="button" class="button" aria-pressed="true" data-era="all">All eras</button>
             ${periods.map(era => `<button type="button" class="button" aria-pressed="false" data-era="${era.id}">${era.label}</button>`).join('')}

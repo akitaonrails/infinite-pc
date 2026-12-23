@@ -1,0 +1,35 @@
+Section "Files"
+    FontPath "/usr/X11R6/lib/X11/fonts/misc/"
+    FontPath "/usr/X11R6/lib/X11/fonts/75dpi/"
+EndSection
+Section "Keyboard"
+    Protocol "Standard"
+    AutoRepeat 500 5
+    XkbDisable
+EndSection
+Section "Pointer"
+    Protocol "PS/2"
+    Device "/dev/psaux"
+    Emulate3Buttons
+EndSection
+Section "Monitor"
+    Identifier "VGA Monitor"
+    HorizSync 30-38
+    VertRefresh 50-70
+    Modeline "640x480" 28.322 640 664 760 800 480 491 493 525
+EndSection
+Section "Device"
+    Identifier "PC VGA"
+    Chipset "generic"
+    VideoRam 256
+    Clocks 28.322 28.322
+EndSection
+Section "Screen"
+    Driver "vga16"
+    Device "PC VGA"
+    Monitor "VGA Monitor"
+    SubSection "Display"
+        Modes "640x480"
+        ViewPort 0 0
+    EndSubSection
+EndSection

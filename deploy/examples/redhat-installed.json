@@ -1,0 +1,21 @@
+{
+  "redhat-42": [
+    {
+      "name": "Installed Red Hat Linux 4.2",
+      "drive": "hda",
+      "file": "masters/redhat-42.img",
+      "sha256": "cb2f283feb8b25900006a2929c673facf61fd8a98bf3969297e8a0972a3beb9e"
+    },
+    {
+      "name": "Red Hat Linux 4.2 installation CD",
+      "drive": "cdrom",
+      "file": "../downloads/redhat42-reconstructed.iso"
+    },
+    {
+      "name": "Red Hat Linux 4.2 boot disk",
+      "drive": "fda",
+      "url": "https://legacy.redhat.com/pub/redhat/linux/4.2/en/os/i386/images/boot.img",
+      "sha256": "72ba3ca10f8a24a458ba9c851b4b3ec0cf4344220cec9b7e6eec90122d556195"
+    }
+  ]
+}
