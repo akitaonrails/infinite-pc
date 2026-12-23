@@ -45,7 +45,7 @@ function libraryLink(entry) {
 
 const exhibitPath = exhibit => `/${exhibit.year}/${exhibit.id}`;
 const mark = '<span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>';
-const familyInitials = { DOS: 'C:\\>', Windows: '▦', 'Windows NT': 'NT', 'OS/2': 'OS', Other: 'PC' };
+const familyInitials = { DOS: 'C:\\>', Windows: '▦', 'Windows NT': 'NT', 'OS/2': 'OS', Unix: 'UNIX', Other: 'PC' };
 
 function layout(content, current = '') {
     const nav = (href, name) => `<a href="${href}" ${current === name ? 'aria-current="page"' : ''}>${name}</a>`;
@@ -91,7 +91,7 @@ function exhibitCard(exhibit, previews) {
 function home(previews) {
     layout(`<section id="catalog" class="catalog">
         <div class="catalog-heading"><h1>Operating systems</h1>
-            <p>Start a PC from the DOS era through Windows 2000.</p></div>
+            <p>Start a PC and explore DOS, Windows, OS/2, and Unix.</p></div>
         <div class="toolbar"><div class="tabs" aria-label="Filter by era">
             <button type="button" class="button" aria-pressed="true" data-era="all">All eras</button>
             ${periods.map(era => `<button type="button" class="button" aria-pressed="false" data-era="${era.id}">${era.label}</button>`).join('')}
@@ -397,7 +397,7 @@ async function player(exhibit) {
         <p>${escape(exhibit.description || 'Configure an x86 PC and boot it from your own media.')}</p>
         ${profile(exhibit)}
         ${dosCDDrive && libraryCD ? `<p>The prepared DOS disk loads a PS/2 mouse driver. The Library CD starts in ${dosCDDrive} when using the default disk configuration.</p>` : ''}
-        ${exhibit.source ? `<a href="${hostname + exhibit.source}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
+        ${exhibit.source || exhibit.url ? `<a href="${escape(archiveSource(exhibit))}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
     const pcemNetwork = Boolean(alternate.url) && ['os2-13', 'os2-warp3', 'os2-warp4'].includes(exhibit.id);
     const network = canBoot || pcemNetwork ? drawer('Network', `
         <p>The ${pcemNetwork ? 'NE2000 (I/O 300h, IRQ 10)' : 'Realtek RTL8029 (NE2000-compatible PCI)'} connects to other Infinite PC tabs in this browser.</p>

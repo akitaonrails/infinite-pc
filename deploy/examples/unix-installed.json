@@ -1,0 +1,18 @@
+{
+  "386bsd-10": [
+    {
+      "name": "Installed 386BSD 1.0",
+      "drive": "hda",
+      "file": "masters/386bsd-10.img",
+      "readChunkSize": 262144
+    }
+  ],
+  "netbsd-401": [
+    {
+      "name": "Installed NetBSD 4.0.1",
+      "drive": "hda",
+      "file": "masters/netbsd-401.img",
+      "sha256": "1864506ebba977423a166d18ca7dbdcb49f01033220bfec566b5d4ce51936abd"
+    }
+  ]
+}

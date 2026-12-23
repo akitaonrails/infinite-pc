@@ -191,3 +191,44 @@ python3 scripts/v86-disk.py winnt-31 "$root/web/private/masters/winnt-31.img"
 ```
 
 Record the final disk's SHA-256 in the private `hda` manifest. Set `readChunkSize` to `262144` for a disk aligned to 256 KiB, or `8192` for an 8 KiB aligned disk, to reduce range requests during boot. Keep the image in the authenticated deployment. The original installer remains separate. [v86 demo profiles](https://github.com/copy/v86/blob/master/src/browser/main.js).
+
+## Provision the Unix exhibits
+
+Use the upstream v86 IDE images for 386BSD 1.0 and NetBSD 4.0.1. The script reassembles each download from 1 MiB parts and checks the pinned full-image checksum.
+
+```sh
+root=/mnt/infinite-pc-storage/infinite-pc/web/private
+python3 scripts/v86-disk.py 386bsd-10 "$root/masters/386bsd-10-upstream.img"
+python3 scripts/v86-disk.py netbsd-401 "$root/masters/netbsd-401.img"
+```
+
+For 386BSD, boot the upstream disk in **Custom PC** with 64 MiB RAM. Press Space at the boot countdown, type `386bsd -s` to use the disk’s older maintenance kernel, and prepare a local demo account from the maintenance shell.
+
+```sh
+/sbin/mount -u /
+/sbin/mount /dev/wd0h /usr
+mkdir /home /home/visitor
+/usr/sbin/chown 1000.1000 /home/visitor
+cat > /tmp/mkvisitor <<'SHELL'
+#!/bin/sh
+sleep 2
+echo 'visitor::1000:1000::0:0:Visitor:/home/visitor:/bin/sh' >> "$1"
+SHELL
+chmod 700 /tmp/mkvisitor
+EDITOR=/tmp/mkvisitor /usr/sbin/vipw
+rm /tmp/mkvisitor
+rm -f /etc/nologin
+sync
+/sbin/umount /usr
+/sbin/mount -u -r /
+```
+
+Pause the PC and use **Personal storage → Export hard disk**. Save the result as `masters/386bsd-10.img` in the private collection. Use the export for the manifest.
+
+```sh
+cp deploy/examples/unix-installed.json "$root/unix-installed.json"
+python3 scripts/media.py --media "$root/media" --update-index \
+  --manifest "$root/unix-installed.json"
+```
+
+The 386BSD image starts at a console login for `visitor` with a blank password. The NetBSD image starts at a console login. Sign in as `root` with a blank password and run `startx` for X11. Both exhibits start from a read-only master and use the browser’s personal disk overlay. [386BSD release notes](https://386bsd.org/releases), [NetBSD image provenance](https://github.com/copy/v86/issues/350).

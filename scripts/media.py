@@ -529,6 +529,8 @@ def main():
     parser.add_argument("--runtime", type=Path, default=ROOT / "public/runtime")
     parser.add_argument("--cache", type=Path, default=CACHE)
     parser.add_argument("--manifest", type=Path, action="append", default=[], help="Additional private media manifest (repeatable)")
+    parser.add_argument("--update-index", action="store_true",
+                        help="Import manifests into an existing index without rebuilding built-in media")
     parser.add_argument("--workbench", action="store_true", help="Build the shared FAT16 disk and Library CD")
     parser.add_argument("--dos-tools", action="store_true", help="Build tools CDs from the staged DOS floppy collection")
     parser.add_argument("--dos-tools-only", action="store_true", help="Add tools CDs to an existing media index")
@@ -544,7 +546,13 @@ def main():
         )
         atomic_write(index, lambda handle: handle.write(json.dumps(collection, indent=2).encode()))
         return
-    collection = defaults(args.media, args.runtime, args.cache)
+    index = args.media / "index.json"
+    if args.update_index:
+        if not args.manifest or not index.is_file():
+            parser.error("--update-index requires an existing index and at least one manifest")
+        collection = json.loads(index.read_text())
+    else:
+        collection = defaults(args.media, args.runtime, args.cache)
     for master in args.builder_master:
         build = json.loads((master / "build.json").read_text())
         exhibit = build["os"]
@@ -567,13 +575,18 @@ def main():
                         or not all(isinstance(year, int) for year in title["years"])
                         or title["years"][0] > title["years"][1]):
                         parser.error("Library titles require source, name, kind, note, families and a year range")
-                collection.setdefault("libraryTitles", []).extend(entries)
+                titles = collection.setdefault("libraryTitles", [])
+                for title in entries:
+                    if title not in titles:
+                        titles.append(title)
                 continue
             if exhibit not in CATALOG and exhibit != "library":
                 parser.error(f"Unknown exhibit: {exhibit}")
-            collection.setdefault(exhibit, []).extend(
-                external_entry(args.media, exhibit, entry, manifest.parent, args.cache) for entry in entries
-            )
+            staged = collection.setdefault(exhibit, [])
+            for entry in entries:
+                item = external_entry(args.media, exhibit, entry, manifest.parent, args.cache)
+                if item not in staged:
+                    staged.append(item)
     if args.workbench or args.library_dir:
         collection["workbench"] = prepare_workbench(args.media, args.cache, args.library_dir)
     if args.dos_tools:
