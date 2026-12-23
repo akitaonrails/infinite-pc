@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Prepare firmware and private media without changing any source image."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+from urllib.request import Request, urlopen
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / ".infinite-pc" / "downloads"
+BIOS = "https://raw.githubusercontent.com/copy/v86/3d290f2/bios/"
+MSDOS = "https://raw.githubusercontent.com/microsoft/MS-DOS/2d04cacc5322951f187bb17e017c12920ac8ebe2/"
+SOURCES = {
+    "DRDOS1_IMD.img": (MSDOS + "v4.0-ozzie/bin/DRDOS1_IMD.img",
+                       "dfed217ca17b0003ec0cb72cdc0d68a6ec0aad6798ba0e46c38979c64dd95e73"),
+    "DRDOS2_IMD.img": (MSDOS + "v4.0-ozzie/bin/DRDOS2_IMD.img",
+                       "b9fc8b511f3713e780f6bae49119b4417d46c70ecea63803c56671998db37b31"),
+    "seabios.bin": (BIOS + "seabios.bin", "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98"),
+    "vgabios.bin": (BIOS + "vgabios.bin", "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880"),
+    "FD14-FloppyEdition.zip": (
+        "https://download.freedos.org/1.4/FD14-FloppyEdition.zip",
+        "45b1fa7c52dd996c3bfa5e352ffcd410781b952a6ad629f15a4c9ec4bbaefc5a",
+    ),
+}
+CATALOG = {item["id"]: item for item in json.loads((ROOT / "src/catalog.json").read_text())}
+
+
+def checksum(path):
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def atomic_write(path, write):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            write(handle)
+            handle.close()
+            temporary.chmod(0o644)
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def download(name, url, digest, cache=CACHE):
+    path = cache / name
+    if path.is_file() and checksum(path) == digest:
+        return path
+
+    def receive(handle):
+        with urlopen(Request(url, headers={"User-Agent": "InfinitePC/0.1"}), timeout=60) as source:
+            shutil.copyfileobj(source, handle)
+        handle.flush()
+        if checksum(Path(handle.name)) != digest:
+            raise ValueError(f"Checksum mismatch for {name}")
+
+    atomic_write(path, receive)
+    return path
+
+
+def add_media(root, source, label, drive):
+    size = source.stat().st_size
+    if not size or size % (2048 if drive == "cdrom" else 512):
+        raise ValueError(f"{source}: expected a raw sector-aligned image")
+    suffixes = {"hda": ".img", "fda": ".img", "fdb": ".img", "cdrom": ".iso"}
+    digest = checksum(source)
+    name = digest + suffixes[drive]
+    target = root / "objects" / name
+    if not target.exists() or checksum(target) != digest:
+        atomic_write(target, lambda handle: copy_sparse(source, handle))
+        if checksum(target) != digest:
+            target.unlink()
+            raise ValueError(f"{source} changed during import")
+    return {"name": label, "drive": drive, "url": f"/media/objects/{name}", "size": size, "sha256": digest}
+
+
+def copy_sparse(source, output):
+    with source.open("rb") as handle:
+        while chunk := handle.read(1024 * 1024):
+            if chunk.count(0) == len(chunk):
+                output.seek(len(chunk), os.SEEK_CUR)
+            else:
+                output.write(chunk)
+    output.truncate()
+
+
+def defaults(media, runtime, cache):
+    paths = {name: download(name, *spec, cache=cache) for name, spec in SOURCES.items()}
+    for name in ("seabios.bin", "vgabios.bin"):
+        atomic_write(runtime / name, lambda handle: handle.write(paths[name].read_bytes()))
+    archive = paths["FD14-FloppyEdition.zip"]
+    with ZipFile(archive) as floppy_set, tempfile.TemporaryDirectory() as temporary:
+        entries = []
+        for member in sorted(floppy_set.namelist()):
+            if not (member.startswith("144m/") and member.endswith(".img")):
+                continue
+            path = Path(temporary) / Path(member).name
+            path.write_bytes(floppy_set.read(member))
+            label = "FreeDOS boot floppy" if "BOOT" in path.name else f"FreeDOS setup disk {int(path.stem[-2:])}"
+            entries.append(add_media(media, path, label, "fda"))
+    blank = {}
+    for size in {item["disk"] for item in CATALOG.values()} | {64, 128, 256, 512, 1024, 2048, 4096}:
+        if not size:
+            continue
+        length = (size * 1024 * 1024 // (16 * 63 * 512)) * (16 * 63 * 512)
+        name = f"blank-{length}.img"
+        path = media / "objects" / name
+        if not path.exists() or path.stat().st_size != length:
+            atomic_write(path, lambda handle: handle.truncate(length))
+        blank[str(size)] = {"name": f"Blank {size} MiB IDE disk", "url": f"/media/objects/{name}",
+                             "size": length, "sha256": name, "drive": "hda"}
+    dos = [add_media(media, paths[f"DRDOS{n}_IMD.img"], f"Multitasking DOS disk {n}", "fda")
+           for n in (1, 2)]
+    return {"freedos": entries, "msdos-4-beta": dos, "blank": blank}
+
+
+def external_entry(media, exhibit, spec, base, cache):
+    if not isinstance(spec, dict) or spec.get("drive") not in {"hda", "fda", "fdb", "cdrom"}:
+        raise ValueError(f"{exhibit}: specify hda, fda, fdb or cdrom")
+    if "file" in spec:
+        source = base / spec["file"]
+    else:
+        url = spec["url"]
+        digest = spec["sha256"].lower()
+        if not url.startswith("https://") or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError(f"{exhibit}: a direct HTTPS URL and SHA-256 are required")
+        if "winworldpc.com/" in url.lower():
+            raise ValueError("Save the selected WinWorld archive using its release page, then point to the extracted image")
+        source = download(digest, url, digest, cache=cache)
+    if spec.get("sha256") and checksum(source) != spec["sha256"].lower():
+        raise ValueError(f"{source}: checksum mismatch")
+    with tempfile.TemporaryDirectory() as temporary:
+        scratch = Path(temporary)
+        if "member" in spec:
+            extracted = scratch / "member"
+            member = spec["member"]
+            if not isinstance(member, str) or member.startswith(("-", "@")):
+                raise ValueError(f"{exhibit}: invalid archive member")
+            with extracted.open("wb") as data:
+                if source.suffix.lower() == ".zip" or spec.get("archive") == "zip":
+                    with ZipFile(source) as archive, archive.open(member) as stream:
+                        shutil.copyfileobj(stream, data)
+                else:
+                    subprocess.run(["7z", "x", "-so", "-spd", "--", source, member], stdout=data, check=True)
+            source = extracted
+        if spec.get("wrap") == "iso":
+            if spec["drive"] != "cdrom":
+                raise ValueError("ISO wrapping requires a CD-ROM entry")
+            tree = scratch / "content"
+            tree.mkdir()
+            name = Path(spec["filename"]).name
+            if not name or name in {".", ".."}:
+                raise ValueError("Choose a guest-visible filename")
+            wrapped = scratch / "media.iso"
+            shutil.copyfile(source, tree / name)
+            subprocess.run(["xorriso", "-as", "mkisofs", "-iso-level", "1", "-o", wrapped, tree], check=True)
+            source = wrapped
+        if spec["drive"] == "hda" and spec.get("format", "raw") != "raw":
+            converted = scratch / "disk.img"
+            subprocess.run(["qemu-img", "convert", "-f", spec["format"], "-O", "raw", source, converted], check=True)
+            source = converted
+        entry = add_media(media, source, spec["name"], spec["drive"])
+        if exhibit == "library":
+            entry["software"] = spec["software"]
+        return entry
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--media", type=Path, default=ROOT / "public/media")
+    parser.add_argument("--runtime", type=Path, default=ROOT / "public/runtime")
+    parser.add_argument("--cache", type=Path, default=CACHE)
+    parser.add_argument("--manifest", type=Path, help="Additional local or directly downloadable media")
+    parser.add_argument("--builder-master", type=Path, help="Finished 86Box builder directory for FreeDOS")
+    args = parser.parse_args()
+    collection = defaults(args.media, args.runtime, args.cache)
+    if args.builder_master:
+        build = json.loads((args.builder_master / "build.json").read_text())
+        if build["os"] != "freedos":
+            parser.error("--builder-master expects a finished FreeDOS build")
+        collection["freedos"].insert(0, add_media(args.media, args.builder_master / "disk.img",
+                                                  f"Installed FreeDOS · {build['preset']}", "hda"))
+    if args.manifest:
+        config = json.loads(args.manifest.read_text())
+        for exhibit, entries in config.items():
+            if exhibit not in CATALOG and exhibit != "library":
+                parser.error(f"Unknown exhibit: {exhibit}")
+            collection.setdefault(exhibit, []).extend(
+                external_entry(args.media, exhibit, entry, args.manifest.parent, args.cache) for entry in entries
+            )
+    atomic_write(args.media / "index.json", lambda handle: handle.write(json.dumps(collection, indent=2).encode()))
+    print(f"Prepared {sum(len(entries) for key, entries in collection.items() if key != "blank")} media objects in {args.media}")
+
+
+if __name__ == "__main__":
+    main()

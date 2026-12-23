@@ -1,0 +1,7 @@
+.git
+node_modules
+dist
+.infinite-pc
+.stitch
+public/media
+public/runtime

@@ -1,0 +1,212 @@
+import catalog from './catalog.json';
+import { software, softwareFor } from './software.js';
+import './style.css';
+
+const app = document.querySelector('#app');
+const hostname = 'https://winworldpc.com/product/';
+const periods = [
+    { id: '1980s', label: '1980s', title: 'The IBM PC era', start: 1980, end: 1989 },
+    { id: 'early-90s', label: '1990–94', title: 'The graphical desktop', start: 1990, end: 1994 },
+    { id: 'late-90s', label: '1995–99', title: 'The home PC goes mainstream', start: 1995, end: 1999 },
+    { id: '2000s', label: '2000+', title: 'The turn of the millennium and beyond', start: 2000, end: 2030 },
+];
+const custom = {
+    id: 'custom', name: 'Custom PC', family: 'Custom', engine: 'v86', machine: 'Generic x86 PC',
+    ram: 64, video: 8, disk: 128, boot: 'auto', note: 'Choose a bootable floppy, CD, or installed raw IDE disk.',
+};
+const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]);
+
+async function loadMedia() {
+    try {
+        const response = await fetch('/media/index.json');
+        return response.ok ? await response.json() : {};
+    } catch { return {}; }
+}
+
+const media = await loadMedia();
+const library = media.library || [];
+const exhibitPath = exhibit => `/${exhibit.year}/${exhibit.id}`;
+const mark = '<span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>';
+const familyInitials = { DOS: 'C:\\>', Windows: '▦', 'Windows NT': 'NT', 'OS/2': 'OS', Other: 'PC' };
+
+function layout(content, current = '') {
+    const nav = (href, name) => `<a href="${href}" ${current === name ? 'aria-current="page"' : ''}>${name}</a>`;
+    app.innerHTML = `<a class="skip" href="#main">Skip to content</a>
+        <header class="site-header"><div class="shell topbar">
+            <a class="brand" href="/">${mark}<span>Infinite PC</span></a>
+            <nav aria-label="Main navigation">${nav('/', 'Catalog')}${nav('/library', 'Software')}${nav('/run', 'Custom PC')}${nav('/about', 'About')}</nav>
+        </div></header>
+        <main id="main" class="shell">${content}</main>
+        <footer class="site-footer"><div class="shell"><a href="/">Infinite PC</a><span>A browser archive of the IBM-compatible era.</span><a href="/about">About the archive</a></div></footer>`;
+}
+
+function state(exhibit) {
+    if (exhibit.engine === 'archive') return ['Archive entry', 'archive'];
+    if (media[exhibit.id]?.some(item => item.drive === 'hda')) return ['Ready to boot', 'ready'];
+    if (media[exhibit.id]?.some(item => item.drive === 'fda' || item.drive === 'cdrom')) return ['Install media ready', 'ready'];
+    return ['Bring media', 'byo'];
+}
+
+function exhibitCard(exhibit) {
+    const [label, kind] = state(exhibit);
+    return `<article class="card">
+        <div class="card-head"><span class="family ${exhibit.family.toLowerCase().replace(/\W/g, '')}" aria-hidden="true">${familyInitials[exhibit.family]}</span>
+        <div><span class="card-year">${exhibit.year} / ${escape(exhibit.family)}</span><h3><a href="${exhibitPath(exhibit)}">${escape(exhibit.name)}</a></h3></div></div>
+        <p>${escape(exhibit.description)}</p>
+        <div class="card-bottom"><span class="status ${kind}">${label}</span>
+        <a class="button small ${kind === 'ready' ? 'primary' : ''}" href="${exhibitPath(exhibit)}">${kind === 'ready' ? 'Open PC' : 'View exhibit'} <span aria-hidden="true">→</span></a></div>
+    </article>`;
+}
+
+function home() {
+    layout(`<section class="hero">
+        <div class="hero-copy">
+            <p class="eyebrow">The personal computer archive</p>
+            <h1>Infinite PC</h1>
+            <p class="intro">From the DOS prompt to the Windows desktop. Explore the operating systems and software that defined the IBM-compatible PC.</p>
+            <div class="hero-actions"><a class="button primary" href="#catalog">Browse the catalog <span aria-hidden="true">↓</span></a><a class="button" href="/2025/freedos">Try FreeDOS <span aria-hidden="true">→</span></a></div>
+        </div>
+        <div class="hero-image"><img src="/assets/pc-crt.webp" alt="Beige IBM-era PC monitor displaying a DOS prompt" width="1200" height="800" fetchpriority="high"></div>
+    </section>
+    <section id="catalog" class="catalog">
+        <div class="section-head"><h2>Operating systems</h2><p id="result-count" aria-live="polite"></p></div>
+        <div class="toolbar"><div class="tabs" aria-label="Filter by era">
+            <button type="button" class="button" aria-pressed="true" data-era="all">All eras</button>
+            ${periods.map(era => `<button type="button" class="button" aria-pressed="false" data-era="${era.id}">${era.label}</button>`).join('')}
+        </div><label class="search"><span class="sr-only">Search operating systems</span><input type="search" placeholder="Search operating systems…"></label></div>
+        <div id="exhibits"></div>
+    </section>`, 'Catalog');
+    let era = 'all';
+    const search = document.querySelector('input[type=search]');
+    const tabs = [...document.querySelectorAll('[data-era]')];
+    function filter() {
+        let count = 0;
+        const query = search.value.trim().toLowerCase();
+        const groups = periods.filter(period => era === 'all' || period.id === era).map(period => {
+            const matches = catalog.filter(exhibit => exhibit.year >= period.start && exhibit.year <= period.end
+                && [exhibit.name, exhibit.family, exhibit.machine, exhibit.year].join(' ').toLowerCase().includes(query));
+            count += matches.length;
+            return matches.length ? `<section class="era"><div class="era-heading"><span>${period.label}</span><h3>${period.title}</h3></div>
+                <div class="grid">${matches.map(exhibitCard).join('')}</div></section>` : '';
+        }).join('');
+        document.querySelector('#exhibits').innerHTML = groups || '<p class="notice">No operating systems match your search.</p>';
+        document.querySelector('#result-count').textContent = `${count} ${count === 1 ? 'exhibit' : 'exhibits'}`;
+    }
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+        era = tab.dataset.era;
+        tabs.forEach(button => button.setAttribute('aria-pressed', String(button === tab)));
+        filter();
+    }));
+    search.addEventListener('input', filter);
+    filter();
+}
+
+function softwareCard(item, entries = [], mountable = false) {
+    const available = library.filter(media => media.software === item.source);
+    const url = item.url || hostname + item.source;
+    return `<article class="software-card"><div><span class="card-year">${escape(item.kind)}</span><h3>${escape(item.name)}</h3>
+        <p>${escape(item.note)}</p></div>
+        <div>${available.length ? available.map(media => mountable
+            ? `<button class="button small" data-runtime disabled data-action="mount" data-index="${entries.indexOf(media)}">Mount ${escape(media.name)}</button>`
+            : '<span class="status ready">In the media library</span>').join(' ') : '<span class="status byo">Media pending</span>'}
+        <a href="${escape(url)}" target="_blank" rel="noreferrer">Release information <span aria-hidden="true">↗</span></a></div></article>`;
+}
+
+function drives() {
+    return [
+        ['fda', 'Floppy A:', '.img,.ima,.dsk'],
+        ['fdb', 'Floppy B:', '.img,.ima,.dsk'],
+        ['cdrom', 'CD-ROM', '.iso'],
+    ].map(([drive, label, accept]) => `<div class="drive"><div><strong>${label}</strong><span data-mounted="${drive}">Empty</span></div>
+        <div class="drive-actions"><label class="file-label"><span class="sr-only">Mount local ${label} image</span><input type="file" accept="${accept}" data-mount="${drive}" data-runtime disabled></label>
+        <button class="button small" type="button" data-runtime disabled data-action="eject" data-drive="${drive}">Eject</button>
+        ${drive !== 'cdrom' ? `<button class="button small" type="button" data-runtime disabled data-action="export" data-drive="${drive}">Export image</button>` : ''}</div></div>`).join('');
+}
+
+function profile(exhibit) {
+    return `<div class="profile"><dl><div><dt>Period reference</dt><dd>${escape(exhibit.machine)}</dd></div>
+        <div><dt>Guest RAM</dt><dd>${exhibit.ram} MiB</dd></div><div><dt>Video RAM</dt><dd>${exhibit.video} MiB</dd></div>
+        <div><dt>Suggested disk</dt><dd>${exhibit.disk ? `${exhibit.disk} MiB` : 'Floppy only'}</dd></div></dl>
+        <p>${escape(exhibit.note)}</p></div>`;
+}
+
+async function player(exhibit) {
+    const isCustom = exhibit === custom;
+    const canBoot = exhibit.engine === 'v86';
+    const suggested = softwareFor(exhibit);
+    const owned = media[exhibit.id] || [];
+    const entries = [...owned, ...library.filter(item => isCustom || suggested.some(software => software.source === item.software))];
+    const boot = owned.some(entry => entry.drive === 'hda') || isCustom ? 'auto' : exhibit.boot;
+    const [label, kind] = state(exhibit);
+    layout(`<div class="page-top"><a href="/">← All operating systems</a>
+        <h1>${escape(exhibit.name)}</h1>${isCustom ? '' : `<span class="status ${kind}">${label}</span>`}
+        <p>${escape(exhibit.description || 'Configure an x86 PC and boot it from your own media.')}</p></div>
+    <section id="player">
+    ${canBoot ? `<div class="player-grid"><div>
+        <div class="crt"><div class="bezel"><div class="guest-screen" tabindex="0" aria-label="Virtual PC screen">
+            <div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas hidden></canvas>
+        </div></div><div class="crt-bottom"><span>INFINITE PC</span><span class="power" aria-hidden="true"></span></div></div>
+        <div class="player-actions"><button class="button" data-runtime disabled data-action="pause">Pause</button>
+            <button class="button" data-runtime disabled data-action="restart">Restart</button>
+            <button class="button" data-runtime disabled data-action="fullscreen">Fullscreen</button></div>
+        <p class="player-status" role="status">PC powered off.</p>
+    </div><div class="panel"><h2>Power &amp; setup</h2><form>
+        <fieldset><legend class="sr-only">Boot configuration</legend>
+        ${isCustom ? `<label>RAM <select name="ram">${[8,16,32,64,128,256,512].map(value => `<option ${value === 64 ? 'selected' : ''}>${value}</option>`).join('')}</select> MiB</label>
+        <label>Blank disk <select name="disk"><option value="0">None</option>${[64,128,256,512,1024,2048,4096].map(value => `<option value="${value}" ${value === 128 ? 'selected' : ''}>${value} MiB</option>`).join('')}</select></label>` : ''}
+        <label>Hard disk image <input type="file" name="hda" accept=".img,.raw"></label>
+        <label>Boot floppy <input type="file" name="fda" accept=".img,.ima,.dsk"></label>
+        <label>Boot CD <input type="file" name="cdrom" accept=".iso"></label>
+        <label>Try booting from <select name="boot">${[['auto','Automatic'],['fda','Floppy first'],['cdrom','CD first'],['hda','Hard disk first']].map(([id, title]) => `<option value="${id}" ${id === boot ? 'selected' : ''}>${title}</option>`).join('')}</select></label>
+        <button type="submit" class="button primary">Power on <span aria-hidden="true">→</span></button></fieldset></form></div></div>
+        <div class="workbench"><section class="panel"><h2>Removable media</h2>${drives()}
+        ${entries.some(item => item.drive !== 'hda') ? `<h3>Available images</h3><div class="media-buttons">${entries.map((item, index) => item.drive === 'hda' ? '' :
+            `<button class="button small" type="button" data-runtime disabled data-action="mount" data-index="${index}">${escape(item.name)}</button>`).join('')}</div>` : ''}
+        </section><section class="panel"><h2>Personal storage</h2><p>Shut down the guest cleanly before saving or exporting its disk.</p>
+        <div class="media-buttons"><button class="button small" data-runtime disabled data-action="save">Save personal disk</button>
+        <button class="button small" data-runtime disabled data-action="export-hd">Export hard disk</button>
+        <button class="button small" data-runtime disabled data-action="reset">Discard saved disk</button></div>
+        <h3>Transfer files on B:</h3><p>Use a 1.44 MB FAT floppy to move files between the browser and the guest. Names use DOS 8.3 format.</p>
+        <label>Add files to a new floppy <input type="file" multiple data-transfer data-runtime disabled></label>
+        <p><button class="button small" data-runtime disabled data-action="files">List files on B:</button></p><div class="transfer-files media-buttons"></div>
+        </section></div>`
+    : '<p class="notice">This exhibit needs a different emulator. Its history and software selection are available below.</p>'}
+    <section class="panel"><h2>Machine profile</h2>${profile(exhibit)}
+    ${exhibit.source ? `<a href="${hostname + exhibit.source}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}</section>
+    ${suggested.length ? `<section class="software-section"><h2>Software from this era</h2><div class="grid">${suggested.map(item => softwareCard(item, entries, canBoot)).join('')}</div></section>` : ''}
+    </section>`, isCustom ? 'Custom PC' : '');
+    document.title = `${exhibit.name} — Infinite PC`;
+    if (canBoot) {
+        try {
+            const { attachPlayer } = await import('./player.js');
+            attachPlayer(document.querySelector('#player'), exhibit, entries, media.blank || {});
+        } catch {
+            document.querySelector('[role=status]').textContent = 'The emulator could not be loaded.';
+        }
+    }
+}
+
+function softwarePage() {
+    layout(`<div class="page-top"><h1>Software library</h1>
+        <p>Spreadsheets, desktop publishing, browsers, and other programs that defined their eras. Open an operating system to mount its available disks.</p></div>
+        <div class="grid">${software.map(item => softwareCard(item)).join('')}</div>`, 'Software');
+}
+
+function about() {
+    layout(`<div class="page-top"><h1>About Infinite PC</h1><p>A browsable timeline of the operating systems and applications that shaped the IBM-compatible PC.</p></div>
+        <section class="panel about"><h2>How it works</h2>
+        <p>The player runs <a href="https://copy.sh/v86/">v86</a> in your browser. Period PCs in the catalog identify the intended experience. v86 provides its own x86 hardware, BIOS, and VGA adapter.</p>
+        <p>Guest disk changes stay in the browser. Save a personal disk to return to it on this browser and site, or export it as a raw image. Floppies and CDs can be changed while the guest is running.</p>
+        <p>Infinite PC takes inspiration from <a href="https://infinitemac.org/">Infinite Mac</a>.</p></section>`, 'About');
+}
+
+const path = location.pathname.replace(/\/$/, '') || '/';
+const exhibit = catalog.find(item => exhibitPath(item) === path);
+if (path === '/') home();
+else if (path === '/run') await player(custom);
+else if (path === '/library') softwarePage();
+else if (path === '/about') about();
+else if (exhibit) await player(exhibit);
+else layout('<div class="page-top"><h1>Exhibit not found</h1><a href="/">← Return to the catalog</a></div>');

@@ -1,0 +1,41 @@
+# Docker and homelab deployment
+
+The site runs as one Compose project named `infinite-pc`. Nginx serves static application files and mounts a prepared media collection read-only. It has no guest backend process. Disk fetches use HTTP ranges and the origin sends COOP, COEP, and CORP headers.
+
+## the Docker host deployment
+
+Prepare the collection under `/mnt/infinite-pc-storage/infinite-pc/web` on the workstation using [the media runbook](media.md). the Docker host reads it via `/var/mnt/infinite-pc-storage`. Deploy a committed revision using:
+
+```sh
+scripts/deploy-homelab.sh admin@docker-host.example /var/mnt/infinite-pc-storage/infinite-pc/web/public
+```
+
+The script sends a revision-tagged image to the Docker host and installs Compose files under `/var/opt/docker/infinite-pc`. It updates only this stack's web service. Port 3128 binds to loopback. On the Docker host, `curl -fsS http://127.0.0.1:3128/healthz` should return `ok`.
+
+## Cloudflare Tunnel
+
+The optional tunnel service provides HTTPS inside the same isolated Compose project. Create a locally managed tunnel for this application and add `infinitepc.example.com` as a DNS route to it. Place its tunnel credential JSON outside Git in `/var/opt/docker/infinite-pc/tunnel/`, readable by UID 65532, plus a `config.yaml`:
+
+```yaml
+tunnel: <tunnel-uuid>
+credentials-file: /etc/cloudflared/<tunnel-uuid>.json
+ingress:
+  - hostname: infinitepc.example.com
+    service: http://web:8080
+  - service: http_status:404
+```
+
+Start it on the Docker host with:
+
+```sh
+cd /var/opt/docker/infinite-pc
+docker compose -f compose.yaml -f compose.tunnel.yaml up -d --no-build tunnel
+```
+
+Check `https://infinitepc.example.com/healthz` and verify the browser reports `crossOriginIsolated === true`. Verify that the Cloudflare edge forwards Range requests using a prepared media object from `/media/index.json`; a request for `Range: bytes=0-511` should return HTTP 206 and the matching `Content-Range`.
+
+Before deploying the private collection, configure Cloudflare Access for the entire hostname and verify anonymous requests to `/media/` require authentication. Then rerun the deploy script with `/var/mnt/infinite-pc-storage/infinite-pc/web/private`. Leave the domain and its browser origin unchanged to preserve personal disk state.
+
+For rollback, set `INFINITE_PC_IMAGE` in the stack's `.env` to a previous local revision tag and run `docker compose up -d --no-build --wait web`. To stop this deployment, use Compose `stop` with the same Compose files. The other homelab services and the existing shared tunnel run separately.
+
+[Cloudflare documentation for published applications](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/).

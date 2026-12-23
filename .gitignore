@@ -1,0 +1,15 @@
+node_modules/
+dist/
+public/runtime/
+public/media/
+.infinite-pc/
+.env
+.stitch/
+*.img
+*.ima
+*.iso
+*.vhd
+*.qcow2
+*.zip
+*.7z
+*.pyc

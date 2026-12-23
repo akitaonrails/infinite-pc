@@ -1,0 +1,26 @@
+{
+  "pcdos-200": [
+    {
+      "name": "IBM PC DOS 2.00 boot floppy",
+      "drive": "fda",
+      "file": "/mnt/infinite-pc-storage/infinite-pc/downloads/pcdos-200/pcdos.7z",
+      "member": "DISK1.IMG"
+    }
+  ],
+  "win95": [
+    {
+      "name": "Windows 95 installed IDE disk",
+      "drive": "hda",
+      "file": "/mnt/infinite-pc-storage/infinite-pc/images/hdd/pentium-133-win95/win95/disk.img"
+    }
+  ],
+  "library": [
+    {
+      "software": "lotus-1-2-3/1x",
+      "name": "Lotus 1-2-3 1.0A program disk",
+      "drive": "fda",
+      "file": "/mnt/infinite-pc-storage/infinite-pc/downloads/lotus-123/lotus-1.0a.7z",
+      "member": "PROGRAM.IMG"
+    }
+  ]
+}

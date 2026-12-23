@@ -1,0 +1,41 @@
+# Infinite PC
+
+A browser archive of operating systems and era-appropriate applications for the IBM-compatible PC. The catalog follows the chronological browsing, direct exhibit links, custom machines, and removable media workflow of [Infinite Mac](https://infinitemac.org/). The interface uses original artwork and beveled controls inspired by 1990s Windows software.
+
+## Run locally
+
+Use Node.js 24 and Python 3.11 or later.
+
+```sh
+npm ci
+python3 scripts/media.py
+npm run dev
+```
+
+Open http://127.0.0.1:5173. The preparation command verifies and installs the browser firmware, FreeDOS 1.4 setup floppies, and Microsoft's preserved Multitasking MS-DOS beta disks. It also creates sparse blank disks for local installs. Routes include `/1984/msdos-4-beta`, `/1995/win95`, `/2025/freedos`, `/library`, and `/run`.
+
+Run the production container with the same prepared media.
+
+```sh
+docker compose up -d --build --wait
+curl -fsS http://127.0.0.1:3128/healthz
+```
+
+Docker serves disk ranges over a read-only media mount. Use [the homelab runbook](docs/deployment.md) for the NAS layout, remote deployment, HTTPS, and switching to a private collection.
+
+## Guest disks and software
+
+- Start a prepared exhibit or select an installation floppy, ISO, or raw IDE hard disk. The profile shows the RAM, VGA memory, disk size, and relevant setup details for the guest.
+- Mount images from the site's collection or choose a local file. Floppies and optical media can be swapped without restarting. For multi-floppy installs, use the available-image buttons in sequence.
+- Shut down the guest or let it flush its files, then select **Save personal disk**. v86 keeps changed sectors in memory and saving records those sectors in this browser. Reloading with the same base image restores the personal copy. **Export hard disk** makes a portable raw image. Browser disk persistence applies to provisioned hard disks. An imported local disk can be exported after changes.
+- Add host files to a FAT12 transfer floppy on **B:**. In DOS use `DIR B:` or `COPY B:\FILE.TXT C:\`. In Windows use the floppy drive in File Manager or Explorer. **List files on B:** allows downloading root files written by the guest. Export the floppy image for subdirectories or other layouts.
+
+The catalog includes DOS, Windows, Windows NT, OS/2, and GeoWorks. Availability is shown per entry. Windows profiles accept local or provisioned media and need guest-specific setup. OS/2 entries identify the need for another engine. The software library records relevant releases such as VisiCalc, Lotus 1-2-3, WordStar, and later Windows applications. A title becomes mountable when its media is provisioned.
+
+See [media provisioning](docs/media.md) for archive imports, direct downloads, 86Box-Enhanced images, requirements by OS family, and the steps for making a title available on the site. [The implementation plan](docs/implementation.md) records remaining compatibility and library work.
+
+## Sources
+
+- [v86](https://github.com/copy/v86) is distributed under BSD-2-Clause. The container includes its [license](/licenses/v86.txt). Firmware comes from the pinned [v86 BIOS directory](https://github.com/copy/v86/tree/3d290f2/bios).
+- [The FreeDOS Project](https://www.freedos.org/download/) publishes the floppy release and source packages.
+- [Microsoft's MS-DOS repository](https://github.com/microsoft/MS-DOS/tree/2d04cacc5322951f187bb17e017c12920ac8ebe2/v4.0-ozzie) provides the archived beta disk images and its [MIT license](https://github.com/microsoft/MS-DOS/blob/2d04cacc5322951f187bb17e017c12920ac8ebe2/LICENSE).
