@@ -27,7 +27,11 @@ function localImage(file, drive) {
 function foundImage(entry) {
     if (!entry) return undefined;
     if (!/^\/media\/objects\/[a-z0-9.-]+$/.test(entry.url)) throw new Error('Invalid media catalog path.');
-    return { url: entry.url, size: entry.size, async: ['hda', 'cdrom'].includes(entry.drive) };
+    const image = { url: entry.url, size: entry.size, async: ['hda', 'cdrom'].includes(entry.drive) };
+    if (entry.drive === 'hda' && entry.readChunkSize && entry.size % entry.readChunkSize === 0) {
+        image.fixed_chunk_size = entry.readChunkSize;
+    }
+    return image;
 }
 
 async function mediaBuffer(entry) {

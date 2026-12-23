@@ -149,3 +149,14 @@ The FreeDOS and GEM masters produced by the builder both boot in v86. Repeat `--
 | IBM OS/2 | Preserve the 86Box disk alongside its preset and NVR. The v86 player cannot boot it reliably. Use the optional PCem backend. The debugger disk has been boot-tested on its IBM AT preset. Validate Warp and any imported 86Box master separately. |
 
 Image slots use v86's browser-side write overlay. The save key includes the emulator version, exhibit ID, and base disk identity. Replacing a master starts a new personal disk. Export the old disk before switching if you want to retain that installation.
+
+## Import a preinstalled v86 demo disk
+
+For compatible exhibits, `scripts/v86-disk.py` reconstructs the official v86 demo’s split IDE image as a local raw disk and checks a pinned SHA-256. Interrupted transfers resume from their saved chunk map. Only publish a disk after a cold boot reaches the installed system with empty removable drives.
+
+```sh
+root=/mnt/infinite-pc-storage/infinite-pc
+python3 scripts/v86-disk.py winnt-31 "$root/web/private/masters/winnt-31.img"
+```
+
+Record the final disk's SHA-256 in the private `hda` manifest. Set `readChunkSize` to `262144` for a disk aligned to 256 KiB, or `8192` for an 8 KiB aligned disk, to reduce range requests during boot. Keep the image in the authenticated deployment. The original installer remains separate. [v86 demo profiles](https://github.com/copy/v86/blob/master/src/browser/main.js).

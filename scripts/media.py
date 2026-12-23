@@ -292,6 +292,12 @@ def external_entry(media, exhibit, spec, base, cache):
             subprocess.run(["qemu-img", "convert", "-f", spec["format"], "-O", "raw", source, converted], check=True)
             source = converted
         entry = add_media(media, source, spec["name"], spec["drive"])
+        if "readChunkSize" in spec:
+            chunk = spec["readChunkSize"]
+            if (type(chunk) is not int or chunk not in {8192, 262144}
+                    or spec["drive"] != "hda" or entry["size"] % chunk):
+                raise ValueError("Choose an aligned 8 KiB or 256 KiB hard disk read size")
+            entry["readChunkSize"] = chunk
         if exhibit == "library":
             entry["software"] = spec["software"]
         return entry
