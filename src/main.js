@@ -121,14 +121,23 @@ function home(previews) {
     filter();
 }
 
-function softwareCard(item, entries = [], mountable = false) {
+function softwareCard(item, entries, drives) {
     const available = library.filter(media => media.software === item.source);
+    const disks = available.filter(media => drives.includes(media.drive) && entries.includes(media));
+    const floppies = disks.some(media => media.drive === 'fda' || media.drive === 'fdb');
     const url = archiveSource(item);
     return `<article class="software-card"><div><span class="card-year">${escape(item.kind)}</span><h3>${escape(item.name)}</h3>
         <p>${escape(item.note)}</p></div>
-        <div>${available.length ? (mountable ? available.map(media =>
-            `<button class="button small" data-runtime disabled data-action="mount" data-index="${entries.indexOf(media)}">Mount ${escape(media.name)}</button>`).join(' ')
-            : '<span class="status ready">In the media library</span>') : '<span class="status byo">Media pending</span>'}
+        <div>${disks.length ? `<div class="software-mount">
+            <label>Disk <select data-software-image data-runtime disabled>
+                ${disks.map(media => `<option value="${entries.indexOf(media)}">${escape(media.name)}</option>`).join('')}
+            </select></label>
+            ${floppies ? '<label>Floppy drive <select data-software-drive data-runtime disabled><option value="fda">A:</option><option value="fdb">B:</option></select></label>' : ''}
+            <div class="media-buttons">
+                <button class="button small" type="button" data-runtime disabled data-action="mount-software">Mount disk</button>
+                ${disks.length > 1 ? '<button class="button small" type="button" data-runtime disabled data-action="mount-software-next" hidden>Mount next disk</button>' : ''}
+            </div><p class="software-mount-status" aria-live="polite"></p>
+        </div>` : available.length ? '<span class="status ready">In the media library</span>' : '<span class="status byo">Media pending</span>'}
         <a href="${escape(url)}" target="_blank" rel="noreferrer">Release information <span aria-hidden="true">↗</span></a></div></article>`;
 }
 
@@ -154,7 +163,7 @@ function profile(exhibit) {
         <p>${escape(exhibit.note)}</p></div>`;
 }
 
-function monitor(exhibit, contents, power) {
+function monitor(exhibit, contents, power, hasSoftware) {
     const family = exhibit.family;
     const badge = family === 'DOS'
         ? (exhibit.name.match(/^(IBM PC DOS|MS-DOS|PC DOS|FreeDOS|DR DOS)/)?.[0] || 'DOS')
@@ -168,6 +177,7 @@ function monitor(exhibit, contents, power) {
                     <a href="/">Home</a>
                     <button type="button" data-monitor="settings">Settings…</button>
                     <button type="button" data-monitor="drawer" data-drawer="disk-drives">Disk drives…</button>
+                    ${hasSoftware ? '<button type="button" data-monitor="drawer" data-drawer="software">Software library…</button>' : ''}
                     <hr>
                     <button type="button" data-monitor="fullscreen" data-runtime disabled>Fullscreen</button>
                     <button type="button" data-monitor="save" data-runtime disabled>Save screenshot</button>
@@ -187,6 +197,7 @@ function monitor(exhibit, contents, power) {
                 <select id="display-scaling" name="scaling">
                     <option value="auto">Automatic</option>
                     <option value="sharp">Sharp pixels</option>
+                    <option value="integer">Integer scaling</option>
                     <option value="smooth">Smooth</option>
                 </select>
                 <label for="mouse-speed">Mouse sensitivity</label>
@@ -222,7 +233,7 @@ function playerControls(powerOff = false, status = 'PC powered off.') {
     </div><p class="player-status" role="status">${status}</p>`;
 }
 
-async function pcemPanel(exhibit, owned, entries) {
+async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const runtime = '/runtime/pcem/';
     try {
         const response = await fetch(runtime + 'index.json');
@@ -232,6 +243,7 @@ async function pcemPanel(exhibit, owned, entries) {
     }
     const master = owned.find(item => item.drive === 'hda' && libraryLink(item));
     const installer = new URLSearchParams(location.search).get('install') === '1';
+    const installerOnly = exhibit.desktopFirst && !installer && !master && owned.some(item => item.drive === 'fda' || item.drive === 'cdrom');
     const boot = installer ? null : master;
     const floppy = !boot && owned.find(item => item.drive === 'fda');
     const optical = !boot && owned.find(item => item.drive === 'cdrom');
@@ -251,8 +263,9 @@ async function pcemPanel(exhibit, owned, entries) {
     const cdEntries = entries.filter(item => item.drive === 'cdrom' && libraryLink(item));
     const html = `<div class="player-stage">
         ${monitor(exhibit, '<div class="guest-screen pcem-screen"></div>',
-            '<button class="button primary monitor-power" type="button" data-power>Power on</button>')}
-        ${playerControls(true)}
+            installerOnly ? '<a class="button primary monitor-power" href="?install=1">Open setup</a>'
+                : '<button class="button primary monitor-power" type="button" data-power>Power on</button>', hasSoftware)}
+        ${playerControls(true, installerOnly ? 'Only installation media is available for this exhibit.' : undefined)}
     </div>`;
     const tools = drawer('PCem tools', `<p>
         <button class="button small" type="button" data-runtime disabled data-action="export-pcem">Export session</button></p><div class="media-buttons">
@@ -278,8 +291,10 @@ async function pcemPanel(exhibit, owned, entries) {
                 <button class="button small" type="button" data-eject data-runtime disabled>Eject</button>
             </div></div>`).join('')}
     `, { id: 'disk-drives' });
-    const drawers = disks + tools;
-    return { html, drawers, url, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
+    const storage = boot ? drawer('Personal storage', `<p>Changes are saved on guest shutdown. To save manually, first let the guest flush its files.</p>
+        <button class="button small" type="button" data-runtime disabled data-action="save-pcem">Save personal disk</button>`) : '';
+    const drawers = disks + storage + tools;
+    return { html, drawers, drives: diskDrives.map(([drive]) => drive), url, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
 }
 
 async function player(exhibit) {
@@ -296,13 +311,13 @@ async function player(exhibit) {
     const libraryEntries = library.filter(item => isCustom || suggested.some(software => software.source === item.software));
     const entries = [...owned.filter(item => !libraryEntries.some(media => media.url === item.url)), ...libraryEntries];
     const [label, kind] = state(exhibit);
-    const alternate = exhibit.engine === 'pcem' ? await pcemPanel(exhibit, owned, entries)
+    const alternate = exhibit.engine === 'pcem' ? await pcemPanel(exhibit, owned, entries, Boolean(suggested.length))
         : { html: '<p class="notice">This exhibit needs a different emulator. Its history and software selection are available below.</p>' };
     const screen = canBoot ? `<div class="player-stage">
         ${monitor(exhibit, `<div class="guest-screen" tabindex="0" aria-label="Virtual PC screen">
             <div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas hidden></canvas>
         </div>`, installerOnly ? '<a class="button primary monitor-power" href="?install=1">Open setup</a>'
-            : '<button type="submit" form="boot-options" class="button primary monitor-power">Power on</button>')}
+            : '<button type="submit" form="boot-options" class="button primary monitor-power">Power on</button>', Boolean(suggested.length))}
         ${playerControls(true, installerOnly ? 'Only installation media is available for this exhibit.' : undefined)}
     </div>` : alternate.html;
     const diskDrives = canBoot ? drawer('Disk drives', `${drives()}
@@ -334,13 +349,19 @@ async function player(exhibit) {
         <p>${escape(exhibit.description || 'Configure an x86 PC and boot it from your own media.')}</p>
         ${profile(exhibit)}
         ${exhibit.source ? `<a href="${hostname + exhibit.source}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
-    const programs = suggested.length ? drawer('Software from this era',
-        `<div class="grid">${suggested.map(item => softwareCard(item, entries, canBoot || Boolean(alternate.url))).join('')}</div>`,
+    const pcemNetwork = Boolean(alternate.url) && ['os2-13', 'os2-warp3', 'os2-warp4'].includes(exhibit.id);
+    const network = canBoot || pcemNetwork ? drawer('Network', `
+        <p>The ${pcemNetwork ? 'NE2000 (I/O 300h, IRQ 10)' : 'Realtek RTL8029 (NE2000-compatible PCI)'} connects to other Infinite PC tabs in this browser.</p>
+        <p>In the guest, install the adapter driver and TCP/IP if needed. Give each PC a different static address, such as <code>192.168.77.10</code> and <code>192.168.77.11</code>, with subnet mask <code>255.255.255.0</code>. Leave the gateway and DNS blank.</p>`) : '';
+    const programs = suggested.length ? drawer('Software library',
+        `<p>Mount the first disk and run the installer inside the guest. When asked for another disk, use <strong>Mount next disk</strong> or choose the requested disk by name.</p>
+        ${canBoot || alternate.installed ? '<p>Keep your installation by saving the personal disk under <strong>Personal storage</strong>.</p>' : ''}
+        <div class="grid">${suggested.map(item => softwareCard(item, entries, canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || [])).join('')}</div>`,
         { id: 'software', open: location.hash === '#software' }) : '';
     layout(`<header class="exhibit-heading"><h1>${escape(exhibit.name)}</h1></header>
         <section id="player">
             ${screen}
-            <div class="player-drawers">${diskDrives}${bootOptions}${storage}${alternate.drawers || ''}${about}${programs}</div>
+            <div class="player-drawers">${diskDrives}${bootOptions}${storage}${alternate.drawers || ''}${about}${network}${programs}</div>
         </section>`, isCustom ? 'Custom PC' : '');
     document.title = `${exhibit.name} — Infinite PC`;
     function showSoftware() {

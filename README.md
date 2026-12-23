@@ -29,12 +29,15 @@ Open **Infinite PC** on the lower-left bezel for Home, settings, disk drives, fu
 
 Display scaling, mouse sensitivity, and guest audio preferences are shared across exhibits in the same browser. Click the guest display to capture a relative mouse. Press **Esc** to release it in v86, or **Ctrl+End** in PCem. Windows 3.1 uses a slower automatic sensitivity. Ctrl+Alt+Del goes to the guest and may restart it, depending on the OS.
 
+**Integer scaling** uses the largest whole-pixel enlargement that fits. Use it to read small bitmap text. On smaller screens the display fits inside the bezel. CGA and EGA modes still use the aspect ratio of the original monitor.
+
 **Mechanical hard drive sound** uses the same disk activity as the bezel light. The seek sample is from a [1995 Compaq hard drive recorded by jaegrover](https://freesound.org/people/jaegrover/sounds/262870/) and released under CC0. This option is off by default.
 
 ## Guest disks and software
 
 - Start a prepared exhibit or select an installation floppy, ISO, or raw IDE hard disk. The profile shows the RAM, VGA memory, disk size, and relevant setup details for the guest.
 - Mount images from the site's collection or choose a local file. Floppies and optical media can be swapped without restarting. For multi-floppy installs, use the available-image buttons in sequence.
+- Open **Software library** on the exhibit, choose the first disk and a floppy drive, then select **Mount disk**. Start the installer inside the guest. At the next disk prompt, choose **Mount next disk** to swap media in the same drive. Use **Personal storage** to save installations in your browser.
 - Shut down the guest or let it flush its files, then select **Save personal disk**. v86 keeps changed sectors in memory and saving records those sectors in this browser. Reloading with the same base image restores the personal copy. **Export hard disk** makes a portable raw image. Browser disk persistence applies to provisioned hard disks. An imported local disk can be exported after changes.
 - Attach **Saved HD** before starting a compatible guest to use a shared 128 MiB FAT16 drive. Shut down the guest cleanly and choose **Save shared disk**. The same browser can reopen it in another exhibit.
 - Mount **Library CD** for FreeDOS tools and files staged by the archive operator. The [software library](/library) also lets you search for titles, download local images, and find compatible guests.
@@ -43,6 +46,10 @@ Display scaling, mouse sensitivity, and guest audio preferences are shared acros
 The catalog includes DOS, Windows, Windows NT, OS/2, and GeoWorks. Availability is shown per entry. The private collection provisions DOS and Windows IDE masters, PCem exhibits for the early IBM PCs and OS/2, and complete floppy sets for selected applications. PCem requires the operator’s ROMs and uses a session overlay with disk export. The software library also identifies editions such as VisiCalc and Lotus 1-2-3 that need additional media.
 
 See [media provisioning](docs/media.md) for archive imports, direct downloads, 86Box-Enhanced images, requirements by OS family, and the steps for making a title available on the site. [The implementation plan](docs/implementation.md) records remaining compatibility and library work.
+
+## Guest networking
+
+v86 machines and PCem OS/2 exhibits with an NE2000 share a virtual Ethernet segment within the same browser profile and site origin. Use the adapter and static IPv4 settings shown under **Network** in each exhibit. The browser segment has no DHCP server, DNS, gateway, or connection to the homelab network.
 
 ## Sources
 

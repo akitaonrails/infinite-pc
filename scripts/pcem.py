@@ -143,9 +143,11 @@ def prepare(checkout, runtime, roms):
         atomic_write(destination / "roms" / target, lambda handle: handle.write(data))
 
     for exhibit, (name, machine, ram, video, floppy, hard_disk, cpu) in PROFILES.items():
+        network = exhibit in {"os2-13", "os2-warp3", "os2-warp4"}
         profile = {
             "version": 1, "name": name, "machine": machine, "mem_kb": ram, "gfxcard": video,
-            "cpu_manufacturer": 0, "cpu": cpu, "fpu": "none", "netcard": "", "net_mode": "off",
+            "cpu_manufacturer": 0, "cpu": cpu, "fpu": "none",
+            "netcard": "ne2000" if network else "", "net_mode": "local" if network else "off",
             "fdd": [{"type": floppy}, {"type": floppy}],
             "hdd_controller": "ide" if hard_disk else "none",
             "cdrom": {"enabled": exhibit.startswith("os2-warp"), "channel": 2},

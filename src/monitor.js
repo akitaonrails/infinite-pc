@@ -10,7 +10,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
     const preferenceKey = 'infinite-pc-monitor';
     try {
         const preferences = JSON.parse(localStorage.getItem(preferenceKey));
-        scaling.value = ['sharp', 'smooth'].includes(preferences?.scaling) ? preferences.scaling : 'auto';
+        scaling.value = ['sharp', 'integer', 'smooth'].includes(preferences?.scaling) ? preferences.scaling : 'auto';
         muted.checked = preferences?.muted === true;
         diskSound.checked = preferences?.diskSound === true;
         if ([...mouseSpeed.options].some(option => option.value === preferences?.mouseSpeed)) {
@@ -117,6 +117,14 @@ export function scaleMouseMotion() {
             return [dx, dy];
         },
     };
+}
+
+export function fitDisplay(width, height, maxWidth, maxHeight, integer) {
+    const fit = Math.min(maxWidth / width, maxHeight / height);
+    const deviceScale = window.devicePixelRatio || 1;
+    const whole = Math.floor(fit * deviceScale);
+    const scale = integer && whole >= 1 ? whole / deviceScale : fit;
+    return { width: width * scale, height: height * scale };
 }
 
 export function diskActivity(root) {

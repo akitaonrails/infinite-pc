@@ -2,7 +2,9 @@ import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk } from './storage.js';
 import { transferFiles, transferFloppy } from './floppy.js';
-import { attachMonitorMenu, diskActivity, returnToCatalog, scaleMouseMotion } from './monitor.js';
+import { mountSoftwareDisk } from './software.js';
+import { connectBrowserLan } from './network.js';
+import { attachMonitorMenu, diskActivity, fitDisplay, returnToCatalog, scaleMouseMotion } from './monitor.js';
 
 const MIB = 1024 * 1024;
 const bootOrders = { fda: 0x231, cdrom: 0x213, hda: 0x132 };
@@ -88,6 +90,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, installer
     let originDisk;
     let pausing = false;
     let finishing = false;
+    let disconnectLan = () => {};
     const releases = [];
     const text = message => { status.textContent = message; };
     const update = enabled => controls.forEach(control => { control.disabled = !enabled; });
@@ -194,15 +197,24 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, installer
         const display = [...screen.children].find(child => getComputedStyle(child).display !== 'none');
         if (!display) return;
         const edge = parseFloat(getComputedStyle(screen).paddingLeft) * 2;
-        const width = display.offsetWidth;
-        const height = display instanceof HTMLCanvasElement && hasLegacyPixelAspect(display) ? width * 3 / 4 : display.offsetHeight;
-        const scale = Math.min((screen.clientWidth - edge) / width, (screen.clientHeight - edge) / height);
-        if (Number.isFinite(scale) && scale > 0) {
-            display.style.transform = `scale(${scale}, ${scale * height / display.offsetHeight})`;
+        if (display instanceof HTMLCanvasElement) {
+            if (!display.width || !display.height) return;
+            const height = hasLegacyPixelAspect(display) ? display.width * 3 / 4 : display.height;
+            const integer = root.querySelector('.crt').dataset.scaling === 'integer';
+            const size = fitDisplay(display.width, height, screen.clientWidth - edge, screen.clientHeight - edge, integer);
+            display.style.transform = '';
+            display.style.width = `${size.width}px`;
+            display.style.height = `${size.height}px`;
+            return;
         }
+        const width = display.offsetWidth;
+        const scale = Math.min((screen.clientWidth - edge) / width, (screen.clientHeight - edge) / display.offsetHeight);
+        if (Number.isFinite(scale) && scale > 0) display.style.transform = `scale(${scale})`;
     }
 
     const observer = new ResizeObserver(fit);
+    const settingsObserver = new MutationObserver(fit);
+    settingsObserver.observe(root.querySelector('.crt'), { attributes: true, attributeFilter: ['data-scaling'] });
     observer.observe(screen);
     for (const child of screen.children) observer.observe(child);
 
@@ -290,6 +302,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, installer
                     });
                 });
                 persistentDisk = ideDisk(emulator);
+                emulator.add_listener('screen-set-size', fit);
                 applyMonitorSettings();
                 if (saved && persistentDisk?.set_state) persistentDisk.set_state(saved);
                 savedDrive = hdb ? ideDisk(emulator, 'slave') : undefined;
@@ -325,6 +338,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, installer
                     };
                 }
                 await emulator.run();
+                disconnectLan = connectBrowserLan(emulator.bus);
                 attachInput();
                 displayMounted('fda', selected.fda?.size ? selected.fda.name : floppy && bootFloppy?.name);
                 displayMounted('cdrom', selected.cdrom?.size ? selected.cdrom.name : bundledCD?.name);
@@ -341,6 +355,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, installer
                 text(saved ? 'Personal disk restored. Click the screen to use the PC.' : 'PC running. Click the screen to use the keyboard.');
                 fit();
             } catch (error) {
+                disconnectLan();
                 await emulator?.destroy().catch(() => {});
                 emulator = undefined;
                 releaseLocks();
@@ -393,6 +408,11 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, installer
                 const entry = entries[Number(action.dataset.index)];
                 const image = entry.drive === 'cdrom' ? foundImage(entry) : { buffer: await mediaBuffer(entry) };
                 await mount(entry.drive, image, entry.name);
+            } else if (command === 'mount-software' || command === 'mount-software-next') {
+                await mountSoftwareDisk(action, entries, async (target, entry) => {
+                    const image = target === 'cdrom' ? foundImage(entry) : { buffer: await mediaBuffer(entry) };
+                    await mount(target, image, entry.name);
+                });
             } else if (command === 'eject') {
                 emulator[`eject_${drive}`]();
                 displayMounted(drive);
@@ -452,6 +472,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, installer
     addEventListener('pagehide', () => {
         closing = true;
         observer.disconnect();
+        settingsObserver.disconnect();
+        disconnectLan();
         emulator?.destroy().catch(() => {});
         releaseLocks();
     }, { once: true });

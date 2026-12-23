@@ -1,22 +1,33 @@
 export const software = [
-    { name: 'VisiCalc for IBM PC', families: ['DOS'], years: [1981, 1985], kind: 'Floppy', source: 'visicalc/11', url: 'https://www.pcjs.org/software/pcx86/app/other/visicalc/1981/', note: 'The spreadsheet available when the IBM PC debuted in 1981.' },
+    { name: 'VisiCalc for IBM PC', families: ['DOS'], years: [1981, 1987], kind: 'Floppy', source: 'visicalc/11', url: 'https://www.pcjs.org/software/pcx86/app/other/visicalc/1981/', note: 'The spreadsheet available when the IBM PC debuted in 1981.' },
     { name: 'WordStar 3.30', families: ['DOS'], years: [1983, 1988], kind: 'Floppy', source: 'wordstar', note: 'A widely used word processor with a distinctive keyboard command set.' },
-    { name: 'dBASE II 2.4', families: ['DOS'], years: [1983, 1986], kind: 'Floppy', source: 'dbase/ii', url: 'https://www.pcjs.org/software/pcx86/app/other/dbase2/2.4/', note: 'A programmable database for early IBM PCs, with tutorial and sample files.' },
+    { name: 'dBASE II 2.4', families: ['DOS'], years: [1983, 1987], kind: 'Floppy', source: 'dbase/ii', url: 'https://www.pcjs.org/software/pcx86/app/other/dbase2/2.4/', note: 'A programmable database for early IBM PCs, with tutorial and sample files.' },
     { name: 'dBASE III Plus', families: ['DOS'], years: [1986, 1993], kind: 'Floppy', source: 'dbase', note: 'A database and programming environment used by PC businesses.' },
     { name: 'Lotus 1-2-3 1.x', families: ['DOS'], years: [1983, 1990], kind: 'Floppy', source: 'lotus-1-2-3/1x', note: 'The spreadsheet that helped establish the IBM PC in offices.' },
     { name: 'Lotus 1-2-3 Release 2', families: ['DOS'], years: [1983, 1994], kind: 'Floppy', source: 'lotus-1-2-3/2x', url: 'https://archive.org/details/Lotus1-2-3Release2', note: 'The 1985 generation of Lotus’s spreadsheet, with five preserved floppy images.' },
     { name: 'WordPerfect 5.1', families: ['DOS'], years: [1989, 1995], kind: 'Floppy', source: 'wordperfect/5x-dos', note: 'A benchmark for keyboard-driven word processing.' },
     { name: 'Borland Turbo Pascal 5.5', families: ['DOS'], years: [1987, 1995], kind: 'Floppy', source: 'turbo-pascal', note: 'An integrated compiler and editor for DOS.' },
+    { name: 'Borland Turbo C 2.0', families: ['DOS'], years: [1987, 1994], kind: 'Floppy', source: 'borland-turbo-c/2x', note: 'A DOS C compiler with an integrated debugger.' },
+    { name: 'Borland Sidekick 1.56', families: ['DOS'], years: [1984, 1994], kind: 'Floppy', source: 'sidekick/1x', note: 'A resident calculator, calendar, and notepad.' },
+    { name: 'XTree 1.06', families: ['DOS'], years: [1985, 1994], kind: 'Floppy', source: 'xtree/106', url: 'https://dosdays.co.uk/topics/Software/file_utilities.php', note: 'An early directory-tree file manager. Run XT.EXE from the mounted disk.' },
+    { name: 'Norton Utilities 4.00', families: ['DOS'], years: [1987, 1994], kind: 'Floppy', source: 'norton-utilities/40', url: 'https://www.pcjs.org/software/pcx86/util/norton/4.00/', note: 'Disk and file utilities from the 1987 two-disk standard edition.' },
+    { name: 'PKZIP 1.x', families: ['DOS'], years: [1987, 1994], kind: 'Floppy', source: 'pkzip/1x', note: 'An early ZIP archiver for DOS.' },
     { name: 'Aldus PageMaker', families: ['Windows'], years: [1987, 1994], kind: 'Floppy', source: 'aldus-pagemaker', note: 'Desktop publishing for the early Windows environment.' },
     { name: 'Microsoft Excel 2.0', families: ['Windows'], years: [1987, 1992], kind: 'Floppy', source: 'microsoft-excel/2x', url: 'https://www.pcjs.org/software/pcx86/app/microsoft/excel/2.0/', note: 'The first Excel for Windows and a showcase for graphical spreadsheets.' },
     { name: 'Micrografx In-A-Vision', families: ['Windows'], years: [1985, 1987], kind: 'Floppy', source: 'in-a-vision/123', note: 'One of the first drawing applications for Windows 1.x.' },
     { name: 'Microsoft Word 2.0c', families: ['Windows'], years: [1992, 1995], kind: 'Floppy', source: 'microsoft-word/2x-windows', note: 'A widely used graphical word processor from the Windows 3.x era.' },
     { name: 'Microsoft Office 4.x', families: ['Windows', 'Windows NT'], years: [1992, 1996], kind: 'Floppy or CD', source: 'microsoft-office/4x', note: 'A representative office suite for Windows 3.x.' },
     { name: 'Microsoft Office 95', families: ['Windows', 'Windows NT'], years: [1995, 1998], kind: 'CD', source: 'microsoft-office/95', note: 'Microsoft’s office suite for the transition to 32-bit Windows.' },
-    { name: 'Microsoft Office 97 Professional', families: ['Windows', 'Windows NT'], years: [1997, 2000], kind: 'CD', source: 'microsoft-office/97', note: 'The late-1990s suite that introduced the Office Assistant and bundled Access in the Professional edition.' },
+    { name: 'Microsoft Office 97 Professional', families: ['Windows', 'Windows NT'], years: [1995, 2000], kind: 'CD', source: 'microsoft-office/97', note: 'The late-1990s suite that introduced the Office Assistant and bundled Access in the Professional edition.' },
+    { name: 'Microsoft Visual Basic 3.0', families: ['Windows'], years: [1990, 1995], kind: 'Floppy', source: 'microsoft-visual-bas/30', note: 'A visual development environment for 16-bit Windows.' },
+    { name: 'Borland Delphi 1.0', families: ['Windows'], years: [1992, 1995], kind: 'CD', source: 'delphi/1x', note: 'Borland’s Object Pascal IDE for Windows 3.1.' },
+    { name: 'Microsoft FrontPage 97', families: ['Windows', 'Windows NT'], years: [1995, 2000], kind: 'CD', source: 'microsoft-frontpage/97-v2', note: 'A visual editor for early websites.' },
+    { name: 'WinZip 6', families: ['Windows'], years: [1992, 1995], kind: 'Floppy', source: 'winzip/6x', note: 'The 16-bit edition brought ZIP archive management to Windows 3.1.' },
+    { name: 'Microsoft Encarta ’95', families: ['Windows'], years: [1992, 1995], kind: 'CD', source: 'encarta/1995', url: 'https://archive.org/details/microsoft-encarta-95', note: 'A multimedia encyclopedia on CD-ROM.' },
     { name: 'Netscape Navigator', families: ['Windows', 'Windows NT'], years: [1994, 2000], kind: 'Floppy or CD', source: 'netscape-navigator', note: 'A browser for the early public web. Run historical content offline.' },
     { name: 'Adobe Photoshop 5.x', families: ['Windows', 'Windows NT'], years: [1998, 2000], kind: 'CD', source: 'ad-ps/5x', note: 'Image editing from the late-1990s desktop.' },
     { name: 'Lotus SmartSuite for OS/2', families: ['OS/2'], years: [1994, 2001], kind: 'CD', source: 'lotus-smartsuite', note: 'An office suite with a native OS/2 release.' },
+    { name: 'WordPerfect 5.2 for OS/2', families: ['OS/2'], years: [1994, 1996], kind: 'CD', source: 'wordperfect/5x-os-2', note: 'Native graphical word processing for the OS/2 desktop.' },
     { name: 'IBM Works', families: ['OS/2'], years: [1994, 1996], kind: 'CD', source: 'os-2-3x/os-2-30', note: 'Productivity tools from the Warp BonusPak.' },
     { name: 'GeoWrite and GeoDraw', families: ['Other'], years: [1992, 1992], kind: 'Floppy', source: 'geoworks', note: 'Publish and draw using the applications bundled with Ensemble.' },
     { name: 'FreeDOS packages', families: ['DOS'], years: [2025, 2025], kind: 'Floppy', source: 'freedos-floppy', url: 'https://www.freedos.org/download/', note: 'Editors, tools, and applications from the FreeDOS distribution.' },
@@ -25,4 +36,31 @@ export const software = [
 export function softwareFor(exhibit, titles = software) {
     return titles.filter(item => item.families.includes(exhibit.family)
         && exhibit.year >= item.years[0] && exhibit.year <= item.years[1]);
+}
+
+export async function mountSoftwareDisk(button, entries, mount) {
+    const controls = button.closest('.software-mount');
+    const disks = controls.querySelector('[data-software-image]');
+    const floppy = controls.querySelector('[data-software-drive]');
+    const next = controls.querySelector('[data-action=mount-software-next]');
+    const status = controls.querySelector('[aria-live]');
+    const advance = button === next;
+    const index = advance ? Number(controls.dataset.mountedIndex) + 1 : disks.selectedIndex;
+    const option = disks.options[index];
+    if (!option) return;
+    const entry = entries[Number(option.value)];
+    const drive = entry.drive === 'cdrom' ? 'cdrom' : advance ? controls.dataset.mountedDrive : floppy.value;
+    try {
+        await mount(drive, entry);
+        disks.selectedIndex = index;
+        controls.dataset.mountedIndex = index;
+        controls.dataset.mountedDrive = drive;
+        if (next) next.hidden = index + 1 === disks.length;
+        if (drive !== 'cdrom') floppy.value = drive;
+        const name = { fda: 'A:', fdb: 'B:', cdrom: 'CD-ROM' };
+        status.textContent = `Mounted ${entry.name} in ${name[drive]}.`;
+    } catch (error) {
+        status.textContent = error.message;
+        throw error;
+    }
 }

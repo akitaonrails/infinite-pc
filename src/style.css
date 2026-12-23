@@ -266,7 +266,7 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
 .monitor-settings select { width: 100%; margin-bottom: 12px; }
 .monitor-settings .monitor-check { display: flex; align-items: center; gap: 6px; }
 .monitor-settings-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 16px; }
-.crt[data-scaling=sharp] .guest-screen > canvas { image-rendering: pixelated !important; }
+.crt .guest-screen > canvas { image-rendering: crisp-edges !important; image-rendering: pixelated !important; }
 .crt[data-scaling=smooth] .guest-screen > canvas { image-rendering: auto !important; }
 .crt-emblem { display: inline-flex; align-items: center; gap: 5px; color: #42392e; font: bold .87rem/1 Tahoma, sans-serif; letter-spacing: -.03em; text-transform: none; text-shadow: 0 1px #e9dfc9; }
 .crt-os2 { padding: 2px 4px; background: #4c6478; color: #f7eee0; text-shadow: none; border-radius: 2px; }
@@ -317,6 +317,9 @@ input[type=file] { font-size: .75rem; width: 100%; max-width: 260px; }
 .software-card p { margin-top: 6px; }
 .software-card a { display: inline-block; font-size: .79rem; margin: 5px 0 0; }
 .software-card .status { display: block; }
+.software-mount label { display: block; font-size: .78rem; margin-bottom: 6px; }
+.software-mount label select { display: block; margin-top: 3px; }
+.software-mount button[hidden], .software-mount-status:empty { display: none; }
 .library-toolbar { justify-content: flex-start; margin-bottom: 14px; }
 .library-toolbar label:not(.search) { display: flex; align-items: center; gap: 7px; font-size: .82rem; }
 .library-toolbar select { width: auto; }

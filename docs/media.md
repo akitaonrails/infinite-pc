@@ -20,6 +20,7 @@ Use [the example manifest](../deploy/examples/private-media.json) as a template.
 - For download sources that permit automation, use `url` for the direct HTTPS file and provide its `sha256`. Downloads are verified and cached. Interrupted downloads resume when the source supports byte ranges.
 - WinWorld's [robots.txt](https://winworldpc.com/robots.txt) disallows automated requests under its download path. Obtain the chosen archive through the release page and save it in `downloads/<release>/`. Add one manifest entry per floppy or CD. The remaining extraction, hashing, and staging steps are scripted.
 - Add `member` for a specific file in a ZIP or 7z archive. Specify an exact member name. To package a loose executable into a mountable CD, use `wrap: "iso"` and a DOS-compatible `filename`. This requires `xorriso`.
+- Use `wrap: "floppy-360k"` and an 8.3 `filename` to stage a small DOS utility on a FAT12 floppy. This requires dosfstools and mtools.
 - Set `format` to a `qemu-img` input format such as `vpc` for VHD or `qcow2` to convert a non-raw hard disk during import.
 
 ```sh
@@ -108,6 +109,18 @@ Saved HD is a second IDE drive on compatible v86 exhibits. Its copy-on-write dat
 The software library searches the title metadata and can filter for local media. The same private manifest can add custom `libraryTitles` entries. Each uses the fields `source`, `name`, `families`, `years`, `kind`, and `note`. The identifier in `source` must match the `software` value on its disk entries under `library`. Use a two-year compatibility range and an optional HTTPS `url` for the archive page.
 
 [FreeDOS 1.4 package repository](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/index.html).
+
+## Prepare MS-DOS 3.30 on C:
+
+Start the first MS-DOS 3.30 floppy with a blank IDE disk below 32 MiB. Run `FDISK`, create a primary DOS partition using the full disk, and make it active. Reboot from the floppy and run `FORMAT C: /S`. Shut down the emulator before working on the image from the host.
+
+Install mtools, then populate a separate copy with the DOS utilities and a startup batch file that points to `C:\DOS`.
+
+```sh
+python3 scripts/dos330.py --base formatted.img --output msdos330.img disk1.img disk2.img
+```
+
+Add `msdos330.img` as an `hda` entry under `msdos-330` in the private manifest. Verify it boots to `C:\>` without either floppy. Keep the application disks in the software library so visitors can install them into personal storage.
 
 ## Reuse an 86Box-Enhanced master
 

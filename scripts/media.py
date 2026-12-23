@@ -249,6 +249,23 @@ def external_entry(media, exhibit, spec, base, cache):
             shutil.copyfile(source, tree / name)
             subprocess.run(["xorriso", "-as", "mkisofs", "-iso-level", "1", "-o", wrapped, tree], check=True)
             source = wrapped
+        if spec.get("wrap") == "floppy-360k":
+            if spec["drive"] not in {"fda", "fdb"}:
+                raise ValueError("Floppy wrapping requires a floppy drive entry")
+            filename = spec["filename"]
+            parts = filename.split(".")
+            if (len(parts) != 2 or not 1 <= len(parts[0]) <= 8 or not 1 <= len(parts[1]) <= 3
+                    or not all(part.isascii() and part.isalnum() for part in parts)):
+                raise ValueError("Choose a DOS 8.3 filename")
+            staged = scratch / filename.upper()
+            shutil.copyfile(source, staged)
+            os.utime(staged, (567993600, 567993600))
+            wrapped = scratch / "software.img"
+            with wrapped.open("wb") as floppy:
+                floppy.truncate(360 * 1024)
+            subprocess.run(["mkfs.fat", "--invariant", "-F", "12", wrapped], check=True)
+            subprocess.run(["mcopy", "-m", "-i", wrapped, staged, "::"], check=True)
+            source = wrapped
         if spec.get("format") == "mode1-cd":
             if spec["drive"] != "cdrom":
                 raise ValueError("Mode 1 conversion expects a CD-ROM entry")

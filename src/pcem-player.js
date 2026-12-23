@@ -1,6 +1,7 @@
 import screenStyles from './pcem-screen.css?inline';
-import { attachMonitorMenu, diskActivity, os2ShutdownScreen, returnToCatalog, scaleMouseMotion } from './monitor.js';
+import { attachMonitorMenu, diskActivity, fitDisplay, os2ShutdownScreen, returnToCatalog, scaleMouseMotion } from './monitor.js';
 import { openPCemDisk } from './pcem-disk.js';
+import { mountSoftwareDisk } from './software.js';
 
 // The standalone PCem UI stays available. In an exhibit, its engine runs
 // in a same-origin frame and the exhibit owns the visible controls.
@@ -26,13 +27,20 @@ export function attachPCem(root, exhibit, config, entries) {
                 else reject(new Error('Could not capture the guest screen.'));
             }, 'image/png'));
         },
-        sendKeys() {
+        async sendKeys() {
             if (pc?.emu.state() !== 1) throw new Error('Resume the PC before sending keys.');
             // PCem uses bit 7 for extended keys. The PC and XT use keypad Delete.
             const del = ['pcdos-100', 'pcdos-200'].includes(exhibit.id) ? 0x53 : 0xd3;
-            const keys = [0x1d, 0x38, del];
-            for (const key of keys) pc.emu.Module.keyEvent(key, true);
-            for (const key of keys.reverse()) pc.emu.Module.keyEvent(key, false);
+            const module = pc.emu.Module;
+            module.keyEvent(0x1d, true);
+            module.keyEvent(0x38, true);
+            // The emulation thread polls key state, so each press must outlast a poll.
+            await new Promise(resolve => setTimeout(resolve, 40));
+            module.keyEvent(del, true);
+            await new Promise(resolve => setTimeout(resolve, 120));
+            module.keyEvent(del, false);
+            module.keyEvent(0x38, false);
+            module.keyEvent(0x1d, false);
         },
         applyAudio(muted) { pc?.emu.setMuted(muted); },
         applyMouseSpeed: motion.setSpeed,
@@ -78,7 +86,7 @@ export function attachPCem(root, exhibit, config, entries) {
         }
     }
 
-    power.addEventListener('click', async () => {
+    power?.addEventListener('click', async () => {
         disk.prepareSound();
         power.disabled = true;
         power.textContent = 'Starting…';
@@ -110,9 +118,14 @@ export function attachPCem(root, exhibit, config, entries) {
             if (canvas) {
                 const fit = () => {
                     const [width, height] = canvas.style.aspectRatio.split('/').map(Number);
-                    if (width > 0 && height > 0) canvas.parentElement.style.setProperty('--guest-aspect', width / height);
+                    if (!width || !height) return;
+                    const display = canvas.parentElement;
+                    display.style.setProperty('--guest-aspect', width / height);
+                    const size = fitDisplay(width, height, display.clientWidth, display.clientHeight, true);
+                    display.style.setProperty('--integer-width', `${size.width}px`);
                 };
                 new MutationObserver(fit).observe(canvas, { attributes: true, attributeFilter: ['style'] });
+                new ResizeObserver(fit).observe(canvas.parentElement);
                 fit();
             }
             const started = performance.now();
@@ -257,6 +270,14 @@ export function attachPCem(root, exhibit, config, entries) {
         if (action === 'mount') {
             const entry = entries[Number(button.dataset.index)];
             run(() => mount(entry.drive, entry, []));
+        } else if (action === 'mount-software' || action === 'mount-software-next') {
+            run(() => mountSoftwareDisk(button, entries, (target, entry) => mount(target, entry, [])));
+        } else if (action === 'save-pcem') {
+            run(async () => {
+                const diskId = pc.emu.diskPathId(pc.ui.runningProfile.hdd?.[0]?.file);
+                await personalDisk.save(pc.emu, diskId);
+                say('Personal disk saved in this browser.');
+            });
         } else if (button.hasAttribute('data-eject')) {
             run(() => mount(button.closest('[data-pcem-drive]').dataset.pcemDrive, null, []));
         } else if (action === 'pause') {

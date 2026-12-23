@@ -59,6 +59,48 @@
   ],
   "library": [
     {
+      "name": "XTree 1.06 utility disk",
+      "software": "xtree/106",
+      "drive": "fdb",
+      "url": "https://dosdays.co.uk/media/file_utilities/xtree/Xtree_1.06.zip",
+      "archive": "zip",
+      "member": "XT.EXE",
+      "wrap": "floppy-360k",
+      "filename": "XT.EXE",
+      "sha256": "d42008ebd64b02bd07d96c0609fae1004a65c86c15a319356faa2220503bef6c"
+    },
+    {
+      "name": "WordPerfect 5.2 for OS/2 CD",
+      "software": "wordperfect/5x-os-2",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/wordperfect5.2os21993/WordPerfect5.2_OS2_1993.iso",
+      "sha256": "eafdd2616f7114174806c55a1a94e36dde6c542a4cb7519bbe3775234a87c429"
+    },
+    {
+      "name": "Borland Sidekick 1.56 disk",
+      "software": "sidekick/1x",
+      "drive": "fdb",
+      "url": "https://www.acrpc.net/utils/DOS-Misc/BorlandSidekick-1.56.7z",
+      "member": "Borland Sidekick 1.56 (5.25)/Disk01.img",
+      "sha256": "4f688fcb6f9a0aa2ed2c033f2f57c5990fe7c8cfe131690968f97f62f87b84e0"
+    },
+    {
+      "name": "Norton Utilities 4.00 disk 1",
+      "software": "norton-utilities/40",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/util/norton/4.00/NU400-1987-05-15-DISK1.json",
+      "sha256": "8dcce2f349cdfe98375e53e54d767bb4a464d8134580ad7edf8a967fdf771765"
+    },
+    {
+      "name": "Norton Utilities 4.00 disk 2",
+      "software": "norton-utilities/40",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/util/norton/4.00/NU400-1987-05-15-DISK2.json",
+      "sha256": "bd5cbbd8367aeb2b4a1f7136fe67045ac07562e0f5c707ef59dd7049dcefca34"
+    },
+    {
       "software": "visicalc/11",
       "name": "VisiCalc for IBM PC",
       "drive": "fdb",
@@ -701,12 +743,10 @@
   ],
   "winnt-40": [
     {
-      "name": "Windows NT 4.0 Workstation installation CD (Czech)",
+      "name": "Windows NT 4.0 Workstation installation CD (English)",
       "drive": "cdrom",
-      "format": "mode1-cd",
-      "member": "1998-04_X03-66388_X03-66388_NTWKS40CSSL/image/NTWKS40CSSL.mdf",
-      "url": "https://archive.org/download/X03-66388/1998-04_X03-66388_X03-66388_NTWKS40CSSL.7z",
-      "sha256": "104481227423faaebf24e76e6f104d3ca0084b0efa056b57509556a10e777784"
+      "url": "https://archive.org/download/microsoft-windows-nt-workstation-4.0-69401/Microsoft%20Windows%20NT%20Workstation%204.0%20%5B69401%5D.iso",
+      "sha256": "a104c5639a22a5a04fe608c60cbb89b506fbbd5279125712825839d56e60875a"
     }
   ],
   "geos": [
