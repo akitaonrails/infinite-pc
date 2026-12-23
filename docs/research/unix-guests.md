@@ -10,7 +10,7 @@ The May 1998 Intel Software CD has no El Torito boot catalog. Boot the 1.44 MB M
 | `SOL_2_6_598_X86.iso` | Member of the archive above | `6d1c99d0f250563279a1062a2741256c38982b8d34decb65216133de9f781b0e` |
 | `solaris26-dca-mu3.img` | [DCA images, MU3 edition](https://drive.google.com/drive/folders/1-5WFJ7jc_E-0Flvn4gBQqXTVMh6jQp2a) | `f33358f6255945c5f7e1832a14563a7b1e170380a92df615a656b0add1998653` |
 
-On December 23, 2026, v86 0.5.494 loaded the secondary boot program and stalled before the assistant menu. PCem-WebAssembly `1a3c3de7` on the ASUS P/I-P55T2P4 reached the assistant, booted from the IDE CD, and entered the text installer after bypassing window-system configuration. Native QEMU i440FX reached the boot device menu, then reported a PCI assertion when handing off to the CD. Native QEMU with `-M isapc -cpu 486` reached the Solaris Interactive installation selector without the PCI assertion. Keep Solaris out of the bootable catalog until an installed image cold-boots to a usable session in the browser.
+On December 23, 2026, v86 0.5.494 loaded the secondary boot program and stalled before the assistant. PCem-WebAssembly `1a3c3de7` on the ASUS P/I-P55T2P4 completed the installation and cold-booted the resulting IDE disk to the Solaris console. The generic VGA test in `kdmconfig` produced a black screen. The staged image starts in text mode and keeps the CDE packages on disk. [Solaris 2.6 desktop login controls](https://docs.oracle.com/cd/E19504-01/802-5737/802-5737.pdf#page=13)
 
 ## FreeBSD 3.5.1
 

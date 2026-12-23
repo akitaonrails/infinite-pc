@@ -15,6 +15,26 @@
       "sha256": "1864506ebba977423a166d18ca7dbdcb49f01033220bfec566b5d4ce51936abd"
     }
   ],
+  "solaris-26": [
+    {
+      "name": "Installed Solaris 2.6",
+      "drive": "hda",
+      "file": "masters/solaris-26.img"
+    },
+    {
+      "name": "Solaris 2.6 x86 (5/98) installation CD",
+      "drive": "cdrom",
+      "file": "../downloads/solaris26x86-CD1.zip",
+      "sha256": "3d880a2f225da54b6dfa225574fcabdcb1a8ef94a11c1771c1d98843e97248c1",
+      "member": "SOL_2_6_598_X86.iso"
+    },
+    {
+      "name": "Solaris Device Configuration Assistant",
+      "drive": "fda",
+      "file": "../downloads/solaris26-dca-mu3.img",
+      "sha256": "f33358f6255945c5f7e1832a14563a7b1e170380a92df615a656b0add1998653"
+    }
+  ],
   "freebsd-351": [
     {
       "name": "Installed FreeBSD 3.5.1",

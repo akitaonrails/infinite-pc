@@ -36,6 +36,7 @@ PROFILES = {
     "os2-13": ("IBM OS/2 1.30", "ibmat", 4096, "vga", 5, True, 1),
     "os2-warp3": ("IBM OS/2 Warp 3", "ami486", 32768, "vga", 5, True, 10),
     "os2-warp4": ("IBM OS/2 Warp 4", "p55tvp4", 65536, "vga", 5, True, 7),
+    "solaris-26": ("Sun Solaris 2.6", "p55tvp4", 65536, "vga", 5, True, 7),
 }
 
 WEB_FILES = ("index.html", "coi-sw.js", "css", "js", "pcem")
@@ -100,7 +101,7 @@ def firmware(exhibit):
         return "at", at_cmos(0x44, 3456, disk_type=2)
     if exhibit == "os2-warp3":
         return "ami486", ami_cmos()
-    if exhibit == "os2-warp4":
+    if exhibit in {"os2-warp4", "solaris-26"}:
         cmos = at_cmos(0x44, 64512, disk_type=47, fpu=True)
         # Award setup captured with the onboard floppy controller enabled,
         # A: before C: in the boot order and the primary IDE disk on Auto.
@@ -159,6 +160,10 @@ def prepare(checkout, runtime, roms):
             filename = f"{exhibit}.nvr"
             atomic_write(destination / "profiles" / filename, lambda handle: handle.write(data))
             profile["nvr"] = [{"name": f"web.{model}.nvr", "url": filename}]
+        if exhibit == "solaris-26":
+            # Keep the IDE topology used by the Solaris Device Configuration Assistant.
+            profile["hdd"] = [{"cylinders": 2080, "heads": 16, "sectors": 63}]
+            profile["cdrom"]["channel"] = 1
         if exhibit == "os2-13":
             # IBM AT BIOS drive type 2 (ST-225).
             geometry = {"cylinders": 615, "heads": 4, "sectors": 17}

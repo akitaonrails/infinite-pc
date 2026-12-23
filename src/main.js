@@ -299,7 +299,9 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
         return { html: `<p class="notice">Add boot media to this exhibit in <a href="${escape(url + '&autostart=0')}">PCem setup</a>.</p>` };
     }
     const diskDrives = [['fda', 'Floppy A:', floppy], ['fdb', 'Floppy B:']];
-    if (exhibit.id.startsWith('os2-warp')) diskDrives.push(['cdrom', 'CD-ROM', optical]);
+    if (exhibit.id.startsWith('os2-warp') || owned.some(item => item.drive === 'cdrom')) {
+        diskDrives.push(['cdrom', 'CD-ROM', optical]);
+    }
     const floppyEntries = entries.filter(item => ['fda', 'fdb'].includes(item.drive) && libraryLink(item));
     const cdEntries = entries.filter(item => item.drive === 'cdrom' && libraryLink(item));
     const html = `<div class="player-stage">

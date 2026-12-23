@@ -54,6 +54,8 @@ The collection uses preserved downloads from [RGB Classic Games](https://www.cla
 
 Save a PNG from the exhibit’s bezel menu once the guest reaches its desktop or command prompt. Convert it to a 480 × 360 WebP with padding to preserve the guest’s proportions. Store it as `runtime/previews/<exhibit-id>.webp` in the same deployment tree and add the exhibit ID to the JSON array in `runtime/previews/index.json`. If the index has no entry, the catalog displays the OS family mark on the CRT. Keep private guest captures with the private runtime.
 
+Before publishing a preview or an installed master, open the exhibit in a fresh browser profile. Use the normal power switch with the installation media ejected. Check that the guest reaches its expected sign-in, desktop, or DOS prompt and that its keyboard and mouse work there. Mount a disk through the exhibit’s drawer when the guest supports removable media. Capture the preview during that session.
+
 ## Prepare the archived collection for a private deployment
 
 `deploy/archival-media.json` pins direct sources hosted by PCjs, the v86 demo, the Internet Archive, and the Windows 95 Electron project. Run it only in the collection used by your authenticated deployment. It includes bootable PC DOS and Windows media, OS/2 and Windows installation sets, and floppy sets for VisiCalc, WordStar, dBASE II, Excel, and Word for Windows. The WinWorld edition links are still useful for releases outside the pinned collection.
@@ -261,3 +263,13 @@ qemu-system-i386 -M isapc -cpu 486 -m 64 -nic none -boot d \
 ```
 
 At the kernel configuration menu, select CLI mode, enter `disable wdc1`, and then enter `quit`. Use the Express install with one FreeBSD slice, automatic labels, the User distribution, and CD-ROM media. For the first boot from disk, detach the CD and let FreeBSD finish checking the partitions. Shut down with `shutdown -h now`. Save the raw disk as `masters/freebsd-351.img` and import it with the Unix manifest. The saved driver settings let the browser guest boot without opening the kernel configurator.
+
+### Prepare a Solaris 2.6 Intel disk
+
+Obtain the May 1998 Intel CD and the MU3 Device Configuration Assistant floppy. The [Unix compatibility notes](research/unix-guests.md) list both sources and checksums. Keep the IDE disk and optical drive on the primary controller, with the disk as master. The profile uses a raw disk of 1,073,479,680 bytes with 2080 cylinders, 16 heads, and 63 sectors.
+
+Boot the Device Configuration Assistant floppy, scan for devices, and select the IDE CD. In the text installer, choose End User System Support. If the disk is blank, open the fdisk editor and create one Solaris partition before accepting the suggested UFS slices. Use manual reboot, eject the startup floppy when prompted, and let the post-install patches finish.
+
+On the first boot from disk, bypass the VGA configuration and finish system identification. For the console profile, boot again with `b -s`, run `/usr/dt/bin/dtconfig -d`, and move `/etc/rc2.d/S80kdmconfig` to `/etc/kdmconfig-startup`. Use `init 0` to flush the filesystems before exporting the master. The exhibit reaches the text login with both removable drives empty.
+
+Save the export as `masters/solaris-26.img` and stage it through the Unix manifest. Keep a separate manifest entry for the original boot floppy and CD. Regenerate the PCem profiles with `scripts/pcem.py`. The installed exhibit starts from the IDE disk with the floppy and CD ejected.
