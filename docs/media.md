@@ -64,6 +64,31 @@ The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOA
 - [Windows 95 Electron release used for the guest disk](https://github.com/felixrieseberg/windows95/releases/tag/v2.2.2)
 - [PCem WebAssembly source and license](https://github.com/va3jfl/PCem-WebAssembly/tree/1a3c3de7eb14ea59131f9a7b02a8a7d0c8127b35)
 
+## Publish a preinstalled OS/2 disk
+
+1. Stage the archived installer media and PCem runtime. On an exhibit with an installed master, open **PCem tools → Boot installer** to start from a separate blank disk.
+2. Boot the installation floppy and swap in the requested diskettes in order. Use the bundled CD, and leave it mounted through the installer’s reboots. Eject the floppy when the installer first asks to restart. Follow the [IBM Warp 4 installation guide](https://www.os2site.com/sw/info/books/OS2_Warp_Certification_Handbook-SG24-4869-00.pdf#page=74) for the setup screens.
+3. Reach the Workplace Shell, shut down from inside OS/2, and choose **PCem tools → Export session**. Keep the exported hard disk on the NAS. Keep the image geometry as exported, including 1024 cylinders, 16 heads and 63 sectors for Warp 3.
+4. Add one `hda` entry under the exhibit ID in a private manifest. For example:
+
+   ```json
+   {
+     "os2-warp3": [
+       {
+         "name": "Installed OS/2 Warp 3 Connect",
+         "drive": "hda",
+         "file": "os2-warp3.img"
+       }
+     ]
+   }
+   ```
+
+5. Re-run `scripts/media.py` with the archived collection options and the additional `--manifest /path/to/os2-installed.json`. Open a new session and confirm it reaches the desktop with empty removable drives.
+
+Use Advanced Installation with an existing FAT16 partition for the Warp 4 master. Keep the active partition within the first 1024 cylinders. Use one reserved sector if formatting outside OS/2. For a standalone partition image beginning at disk sector 63, use `mkfs.fat -a -F 16 -R 1 -h 63 -g 16/63 partition.img`, then place that filesystem at sector 63 of the prepared disk. Select **Do not format the partition** in Setup.
+
+The site boots the installed disk by default. It mounts the installation media only on the separate installer boot path. Each session writes to a browser overlay on top of the read-only master.
+
 ## Build Saved HD and the Library CD
 
 Pass `--workbench` to the media provisioner. It uses `mkfs.fat` from dosfstools to create one invariant 128 MiB FAT16 base and `xorriso` to create the read-only Library CD. The CD carries ready-to-run FreeDOS editors and ZIP tools, plus their original upstream packages. Pass `--library-dir /path/to/files` to add a directory as `EXTRAS` on the CD. Keep privately acquired files in the authenticated collection.

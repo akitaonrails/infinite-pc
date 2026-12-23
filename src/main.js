@@ -172,9 +172,11 @@ async function pcemPanel(exhibit, owned, entries) {
     } catch {
         return { html: '<p class="notice">This machine uses PCem. Its firmware and player are available on a prepared private deployment.</p>' };
     }
-    const boot = owned.find(item => item.drive === 'hda');
+    const master = owned.find(item => item.drive === 'hda' && libraryLink(item));
+    const installer = new URLSearchParams(location.search).get('install') === '1';
+    const boot = installer ? null : master;
     const floppy = !boot && owned.find(item => item.drive === 'fda');
-    const optical = owned.find(item => item.drive === 'cdrom');
+    const optical = !boot && owned.find(item => item.drive === 'cdrom');
     const params = new URLSearchParams({ system: `${runtime}profiles/${exhibit.id}.json` });
     const disk = boot || media.blank?.[exhibit.disk];
     for (const [name, item] of [['disk', disk], ['fd', floppy], ['cd', optical]]) {
@@ -211,6 +213,9 @@ async function pcemPanel(exhibit, owned, entries) {
             </div></div>`).join('')}
         <details class="more-options"><summary>PCem tools</summary><p>
             <button class="button small" type="button" data-runtime disabled data-action="export-pcem">Export session</button></p><p>
+            ${master && installer ? `<a href="${exhibitPath(exhibit)}">Open installed system</a> ·` : ''}
+            ${master && !installer && owned.some(item => item.drive === 'fda') ?
+                `<a href="${exhibitPath(exhibit)}?install=1" target="_blank" rel="noopener">Boot installer ↗</a> ·` : ''}
             <a href="${escape(url + '&autostart=0')}" target="_blank" rel="noopener">Open PCem setup ↗</a> ·
             <a href="${runtime}source.tar.gz">PCem source</a></p>
         </details>
