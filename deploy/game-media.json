@@ -109,7 +109,7 @@
             "source": "game/lemmings",
             "name": "Lemmings",
             "gameYear": 1991,
-            "kind": "3½-inch floppy",
+            "kind": "CD",
             "families": [
                 "DOS"
             ],
@@ -118,7 +118,7 @@
                 1994
             ],
             "url": "https://www.classicdosgames.com/game/Lemmings.html",
-            "note": "Shareware puzzles from DMA Design. Run VGALEMMI.EXE from the floppy, or CGALEMMI.EXE for CGA."
+            "note": "Shareware puzzles from DMA Design. Copy the CD contents to C: and run VGALEMMI.EXE. Use CGALEMMI.EXE for CGA."
         },
         {
             "source": "game/skifree",
@@ -489,11 +489,11 @@
         },
         {
             "software": "game/lemmings",
-            "name": "Lemmings · 3½-inch floppy",
-            "drive": "fda",
+            "name": "Lemmings · CD",
+            "drive": "cdrom",
             "url": "https://www.classicdosgames.com/files/games/dmadesign/lemmings.zip",
             "sha256": "5f4d3aafbdeae6d12b3800b6e8b59d229bc0b6af9eae9eb2fa6eedc1a1d68c80",
-            "wrap": "floppy-1440k-zip"
+            "wrap": "iso-zip"
         },
         {
             "software": "game/skifree",
