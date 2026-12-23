@@ -318,6 +318,18 @@ def external_entry(media, exhibit, spec, base, cache):
                 raise ValueError(f"{source}: expected an uncompressed 1.44 MB LOADDSKF image")
             source = scratch / "floppy.img"
             source.write_bytes(data[41:])
+        if spec.get("wrap") == "floppy-1440k":
+            if spec["drive"] not in {"fda", "fdb"} or source.stat().st_size != 360 * 1024:
+                raise ValueError("Expected a 360 KiB data floppy for this FAT12 conversion")
+            files = scratch / "files"
+            files.mkdir()
+            subprocess.run(["mcopy", "-spm", "-i", source, "::*", files], check=True)
+            wrapped = scratch / "floppy.img"
+            with wrapped.open("wb") as floppy:
+                floppy.truncate(1440 * 1024)
+            subprocess.run(["mkfs.fat", "--invariant", "-F", "12", wrapped], check=True)
+            subprocess.run(["mcopy", "-spm", "-i", wrapped, *sorted(files.iterdir()), "::"], check=True)
+            source = wrapped
         if spec["drive"] == "hda" and spec.get("format", "raw") != "raw":
             converted = scratch / "disk.img"
             subprocess.run(["qemu-img", "convert", "-f", spec["format"], "-O", "raw", source, converted], check=True)

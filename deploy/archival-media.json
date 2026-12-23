@@ -117,7 +117,8 @@
       "drive": "fdb",
       "format": "pcjs",
       "url": "https://miscdisks.pcjs.org/pcx86/util/norton/4.00/NU400-1987-05-15-DISK1.json",
-      "sha256": "8dcce2f349cdfe98375e53e54d767bb4a464d8134580ad7edf8a967fdf771765"
+      "sha256": "8dcce2f349cdfe98375e53e54d767bb4a464d8134580ad7edf8a967fdf771765",
+      "wrap": "floppy-1440k"
     },
     {
       "name": "Norton Utilities 4.00 disk 2",
@@ -125,7 +126,8 @@
       "drive": "fdb",
       "format": "pcjs",
       "url": "https://miscdisks.pcjs.org/pcx86/util/norton/4.00/NU400-1987-05-15-DISK2.json",
-      "sha256": "bd5cbbd8367aeb2b4a1f7136fe67045ac07562e0f5c707ef59dd7049dcefca34"
+      "sha256": "bd5cbbd8367aeb2b4a1f7136fe67045ac07562e0f5c707ef59dd7049dcefca34",
+      "wrap": "floppy-1440k"
     },
     {
       "software": "visicalc/11",
@@ -439,7 +441,8 @@
       "software": "norton-commander/2x",
       "url": "https://archive.org/download/000276-NortonCommander20/000276_norton_commander.7z",
       "sha256": "105ae37d9762e0a2451ed2ab2c8231b7abe75ddefd186b4dc58e47c4203922e9",
-      "member": "000276_norton_commander/disk1.img"
+      "member": "000276_norton_commander/disk1.img",
+      "wrap": "floppy-1440k"
     },
     {
       "name": "Norton Commander 5.51 disk 1",

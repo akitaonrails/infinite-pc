@@ -137,7 +137,7 @@ Prepare the collection with `--workbench` to mount the Library CD on startup. In
 
 ## Add The Newsroom Pro
 
-Save the 1989 DOS archive from WinWorld as `web/downloads/publishing/newsroom-pro.7z` inside the private collection. Add its four `Images/Disk01.img` through `Images/Disk04.img` members in order to a private manifest under `library`. Use `springboard-the-newsroom/pro-1989` as the software key and `fdb` as the media type. The drawer lets users mount and swap all four disks in either drive. [WinWorld’s 1989 release](https://winworldpc.com/product/springboard-the-newsroom/pro-1989)
+Save the 1989 DOS archive from WinWorld as `web/downloads/publishing/newsroom-pro.7z` inside the private collection. Add its four `Images/Disk01.img` through `Images/Disk04.img` members in order to a private manifest under `library`. Use `springboard-the-newsroom/pro-1989` as the software key, `fdb` as the media type, and `wrap: "floppy-1440k"`. This copies the files to 1.44 MB floppies for the browser’s DOS drives. The drawer lets users mount and swap all four disks in either drive. [WinWorld’s 1989 release](https://winworldpc.com/product/springboard-the-newsroom/pro-1989)
 
 ## Reuse an 86Box-Enhanced master
 
