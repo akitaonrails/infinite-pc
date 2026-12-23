@@ -29,6 +29,12 @@ SOURCES = {
         "45b1fa7c52dd996c3bfa5e352ffcd410781b952a6ad629f15a4c9ec4bbaefc5a",
     ),
 }
+FREEDOS_PACKAGES = "https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/"
+LIBRARY_TOOLS = {
+    "edit": ("base", "EDIT.EXE", "6fc7bb68283f22387d0d5f310bf0cfc40af37324ad6bea7a574b57287bbb9841"),
+    "unzip": ("archiver", "UNZIP.EXE", "da3960cf77a30b02d182b9a1fdf6ac1ded331834ca60fb10810edcae084c3628"),
+    "zip": ("archiver", "ZIP.EXE", "d5d313b1a2bb33432e9b8aed8628d84a5ec29f23db0cd1e9320197db3804f762"),
+}
 CATALOG = {item["id"]: item for item in json.loads((ROOT / "src/catalog.json").read_text())}
 
 
@@ -221,12 +227,67 @@ def external_entry(media, exhibit, spec, base, cache):
         return entry
 
 
+def prepare_workbench(media, cache, extra_directory):
+    with tempfile.TemporaryDirectory() as temporary:
+        scratch = Path(temporary)
+        disk = scratch / "saved-hd.img"
+        # One FAT16 primary partition starting after the first 63-sector track.
+        sectors = 260 * 16 * 63
+        start = 63
+        end_cylinder = 259
+        mbr = bytearray(512)
+        position = 446
+        mbr[position + 1:position + 8] = bytes((1, 1, 0, 0x06, 15, 63 | (end_cylinder >> 2 & 0xC0), end_cylinder & 0xFF))
+        struct.pack_into("<II", mbr, position + 8, start, sectors - start)
+        mbr[510:] = b"\x55\xaa"
+        with disk.open("wb") as output:
+            output.write(mbr)
+            output.truncate(sectors * 512)
+        subprocess.run([
+            "mkfs.fat", "--invariant", "-F", "16", "-g", "16/63", "-h", str(start),
+            "--offset=63", "-n", "SAVED_HD", disk,
+        ], check=True, stdout=subprocess.DEVNULL)
+        saved = add_media(media, disk, "Saved HD", "hda")
+
+        tree = scratch / "library"
+        (tree / "TOOLS").mkdir(parents=True)
+        (tree / "PACKAGES").mkdir()
+        for tool, (group, executable, digest) in LIBRARY_TOOLS.items():
+            package = download(f"fd14-{tool}.zip", f"{FREEDOS_PACKAGES}{group}/{tool}.zip",
+                               digest, cache=cache)
+            shutil.copyfile(package, tree / "PACKAGES" / (tool.upper() + ".ZIP"))
+            with ZipFile(package) as release:
+                (tree / "TOOLS" / executable).write_bytes(release.read("BIN/" + executable))
+        if extra_directory:
+            if not extra_directory.is_dir() or extra_directory.is_symlink() or any(
+                path.is_symlink() or not (path.is_file() or path.is_dir()) for path in extra_directory.rglob("*")
+            ):
+                raise ValueError("The extra library directory must contain ordinary files without symlinks")
+            shutil.copytree(extra_directory, tree / "EXTRAS")
+        (tree / "README.TXT").write_bytes(
+            b"Infinite PC Library CD\r\n\r\n"
+            b"TOOLS contains FreeDOS Edit and the Info-ZIP tools.\r\n"
+            b"PACKAGES contains the original FreeDOS release packages and source.\r\n"
+            b"Copy files to your Saved HD to edit or install them.\r\n"
+        )
+        for path in [tree, *tree.rglob("*")]:
+            os.utime(path, (1743811200, 1743811200))
+        contents = scratch / "library.iso"
+        subprocess.run([
+            "xorriso", "-as", "mkisofs", "-quiet", "-iso-level", "1", "-J",
+            "--modification-date=2025040500000000", "-V", "INFINITE_PC", "-o", contents, tree,
+        ], check=True, env={**os.environ, "SOURCE_DATE_EPOCH": "1743811200"})
+        return {"savedHD": saved, "libraryCD": add_media(media, contents, "Infinite PC Library CD", "cdrom")}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--media", type=Path, default=ROOT / "public/media")
     parser.add_argument("--runtime", type=Path, default=ROOT / "public/runtime")
     parser.add_argument("--cache", type=Path, default=CACHE)
     parser.add_argument("--manifest", type=Path, action="append", default=[], help="Additional private media manifest (repeatable)")
+    parser.add_argument("--workbench", action="store_true", help="Build the shared FAT16 disk and Library CD")
+    parser.add_argument("--library-dir", type=Path, help="Add an operator-curated directory to the Library CD")
     parser.add_argument("--builder-master", type=Path, help="Finished 86Box builder directory for FreeDOS")
     args = parser.parse_args()
     collection = defaults(args.media, args.runtime, args.cache)
@@ -239,13 +300,28 @@ def main():
     for manifest in args.manifest:
         config = json.loads(manifest.read_text())
         for exhibit, entries in config.items():
+            if exhibit == "libraryTitles":
+                for title in entries:
+                    if (not isinstance(title, dict)
+                        or not all(isinstance(title.get(field), str) and title[field].strip()
+                                   for field in ("source", "name", "kind", "note"))
+                        or not isinstance(title.get("families"), list) or not title["families"]
+                        or not all(isinstance(name, str) and name for name in title["families"])
+                        or not isinstance(title.get("years"), list) or len(title["years"]) != 2
+                        or not all(isinstance(year, int) for year in title["years"])
+                        or title["years"][0] > title["years"][1]):
+                        parser.error("Library titles require source, name, kind, note, families and a year range")
+                collection.setdefault("libraryTitles", []).extend(entries)
+                continue
             if exhibit not in CATALOG and exhibit != "library":
                 parser.error(f"Unknown exhibit: {exhibit}")
             collection.setdefault(exhibit, []).extend(
                 external_entry(args.media, exhibit, entry, manifest.parent, args.cache) for entry in entries
             )
+    if args.workbench or args.library_dir:
+        collection["workbench"] = prepare_workbench(args.media, args.cache, args.library_dir)
     atomic_write(args.media / "index.json", lambda handle: handle.write(json.dumps(collection, indent=2).encode()))
-    print(f"Prepared {sum(len(entries) for key, entries in collection.items() if key != "blank")} media objects in {args.media}")
+    print(f"Prepared {sum(len(entries) for key, entries in collection.items() if isinstance(entries, list) and key != "libraryTitles")} media objects in {args.media}")
 
 
 if __name__ == "__main__":

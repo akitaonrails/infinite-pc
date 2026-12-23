@@ -20,7 +20,7 @@ export const software = [
     { name: 'FreeDOS packages', families: ['DOS'], years: [2025, 2025], kind: 'Floppy', source: 'freedos-floppy', url: 'https://www.freedos.org/download/', note: 'Editors, tools, and applications from the FreeDOS distribution.' },
 ];
 
-export function softwareFor(exhibit) {
-    return software.filter(item => item.families.includes(exhibit.family)
+export function softwareFor(exhibit, titles = software) {
+    return titles.filter(item => item.families.includes(exhibit.family)
         && exhibit.year >= item.years[0] && exhibit.year <= item.years[1]);
 }

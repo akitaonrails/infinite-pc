@@ -27,6 +27,18 @@ async function loadMedia() {
 
 const media = await loadMedia();
 const library = media.library || [];
+const workbench = media.workbench || {};
+const titles = [...new Map([...software, ...(media.libraryTitles || [])]
+    .map(title => [title.source, title])).values()];
+
+function archiveSource(item) {
+    return typeof item.url === 'string' && item.url.startsWith('https://') ? item.url : hostname + item.source;
+}
+
+function libraryLink(entry) {
+    return /^\/media\/objects\/[a-z0-9.-]+$/.test(entry?.url ?? '') ? entry.url : '';
+}
+
 const exhibitPath = exhibit => `/${exhibit.year}/${exhibit.id}`;
 const mark = '<span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>';
 const familyInitials = { DOS: 'C:\\>', Windows: '▦', 'Windows NT': 'NT', 'OS/2': 'OS', Other: 'PC' };
@@ -106,7 +118,7 @@ function home() {
 
 function softwareCard(item, entries = [], mountable = false) {
     const available = library.filter(media => media.software === item.source);
-    const url = item.url || hostname + item.source;
+    const url = archiveSource(item);
     return `<article class="software-card"><div><span class="card-year">${escape(item.kind)}</span><h3>${escape(item.name)}</h3>
         <p>${escape(item.note)}</p></div>
         <div>${available.length ? (mountable ? available.map(media =>
@@ -147,7 +159,7 @@ async function pcemPanel(exhibit, owned, entries) {
     if (!supported) {
         return '<p class="notice">This machine uses PCem. Its firmware and player are available on a prepared private deployment.</p>';
     }
-    const safe = entry => /^\/media\/objects\/[a-z0-9.-]+$/.test(entry?.url ?? '');
+    const safe = libraryLink;
     const params = new URLSearchParams({ system: `${runtime}profiles/${exhibit.id}.json` });
     const boot = owned.find(item => item.drive === 'hda');
     const floppy = owned.find(item => item.drive === 'fda');
@@ -180,7 +192,8 @@ async function pcemPanel(exhibit, owned, entries) {
 async function player(exhibit) {
     const isCustom = exhibit === custom;
     const canBoot = exhibit.engine === 'v86';
-    const suggested = softwareFor(exhibit);
+    const savedHD = workbench.savedHD && (isCustom || exhibit.year >= 1990 && exhibit.disk >= 64);
+    const suggested = softwareFor(exhibit, titles);
     const owned = media[exhibit.id] || [];
     const libraryEntries = library.filter(item => isCustom || suggested.some(software => software.source === item.software));
     const entries = [...owned.filter(item => !libraryEntries.some(media => media.url === item.url)), ...libraryEntries];
@@ -206,15 +219,18 @@ async function player(exhibit) {
         <label>Hard disk image <input type="file" name="hda" accept=".img,.raw"></label>
         <label>Boot floppy <input type="file" name="fda" accept=".img,.ima,.dsk"></label>
         <label>Boot CD <input type="file" name="cdrom" accept=".iso"></label>
+        ${savedHD ? '<label class="check-label"><input type="checkbox" name="savedHD"> Attach Saved HD</label>' : ''}
         <label>Try booting from <select name="boot">${[['auto','Automatic'],['fda','Floppy first'],['cdrom','CD first'],['hda','Hard disk first']].map(([id, title]) => `<option value="${id}" >${title}</option>`).join('')}</select></label>
         <button type="submit" class="button primary">Power on <span aria-hidden="true">→</span></button></fieldset></form></div></div>
         <div class="workbench"><section class="panel"><h2>Removable media</h2>${drives()}
+        ${workbench.libraryCD ? '<h3>Library CD</h3><p>Browse FreeDOS utilities and any files included by the collection operator.</p><button class="button small" data-runtime disabled data-action="library">Mount Library CD</button>' : ''}
         ${entries.some(item => item.drive !== 'hda') ? `<h3>Available images</h3><div class="media-buttons">${entries.map((item, index) => item.drive === 'hda' ? '' :
             `<button class="button small" type="button" data-runtime disabled data-action="mount" data-index="${index}">${escape(item.name)}</button>`).join('')}</div>` : ''}
         </section><section class="panel"><h2>Personal storage</h2><p>Shut down the guest cleanly before saving or exporting its disk.</p>
         <div class="media-buttons"><button class="button small" data-runtime disabled data-action="save">Save personal disk</button>
         <button class="button small" data-runtime disabled data-action="export-hd">Export hard disk</button>
         <button class="button small" data-runtime disabled data-action="reset">Discard saved disk</button></div>
+        ${savedHD ? '<h3>Saved HD</h3><p>Use the same 128 MiB FAT16 disk across compatible exhibits. <span data-saved-status>Attach it before power on.</span></p><div class="media-buttons"><button class="button small" data-runtime data-saved-hd disabled data-action="save-shared">Save shared disk</button><button class="button small" data-runtime data-saved-hd disabled data-action="export-shared">Export Saved HD</button></div>' : ''}
         <h3>Transfer files on B:</h3><p>Use a 1.44 MB FAT floppy to move files between the browser and the guest. Names use DOS 8.3 format.</p>
         <label>Add files to a new floppy <input type="file" multiple data-transfer data-runtime disabled></label>
         <p><button class="button small" data-runtime disabled data-action="files">List files on B:</button></p><div class="transfer-files media-buttons"></div>
@@ -222,23 +238,72 @@ async function player(exhibit) {
     : alternate}
     <section class="panel"><h2>Machine profile</h2>${profile(exhibit)}
     ${exhibit.source ? `<a href="${hostname + exhibit.source}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}</section>
-    ${suggested.length ? `<section class="software-section"><h2>Software from this era</h2><div class="grid">${suggested.map(item => softwareCard(item, entries, canBoot)).join('')}</div></section>` : ''}
+    ${suggested.length ? `<section id="software" class="software-section"><h2>Software from this era</h2><div class="grid">${suggested.map(item => softwareCard(item, entries, canBoot)).join('')}</div></section>` : ''}
     </section>`, isCustom ? 'Custom PC' : '');
     document.title = `${exhibit.name} — Infinite PC`;
     if (canBoot) {
         try {
             const { attachPlayer } = await import('./player.js');
-            attachPlayer(document.querySelector('#player'), exhibit, entries, media.blank || {});
+            attachPlayer(document.querySelector('#player'), exhibit, entries, media.blank || {}, workbench);
         } catch {
             document.querySelector('[role=status]').textContent = 'The emulator could not be loaded.';
         }
     }
 }
 
+function libraryCard(item) {
+    const images = library.filter(entry => entry.software === item.source && libraryLink(entry));
+    const exhibits = catalog.filter(exhibit => softwareFor(exhibit, [item]).length && state(exhibit)[1] === 'ready');
+    return `<article class="software-card">
+        <div>
+            <span class="card-year">${escape(item.kind)} / ${escape(item.families.join(', '))}</span>
+            <h3>${escape(item.name)}</h3>
+            <p>${escape(item.note)}</p>
+        </div>
+        <div>
+            <span class="status ${images.length ? 'ready' : 'byo'}">${images.length
+                ? `${images.length} local ${images.length === 1 ? 'image' : 'images'}` : 'Media pending'}</span>
+            ${images.length ? `<details><summary>Disk images</summary><ul>${images.map(entry => `<li>
+                <a href="${libraryLink(entry)}" download>${escape(entry.name)}</a></li>`).join('')}</ul></details>` : ''}
+            ${images.length && exhibits.length ? `<div class="library-exhibits">${exhibits.slice(0, 3).map(exhibit =>
+                `<a class="button small" href="${exhibitPath(exhibit)}#software">${escape(exhibit.name)} →</a>`).join('')}</div>` : ''}
+            <a href="${escape(archiveSource(item))}" target="_blank" rel="noreferrer">Release information ↗</a>
+        </div>
+    </article>`;
+}
+
 function softwarePage() {
+    const families = [...new Set(titles.flatMap(item => item.families))].sort();
     layout(`<div class="page-top"><h1>Software library</h1>
-        <p>Spreadsheets, desktop publishing, browsers, and other programs that defined their eras. Open an operating system to mount its available disks.</p></div>
-        <div class="grid">${software.map(item => softwareCard(item)).join('')}</div>`, 'Software');
+        <p>Find software by title or operating system. Download local disk images or open a compatible PC to mount them.</p></div>
+        <section aria-label="Browse software">
+            <div class="toolbar library-toolbar">
+                <label class="search"><span class="sr-only">Search software</span><input type="search" placeholder="Search software…"></label>
+                <label>Operating system <select><option value="">All systems</option>${families.map(name =>
+                    `<option>${escape(name)}</option>`).join('')}</select></label>
+                <label><input type="checkbox"> Local media only</label>
+                <span id="software-count" aria-live="polite"></span>
+            </div>
+            <div class="grid" id="software-results"></div>
+        </section>`, 'Software');
+    const toolbar = document.querySelector('.library-toolbar');
+    const results = document.querySelector('#software-results');
+    const count = document.querySelector('#software-count');
+    const search = toolbar.querySelector('input[type=search]');
+    const family = toolbar.querySelector('select');
+    const local = toolbar.querySelector('input[type=checkbox]');
+    const staged = new Set(library.map(entry => entry.software));
+    function filter() {
+        const query = search.value.trim().toLowerCase();
+        const matches = titles.filter(item => (!local.checked || staged.has(item.source))
+            && (!family.value || item.families.includes(family.value))
+            && [item.name, item.kind, item.note].join(' ').toLowerCase().includes(query));
+        count.textContent = `${matches.length} ${matches.length === 1 ? 'title' : 'titles'}`;
+        results.innerHTML = matches.length ? matches.map(libraryCard).join('')
+            : '<p class="notice">No software matches your filters.</p>';
+    }
+    toolbar.addEventListener('input', filter);
+    filter();
 }
 
 function about() {

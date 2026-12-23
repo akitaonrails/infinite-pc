@@ -59,6 +59,14 @@
   ],
   "library": [
     {
+      "software": "visicalc/11",
+      "name": "VisiCalc for IBM PC",
+      "drive": "fdb",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/other/visicalc/1981/VISICALC-1981.json",
+      "sha256": "de80fc576a80393761dfcf5bf1e830e170698a99cc72ffebdda1eaeeede8c110"
+    },
+    {
       "software": "wordstar",
       "name": "WordStar 3.30 (Disk 1)",
       "drive": "fdb",
@@ -241,6 +249,13 @@
       "format": "pcjs",
       "url": "https://miscdisks.pcjs.org/pcx86/app/microsoft/winword/2.0c/WINWORD20-DISK6.json",
       "sha256": "9d04885cfbfeb25756cbce04bf8ca5130cf999ec0bcda55b2d66bebf72ce1d87"
+    },
+    {
+      "name": "Lotus SmartSuite 1.1 for OS/2 CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/lotus-smartsuite-1.1-for-os2-warp-4/lotus-smartsuite-1.1-for-os2-warp-4.iso",
+      "sha256": "e77d74e0a019a590f02426375fe1f698ab9deb4e6bfae40926874b16e8df71db",
+      "software": "lotus-smartsuite"
     }
   ],
   "win95": [
@@ -269,16 +284,6 @@
       "sha256": "0c2d083442da004acb2518832c7f78326a8593069e2b436896b710e8306d6a66"
     }
   ],
-  "win98se": [
-    {
-      "name": "Windows 98 SE installed IDE image",
-      "drive": "hda",
-      "url": "https://archive.org/download/bochs_windows_images/Windows%2098.zip",
-      "sha256": "fcae51716aa84768f348e3c818fb793301f0340871ed27ece1fd87059a35d31d",
-      "archive": "zip",
-      "member": "windows98se.img"
-    }
-  ],
   "os2-warp3": [
     {
       "name": "Warp Connect installation floppy",
@@ -305,6 +310,14 @@
       "sha256": "9018f7bebff00563bd7efba516354372abbf0f24414b28fe68455b58f2e97479",
       "member": "LANCLNT.iso",
       "archive": "zip"
+    }
+  ],
+  "win2000": [
+    {
+      "name": "Windows 2000 Professional SP4 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/windows-2000-professional-sp-4_20251125/Windows%202000%20Professional%20SP4.iso",
+      "sha256": "e3816f6e80b66ff686ead03eeafffe9daf020a5e4717b8bd4736b7c51733ba22"
     }
   ]
 }

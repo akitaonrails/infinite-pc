@@ -120,6 +120,7 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
 .player-status { font-size: .8rem; color: var(--muted); margin: 9px 0 15px; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 fieldset label, .panel > label { display: grid; gap: 4px; margin-bottom: 13px; font-size: .8rem; font-weight: 700; }
+fieldset .check-label { display: flex; align-items: center; gap: 6px; }
 input[type=file] { font-size: .75rem; width: 100%; max-width: 260px; }
 .drive { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .82rem; }
 .drive > div:first-child { display: flex; gap: 10px; justify-content: space-between; }
@@ -133,6 +134,14 @@ input[type=file] { font-size: .75rem; width: 100%; max-width: 260px; }
 .software-card a { display: inline-block; font-size: .79rem; margin: 5px 0 0; }
 .software-card .status { display: block; }
 .software-section { margin-top: 24px; }
+.library-toolbar { justify-content: flex-start; margin-bottom: 14px; }
+.library-toolbar label:not(.search) { display: flex; align-items: center; gap: 7px; font-size: .82rem; }
+.library-toolbar select { width: auto; }
+#software-count { margin-left: auto; color: var(--muted); font: .78rem 'Courier New', monospace; }
+.software-card details { margin: 8px 0; font-size: .8rem; }
+.software-card details ul { margin: 4px 0 0; padding-left: 19px; }
+.library-exhibits { display: flex; flex-wrap: wrap; gap: 5px; }
+.library-exhibits a { display: inline-flex; }
 .about { max-width: 760px; }
 .pcem-setup select { max-width: 26em; }
 .pcem-setup .pcem-source { margin: 12px 0 0; }

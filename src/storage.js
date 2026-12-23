@@ -33,6 +33,6 @@ export function download(blob, filename) {
 }
 
 // v86 0.5.494 uses its upstream player’s IDE path and block-cache state API.
-export function ideDisk(emulator) {
-    return emulator.v86?.cpu?.devices?.ide?.primary?.master?.buffer;
+export function ideDisk(emulator, drive = "master") {
+    return emulator.v86?.cpu?.devices?.ide?.primary?.[drive]?.buffer;
 }

@@ -30,8 +30,7 @@ async function mediaBuffer(entry) {
     return buffer;
 }
 
-async function exportRemoteDisk(entry, blocks) {
-    const file = 'personal-disk.img';
+async function exportRemoteDisk(entry, blocks, file = 'personal-disk.img') {
     const chunkSize = 4 * MIB;
     const writer = window.showSaveFilePicker
         ? await (await window.showSaveFilePicker({ suggestedName: file })).createWritable()
@@ -66,19 +65,20 @@ async function exportRemoteDisk(entry, blocks) {
     }
 }
 
-export function attachPlayer(root, exhibit, entries, blank) {
+export function attachPlayer(root, exhibit, entries, blank, workbench) {
     const form = root.querySelector('form');
     const screen = root.querySelector('.guest-screen');
     const controls = root.querySelectorAll('[data-runtime]');
     const status = root.querySelector('[role=status]');
-    const mounted = new Map();
     let emulator;
     let key;
     let persistentDisk;
+    let savedDrive;
+    let savedKey;
     let pending = Promise.resolve();
     let closing = false;
     let originDisk;
-    let lockRelease;
+    const releases = [];
     const text = message => { status.textContent = message; };
     const update = enabled => controls.forEach(control => { control.disabled = !enabled; });
 
@@ -88,8 +88,6 @@ export function attachPlayer(root, exhibit, entries, blank) {
     }
 
     function displayMounted(drive, name) {
-        if (name) mounted.set(drive, name);
-        else mounted.delete(drive);
         root.querySelector(`[data-mounted="${drive}"]`).textContent = name || 'Empty';
     }
 
@@ -113,9 +111,19 @@ export function attachPlayer(root, exhibit, entries, blank) {
                     return;
                 }
                 resolve();
-                return new Promise(release => { lockRelease = release; });
+                return new Promise(release => releases.push(release));
             }).catch(reject);
         });
+    }
+
+    async function restoreOverlay(diskKey) {
+        if (!diskKey) return undefined;
+        await takeLock(diskKey);
+        return diskStore(diskKey, 'readonly').catch(() => undefined);
+    }
+
+    function releaseLocks() {
+        for (const release of releases.splice(0)) release();
     }
 
     form.addEventListener('submit', event => {
@@ -126,6 +134,10 @@ export function attachPlayer(root, exhibit, entries, blank) {
             const master = entries.find(item => item.drive === 'hda');
             const hda = selected.hda?.size ? localImage(selected.hda, 'hda')
                 : foundImage(master || blank[selected.disk || exhibit.disk]);
+            const shared = selected.savedHD ? workbench.savedHD : undefined;
+            if (shared && !hda) throw new Error('Attach a primary hard disk to use Saved HD.');
+            const hdb = foundImage(shared);
+            savedKey = shared ? `saved-hd-v1:${shared.sha256}` : null;
             const bootFloppy = entries.find(item => item.drive === 'fda');
             const floppy = selected.fda?.size ? localImage(selected.fda, 'fda')
                 : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
@@ -137,11 +149,8 @@ export function attachPlayer(root, exhibit, entries, blank) {
             const diskIdentity = originDisk?.sha256;
             key = diskIdentity ? `v86-0.5.494:${exhibit.id}:${diskIdentity}` : null;
             try {
-                let saved;
-                if (key) {
-                    await takeLock(key);
-                    saved = await diskStore(key, 'readonly').catch(() => undefined);
-                }
+                const saved = await restoreOverlay(key);
+                const sharedOverlay = await restoreOverlay(savedKey);
                 if (!floppy && !cd && !selected.hda?.size && !master && !saved) {
                     throw new Error('Choose a bootable floppy, CD or hard disk image first.');
                 }
@@ -154,6 +163,7 @@ export function attachPlayer(root, exhibit, entries, blank) {
                     bios: { url: '/runtime/seabios.bin' },
                     vga_bios: { url: '/runtime/vgabios.bin' },
                     hda,
+                    hdb,
                     fda: floppy,
                     cdrom: cd,
                     memory_size: Number(selected.ram || exhibit.ram) * MIB,
@@ -174,6 +184,8 @@ export function attachPlayer(root, exhibit, entries, blank) {
                 });
                 persistentDisk = ideDisk(emulator);
                 if (saved && persistentDisk?.set_state) persistentDisk.set_state(saved);
+                savedDrive = hdb ? ideDisk(emulator, 'slave') : undefined;
+                if (sharedOverlay && savedDrive?.set_state) savedDrive.set_state(sharedOverlay);
                 emulator.keyboard_set_enabled(false);
                 emulator.mouse_set_enabled(false);
                 await emulator.run();
@@ -191,12 +203,17 @@ export function attachPlayer(root, exhibit, entries, blank) {
                 root.querySelector('.power').classList.add('lit');
                 form.querySelector('fieldset').disabled = true;
                 update(true);
+                for (const control of root.querySelectorAll('[data-saved-hd]')) control.disabled = !savedDrive;
+                const savedStatus = root.querySelector('[data-saved-status]');
+                if (savedStatus && savedDrive) {
+                    savedStatus.textContent = sharedOverlay ? 'Saved HD restored and mounted.' : 'Saved HD mounted.';
+                }
                 text(saved ? 'Personal disk restored. Click the screen to use the PC.' : 'PC running. Click the screen to use the keyboard.');
                 fit();
             } catch (error) {
                 await emulator?.destroy().catch(() => {});
                 emulator = undefined;
-                lockRelease?.();
+                releaseLocks();
                 form.querySelector('button[type=submit]').disabled = false;
                 throw error;
             }
@@ -233,7 +250,16 @@ export function attachPlayer(root, exhibit, entries, blank) {
         serial(async () => {
             const drive = action.dataset.drive;
             const command = action.dataset.action;
-            if (command === 'fullscreen') {
+            if (command === 'library') {
+                await mount('cdrom', foundImage(workbench.libraryCD), workbench.libraryCD.name);
+            } else if (command === 'save-shared') {
+                if (!savedDrive || !savedKey) throw new Error('Enable Saved HD before powering on this PC.');
+                await diskStore(savedKey, 'readwrite', savedDrive.get_state());
+                text('Saved HD stored in this browser.');
+            } else if (command === 'export-shared') {
+                if (!savedDrive) throw new Error('Saved HD is empty.');
+                await exportRemoteDisk(workbench.savedHD, savedDrive.get_state()[0], 'saved-hd.img');
+            } else if (command === 'fullscreen') {
                 await root.querySelector('.crt').requestFullscreen();
             } else if (command === 'mount') {
                 const entry = entries[Number(action.dataset.index)];
@@ -294,6 +320,6 @@ export function attachPlayer(root, exhibit, entries, blank) {
         closing = true;
         observer.disconnect();
         emulator?.destroy().catch(() => {});
-        lockRelease?.();
+        releaseLocks();
     }, { once: true });
 }

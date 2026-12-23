@@ -16,7 +16,7 @@ The catalog and styles are implemented in `src/`. The [Stitch catalog design](ht
 | DOS starter collection | Verify the official floppy boots and an installed FreeDOS IDE master survives browser save and reload. |
 | Windows installations | The private collection has early Windows and Windows 95 IDE masters. Validate each later retail installer or master and keep 9x and NT setup procedures separate. |
 | OS/2 and earliest IBM PC | PCem is optional on private deployments. The IBM AT debugger profile reached the OS/2 Program Selector. Finish validating the Warp installers and each early PC boot. Preserve the 86Box master and guest configuration for future imports. |
-| Software collection | The private manifest stages WordStar, dBASE II, Excel, and Word for Windows. Add the remaining WinWorld editions and validate a representative install from each OS family. |
-| Larger guest transfer | Evaluate read/write FAT secondary disk support and a lazy overlay export path for guests without usable floppy drivers. Avoid relying on guest networking. |
+| Software collection | The searchable local library has VisiCalc, WordStar, dBASE II, Excel, and Word for Windows disk images. Add remaining editions and validate representative installs. |
+| Larger guest transfer | Shared FAT16 Saved HD and a read-only Library CD cover larger transfers in v86. PCem preserves session writes through disk export. Earlier guests can use floppy images. |
 
 A Sharp X68000 exhibit would need a separate 68000 emulator and software profile. It is outside the IBM-compatible collection currently implemented.

@@ -43,7 +43,7 @@ python3 scripts/media.py \
   --runtime "$root/web/private/runtime" \
   --media "$root/web/private/media" \
   --builder-master "$root/images/hdd/doom-486dx2-66/freedos" \
-  --manifest deploy/archival-media.json
+  --manifest deploy/archival-media.json --workbench
 python3 scripts/pcem.py --roms "$root/roms" --runtime "$root/web/private/runtime"
 ```
 
@@ -55,6 +55,16 @@ The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOA
 - [PCjs OS/2 debugger reference](https://www.pcjs.org/software/pcx86/sys/os2/misc/88286/)
 - [Windows 95 Electron release used for the guest disk](https://github.com/felixrieseberg/windows95/releases/tag/v2.2.2)
 - [PCem WebAssembly source and license](https://github.com/va3jfl/PCem-WebAssembly/tree/1a3c3de7eb14ea59131f9a7b02a8a7d0c8127b35)
+
+## Build Saved HD and the Library CD
+
+Pass `--workbench` to the media provisioner. It uses `mkfs.fat` from dosfstools to create one invariant 128 MiB FAT16 base and `xorriso` to create the read-only Library CD. The CD carries ready-to-run FreeDOS editors and ZIP tools, plus their original upstream packages. Pass `--library-dir /path/to/files` to add a directory as `EXTRAS` on the CD. Keep privately acquired files in the authenticated collection.
+
+Saved HD is a second IDE drive on compatible v86 exhibits. Its copy-on-write data stays in IndexedDB under this site's origin and is shared across exhibits on the same browser. It has its own save and export controls. The machine's boot disk retains its separate storage. Only one tab can open the shared drive at a time when Web Locks are available.
+
+The software library searches the title metadata and can filter for local media. The same private manifest can add custom `libraryTitles` entries. Each uses the fields `source`, `name`, `families`, `years`, `kind`, and `note`. The identifier in `source` must match the `software` value on its disk entries under `library`. Use a two-year compatibility range and an optional HTTPS `url` for the archive page.
+
+[FreeDOS 1.4 package repository](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/index.html).
 
 ## Reuse an 86Box-Enhanced master
 
