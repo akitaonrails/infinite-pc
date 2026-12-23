@@ -2,6 +2,7 @@
 """Prepare firmware and private media without changing any source image."""
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -10,6 +11,7 @@ import shutil
 import struct
 import subprocess
 import tempfile
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
@@ -61,15 +63,37 @@ def download(name, url, digest, cache=CACHE):
     if path.is_file() and checksum(path) == digest:
         return path
 
-    def receive(handle):
-        with urlopen(Request(url, headers={"User-Agent": "InfinitePC/0.1"}), timeout=60) as source:
-            shutil.copyfileobj(source, handle)
-        handle.flush()
-        if checksum(Path(handle.name)) != digest:
-            raise ValueError(f"Checksum mismatch for {name}")
+    cache.mkdir(parents=True, exist_ok=True)
+    partial = cache / f".{name}.part"
 
-    atomic_write(path, receive)
-    return path
+    def receive(offset):
+        headers = {"User-Agent": "InfinitePC/0.1"}
+        if offset:
+            headers["Range"] = f"bytes={offset}-"
+        with urlopen(Request(url, headers=headers), timeout=60) as source:
+            append = offset and source.status == 206
+            if append and not source.headers.get("Content-Range", "").startswith(f"bytes {offset}-"):
+                raise ValueError(f"{name}: invalid resume range")
+            with partial.open("ab" if append else "wb") as output:
+                shutil.copyfileobj(source, output)
+
+    with (cache / f".{name}.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if path.is_file() and checksum(path) == digest:
+            return path
+        offset = partial.stat().st_size if partial.exists() else 0
+        try:
+            receive(offset)
+        except HTTPError as error:
+            if not offset or error.code != 416:
+                raise
+            if checksum(partial) != digest:
+                receive(0)
+        if checksum(partial) != digest:
+            partial.unlink()
+            raise ValueError(f"Checksum mismatch for {name}")
+        partial.replace(path)
+        return path
 
 
 def add_media(root, source, label, drive):

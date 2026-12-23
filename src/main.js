@@ -315,7 +315,7 @@ function about() {
 }
 
 const path = location.pathname.replace(/\/$/, '') || '/';
-const exhibit = catalog.find(item => exhibitPath(item) === path);
+const exhibit = catalog.find(item => exhibitPath(item) === path || (path === '/1994/chicago-58s' && item.id === 'chicago-58s'));
 if (path === '/') home();
 else if (path === '/run') await player(custom);
 else if (path === '/library') softwarePage();

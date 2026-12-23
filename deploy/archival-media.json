@@ -319,5 +319,256 @@
       "url": "https://archive.org/download/windows-2000-professional-sp-4_20251125/Windows%202000%20Professional%20SP4.iso",
       "sha256": "e3816f6e80b66ff686ead03eeafffe9daf020a5e4717b8bd4736b7c51733ba22"
     }
+  ],
+  "os2-13": [
+    {
+      "name": "OS/2 1.30 Installation Diskette",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os-2-1.30-extended-edition-3.5-1.44mb.-7z/IBM%20OS2%201.30%20Standard%20Edition%20%283.5-1.44mb%29.7z",
+      "sha256": "22315bae59b87214e1758950a110b48cc7f282827a89c78224c2f97df2cc23d7",
+      "member": "IBM OS2 1.30 Standard Edition (3.5-1.44mb)/Install.img"
+    },
+    {
+      "name": "OS/2 1.30 Disk01",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os-2-1.30-extended-edition-3.5-1.44mb.-7z/IBM%20OS2%201.30%20Standard%20Edition%20%283.5-1.44mb%29.7z",
+      "sha256": "22315bae59b87214e1758950a110b48cc7f282827a89c78224c2f97df2cc23d7",
+      "member": "IBM OS2 1.30 Standard Edition (3.5-1.44mb)/Disk01.img"
+    },
+    {
+      "name": "OS/2 1.30 Disk02",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os-2-1.30-extended-edition-3.5-1.44mb.-7z/IBM%20OS2%201.30%20Standard%20Edition%20%283.5-1.44mb%29.7z",
+      "sha256": "22315bae59b87214e1758950a110b48cc7f282827a89c78224c2f97df2cc23d7",
+      "member": "IBM OS2 1.30 Standard Edition (3.5-1.44mb)/Disk02.img"
+    },
+    {
+      "name": "OS/2 1.30 Disk03",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os-2-1.30-extended-edition-3.5-1.44mb.-7z/IBM%20OS2%201.30%20Standard%20Edition%20%283.5-1.44mb%29.7z",
+      "sha256": "22315bae59b87214e1758950a110b48cc7f282827a89c78224c2f97df2cc23d7",
+      "member": "IBM OS2 1.30 Standard Edition (3.5-1.44mb)/Disk03.img"
+    },
+    {
+      "name": "OS/2 1.30 Disk04",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os-2-1.30-extended-edition-3.5-1.44mb.-7z/IBM%20OS2%201.30%20Standard%20Edition%20%283.5-1.44mb%29.7z",
+      "sha256": "22315bae59b87214e1758950a110b48cc7f282827a89c78224c2f97df2cc23d7",
+      "member": "IBM OS2 1.30 Standard Edition (3.5-1.44mb)/Disk04.img"
+    },
+    {
+      "name": "OS/2 1.30 Disk05",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os-2-1.30-extended-edition-3.5-1.44mb.-7z/IBM%20OS2%201.30%20Standard%20Edition%20%283.5-1.44mb%29.7z",
+      "sha256": "22315bae59b87214e1758950a110b48cc7f282827a89c78224c2f97df2cc23d7",
+      "member": "IBM OS2 1.30 Standard Edition (3.5-1.44mb)/Disk05.img"
+    },
+    {
+      "name": "OS/2 1.30 Disk06",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os-2-1.30-extended-edition-3.5-1.44mb.-7z/IBM%20OS2%201.30%20Standard%20Edition%20%283.5-1.44mb%29.7z",
+      "sha256": "22315bae59b87214e1758950a110b48cc7f282827a89c78224c2f97df2cc23d7",
+      "member": "IBM OS2 1.30 Standard Edition (3.5-1.44mb)/Disk06.img"
+    },
+    {
+      "name": "OS/2 1.30 Driver1",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os-2-1.30-extended-edition-3.5-1.44mb.-7z/IBM%20OS2%201.30%20Standard%20Edition%20%283.5-1.44mb%29.7z",
+      "sha256": "22315bae59b87214e1758950a110b48cc7f282827a89c78224c2f97df2cc23d7",
+      "member": "IBM OS2 1.30 Standard Edition (3.5-1.44mb)/Driver1.img"
+    },
+    {
+      "name": "OS/2 1.30 Driver2",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os-2-1.30-extended-edition-3.5-1.44mb.-7z/IBM%20OS2%201.30%20Standard%20Edition%20%283.5-1.44mb%29.7z",
+      "sha256": "22315bae59b87214e1758950a110b48cc7f282827a89c78224c2f97df2cc23d7",
+      "member": "IBM OS2 1.30 Standard Edition (3.5-1.44mb)/Driver2.img"
+    },
+    {
+      "name": "OS/2 1.30 Fonts",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os-2-1.30-extended-edition-3.5-1.44mb.-7z/IBM%20OS2%201.30%20Standard%20Edition%20%283.5-1.44mb%29.7z",
+      "sha256": "22315bae59b87214e1758950a110b48cc7f282827a89c78224c2f97df2cc23d7",
+      "member": "IBM OS2 1.30 Standard Edition (3.5-1.44mb)/Fonts.img"
+    }
+  ],
+  "chicago-58s": [
+    {
+      "name": "Chicago 58s installation CD (requires DOS boot)",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/chicago-58s/chicago%2058s.iso",
+      "sha256": "3d10126753b26018b6d5a58f551a008dd0ecaede21da6292263dd886ded2f625"
+    }
+  ],
+  "winnt-31": [
+    {
+      "name": "Windows NT 3.1 Workstation installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%28ISO%29.7z",
+      "sha256": "d10f9c35bf656e2cca7351518628ba19179540af1b090d61d322b670930b2894",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (ISO)/Disk01.iso"
+    },
+    {
+      "name": "Windows NT 3.1 disk 01",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk01.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 02",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk02.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 03",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk03.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 04",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk04.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 05",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk05.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 06",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk06.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 07",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk07.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 08",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk08.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 09",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk09.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 10",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk10.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 11",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk11.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 12",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk12.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 13",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk13.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 14",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk14.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 15",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk15.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 16",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk16.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 17",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk17.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 18",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk18.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 19",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk19.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 20",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk20.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 21",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk21.img"
+    },
+    {
+      "name": "Windows NT 3.1 disk 22",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-windows-nt-3.1-workstation-3.10.511.1-iso/Microsoft%20Windows%20NT%203.1%20Workstation%20%283.10.511.1%29%20%283.5%29.7z",
+      "sha256": "231b88041123c64403fdd2b035ffd7e8ffade56957b9324ab4365f12d0852a48",
+      "member": "Microsoft Windows NT 3.1 Workstation (3.10.511.1) (3.5)/Disk22.img"
+    }
+  ],
+  "win98se": [
+    {
+      "name": "Windows 98 Second Edition OEM setup CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/microsoft-windows-98-second-edition-oem-x05-29232/Microsoft%20Windows%2098%20Second%20Edition%20OEM%20%5BX05-29232%5D.iso",
+      "sha256": "2adfb46df8a9c7bbd2f67bff07461cc2f9d9ec8e01f0e112cb044c9e3e62f607"
+    }
   ]
 }

@@ -17,7 +17,7 @@ The provisioner checks SHA-256 pins for built-in downloads, extracts selected fl
 Use [the example manifest](../deploy/examples/private-media.json) as a template. Keep the completed manifest on your private NAS. Each exhibit ID accepts a boot disk, floppy images, and ISO images. The `library` list connects mountable app media to the release keys in [src/software.js](../src/software.js). Choose the actual editions and disk order for each title. The site's pending status disappears when the matching media is added.
 
 - Set `file` to an existing raw image or archive. Paths can be absolute or relative to the manifest.
-- For download sources that permit automation, use `url` for the direct HTTPS file and provide its `sha256`. Downloads are verified and cached.
+- For download sources that permit automation, use `url` for the direct HTTPS file and provide its `sha256`. Downloads are verified and cached. Interrupted downloads resume when the source supports byte ranges.
 - WinWorld's [robots.txt](https://winworldpc.com/robots.txt) disallows automated requests under its download path. Obtain the chosen archive through the release page and save it in `downloads/<release>/`. Add one manifest entry per floppy or CD. The remaining extraction, hashing, and staging steps are scripted.
 - Add `member` for a specific file in a ZIP or 7z archive. Specify an exact member name. To package a loose executable into a mountable CD, use `wrap: "iso"` and a DOS-compatible `filename`. This requires `xorriso`.
 - Set `format` to a `qemu-img` input format such as `vpc` for VHD or `qcow2` to convert a non-raw hard disk during import.
@@ -34,7 +34,7 @@ Keep private objects outside the public collection. The HTTP origin can serve an
 
 ## Prepare the archived collection for a private deployment
 
-`deploy/archival-media.json` pins direct sources hosted by PCjs, the v86 demo, the Internet Archive, and the Windows 95 Electron project. Run it only in the collection used by your authenticated deployment. It includes bootable PC DOS and Windows media, the OS/2 debugger and Warp Connect installer, and complete floppy sets for WordStar, dBASE II, Excel, and Word for Windows. The WinWorld edition links are still useful for releases outside the pinned collection.
+`deploy/archival-media.json` pins direct sources hosted by PCjs, the v86 demo, the Internet Archive, and the Windows 95 Electron project. Run it only in the collection used by your authenticated deployment. It includes bootable PC DOS and Windows media, OS/2 and Windows installation sets, and floppy sets for VisiCalc, WordStar, dBASE II, Excel, and Word for Windows. The WinWorld edition links are still useful for releases outside the pinned collection.
 
 ```sh
 root=/mnt/infinite-pc-storage/infinite-pc
@@ -52,6 +52,7 @@ Run the browser checks with both paths pointed at the private collection. For PC
 The provisioner converts normal PCjs CHS diskette files and uncompressed IBM LOADDSKF floppies to raw media. It also extracts the Windows 95 guest disk from a pinned Debian package using `ar` and `tar`. It does not install or execute the package. Require the source checksum for archive imports you intend to reproduce.
 
 - [PCjs WordStar 3.30](https://www.pcjs.org/software/pcx86/app/other/wordstar/3.30/) records WinWorld as the source of the archived disks.
+- [Chicago Build 58s release history](https://betawiki.net/wiki/Windows_95_build_58s). The archived CD is installation media and needs a DOS boot disk with CD support.
 - [PCjs OS/2 debugger reference](https://www.pcjs.org/software/pcx86/sys/os2/misc/88286/)
 - [Windows 95 Electron release used for the guest disk](https://github.com/felixrieseberg/windows95/releases/tag/v2.2.2)
 - [PCem WebAssembly source and license](https://github.com/va3jfl/PCem-WebAssembly/tree/1a3c3de7eb14ea59131f9a7b02a8a7d0c8127b35)

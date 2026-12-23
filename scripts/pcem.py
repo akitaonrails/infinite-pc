@@ -29,7 +29,7 @@ ROMS = {
 }
 
 PROFILES = {
-    "pcdos-100": ("IBM PC DOS 1.00", "ibmpc", 256, "cga", 1, False),
+    "pcdos-100": ("IBM PC DOS 1.00", "ibmpc", 256, "mda", 1, False),
     "pcdos-200": ("IBM PC DOS 2.00", "ibmxt", 256, "cga", 1, False),
     "os2-debugger": ("IBM OS/2 1.0 Debugger", "ibmat", 1024, "ega", 2, False),
     "os2-13": ("IBM OS/2 1.30", "ibmat", 8192, "vga", 5, True),
