@@ -68,7 +68,7 @@ function home() {
             <p class="intro">From the DOS prompt to the Windows desktop. Explore the operating systems and software that defined the IBM-compatible PC.</p>
             <div class="hero-actions"><a class="button primary" href="#catalog">Browse the catalog <span aria-hidden="true">↓</span></a><a class="button" href="/2025/freedos">Try FreeDOS <span aria-hidden="true">→</span></a></div>
         </div>
-        <div class="hero-image"><img src="/assets/pc-crt.webp" alt="Beige IBM-era PC monitor displaying a DOS prompt" width="1200" height="800" fetchpriority="high"></div>
+        <div class="hero-image"><img src="/assets/pc-crt.webp" alt="Beige IBM-era PC monitor displaying a DOS prompt" width="1200" height="896" fetchpriority="high"></div>
     </section>
     <section id="catalog" class="catalog">
         <div class="section-head"><h2>Operating systems</h2><p id="result-count" aria-live="polite"></p></div>
@@ -138,7 +138,6 @@ async function player(exhibit) {
     const suggested = softwareFor(exhibit);
     const owned = media[exhibit.id] || [];
     const entries = [...owned, ...library.filter(item => isCustom || suggested.some(software => software.source === item.software))];
-    const boot = owned.some(entry => entry.drive === 'hda') || isCustom ? 'auto' : exhibit.boot;
     const [label, kind] = state(exhibit);
     layout(`<div class="page-top"><a href="/">← All operating systems</a>
         <h1>${escape(exhibit.name)}</h1>${isCustom ? '' : `<span class="status ${kind}">${label}</span>`}
@@ -159,7 +158,7 @@ async function player(exhibit) {
         <label>Hard disk image <input type="file" name="hda" accept=".img,.raw"></label>
         <label>Boot floppy <input type="file" name="fda" accept=".img,.ima,.dsk"></label>
         <label>Boot CD <input type="file" name="cdrom" accept=".iso"></label>
-        <label>Try booting from <select name="boot">${[['auto','Automatic'],['fda','Floppy first'],['cdrom','CD first'],['hda','Hard disk first']].map(([id, title]) => `<option value="${id}" ${id === boot ? 'selected' : ''}>${title}</option>`).join('')}</select></label>
+        <label>Try booting from <select name="boot">${[['auto','Automatic'],['fda','Floppy first'],['cdrom','CD first'],['hda','Hard disk first']].map(([id, title]) => `<option value="${id}" >${title}</option>`).join('')}</select></label>
         <button type="submit" class="button primary">Power on <span aria-hidden="true">→</span></button></fieldset></form></div></div>
         <div class="workbench"><section class="panel"><h2>Removable media</h2>${drives()}
         ${entries.some(item => item.drive !== 'hda') ? `<h3>Available images</h3><div class="media-buttons">${entries.map((item, index) => item.drive === 'hda' ? '' :

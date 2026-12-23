@@ -20,7 +20,7 @@ Use [the example manifest](../deploy/examples/private-media.json) as a template.
 - For download sources that permit automation, use `url` for the direct HTTPS file and provide its `sha256`. Downloads are verified and cached.
 - WinWorld's [robots.txt](https://winworldpc.com/robots.txt) disallows automated requests under its download path. Obtain the chosen archive through the release page and save it in `downloads/<release>/`. Add one manifest entry per floppy or CD. The remaining extraction, hashing, and staging steps are scripted.
 - Add `member` for a specific file in a ZIP or 7z archive. Specify an exact member name. To package a loose executable into a mountable CD, use `wrap: "iso"` and a DOS-compatible `filename`. This requires `xorriso`.
-- Set `format` to `vhd`'s QEMU name `vpc`, `qcow2`, or another `qemu-img` input format to convert a non-raw hard disk during import.
+- Set `format` to a `qemu-img` input format such as `vpc` for VHD or `qcow2` to convert a non-raw hard disk during import.
 
 ```sh
 python3 scripts/media.py \

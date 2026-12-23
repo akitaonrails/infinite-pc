@@ -131,9 +131,6 @@ export function attachPlayer(root, exhibit, entries, blank) {
                 : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
             const bundledCD = entries.find(item => item.drive === 'cdrom');
             const cd = selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
-            if (!floppy && !cd && (!hda || !selected.hda?.size && !master)) {
-                throw new Error('Choose a bootable floppy, CD or hard disk image first.');
-            }
             form.querySelector('button[type=submit]').disabled = true;
             text('Starting virtual PC…');
             originDisk = selected.hda?.size ? null : master || blank[selected.disk || exhibit.disk];
@@ -145,9 +142,12 @@ export function attachPlayer(root, exhibit, entries, blank) {
                     await takeLock(key);
                     saved = await diskStore(key, 'readonly').catch(() => undefined);
                 }
-                const saving = Boolean(saved);
+                if (!floppy && !cd && !selected.hda?.size && !master && !saved) {
+                    throw new Error('Choose a bootable floppy, CD or hard disk image first.');
+                }
                 const order = selected.boot === 'auto'
-                    ? (saving || selected.hda?.size || master ? 'hda' : floppy ? 'fda' : 'cdrom')
+                    ? (selected.fda?.size ? 'fda' : selected.cdrom?.size ? 'cdrom'
+                        : saved || selected.hda?.size || master ? 'hda' : floppy ? 'fda' : 'cdrom')
                     : selected.boot;
                 emulator = new V86({
                     wasm_path: wasm,
@@ -287,6 +287,9 @@ export function attachPlayer(root, exhibit, entries, blank) {
         });
     });
 
+    addEventListener('pageshow', event => {
+        if (event.persisted) location.reload();
+    });
     addEventListener('pagehide', () => {
         closing = true;
         observer.disconnect();
