@@ -256,6 +256,78 @@
       "url": "https://archive.org/download/lotus-smartsuite-1.1-for-os2-warp-4/lotus-smartsuite-1.1-for-os2-warp-4.iso",
       "sha256": "e77d74e0a019a590f02426375fe1f698ab9deb4e6bfae40926874b16e8df71db",
       "software": "lotus-smartsuite"
+    },
+    {
+      "software": "microsoft-office/97",
+      "name": "Office 97 SR-1 Professional CD",
+      "drive": "cdrom",
+      "archive": "zip",
+      "url": "https://archive.org/download/microsoft-office-97-sr-1-professional-for-windows-8.0-1997-08-english-cd/Microsoft%20Office%2097%20SR-1%20Professional%20for%20Windows%20%288.0%29%20%281997-08%29%20%5BEnglish%5D%20%28CD%29.zip",
+      "sha256": "d449109d2c2732d721e4c3797dedc4ee4a5fd7a8cd56db3bf057db21c3609f2f",
+      "member": "Microsoft Office 97 SR-1 Professional for Windows (8.0) (1997-08) [English] (CD)/ISO/OFFICE97PRO.iso"
+    },
+    {
+      "software": "lotus-1-2-3/2x",
+      "name": "Lotus 1-2-3 Release 2 \u00b7 System",
+      "drive": "fdb",
+      "url": "https://archive.org/download/Lotus1-2-3Release2/disk1_system.img",
+      "sha256": "06e64241ccfebf5d25a7560f06bc6896f20722303f983d74d68604cfe1effde7"
+    },
+    {
+      "software": "lotus-1-2-3/2x",
+      "name": "Lotus 1-2-3 Release 2 \u00b7 View",
+      "drive": "fdb",
+      "url": "https://archive.org/download/Lotus1-2-3Release2/disk2_view.img",
+      "sha256": "9f8fe0aac102dfebc4e2e02f173654fecf171e381518bbd0a87cb8c62ecbf3d7"
+    },
+    {
+      "software": "lotus-1-2-3/2x",
+      "name": "Lotus 1-2-3 Release 2 \u00b7 Library",
+      "drive": "fdb",
+      "url": "https://archive.org/download/Lotus1-2-3Release2/disk3_library.img",
+      "sha256": "81213bc1c97906625768efb645707d982eb0a04594a5f81dc7171ce244a2de5d"
+    },
+    {
+      "software": "lotus-1-2-3/2x",
+      "name": "Lotus 1-2-3 Release 2 \u00b7 Utility",
+      "drive": "fdb",
+      "url": "https://archive.org/download/Lotus1-2-3Release2/disk4_utility.img",
+      "sha256": "2613aa53c0abb5710530999dd8ad2b18fb205a69ae6ed43c89c5bd0fccfb9172"
+    },
+    {
+      "software": "lotus-1-2-3/2x",
+      "name": "Lotus 1-2-3 Release 2 \u00b7 Print Graph",
+      "drive": "fdb",
+      "url": "https://archive.org/download/Lotus1-2-3Release2/disk5_print_graph.img",
+      "sha256": "47820a5d15b47e3bcc7f72e762d0162392528cc2e9c36a6f6bc328ae9f36aacb"
+    },
+    {
+      "software": "turbo-pascal",
+      "name": "Turbo Pascal 5.5 Install",
+      "drive": "fdb",
+      "url": "https://archive.org/download/turbopascal5point5/Turbo%20Pascal%205.5%20Install.IMA",
+      "sha256": "0ab4933728cc0fb19b4357130a6ca20173218f3c16a617911a3c767ae4abe3a6"
+    },
+    {
+      "software": "turbo-pascal",
+      "name": "Turbo Pascal 5.5 OOP Demos",
+      "drive": "fdb",
+      "url": "https://archive.org/download/turbopascal5point5/Turbo%20Pascal%205.5%20OOP%20Demos.IMA",
+      "sha256": "38ef38fa1fb7eaa3552be6ddc120229e70a55745df897cf8dd8d5f65502772df"
+    },
+    {
+      "software": "turbo-pascal",
+      "name": "Turbo Pascal 5.5 Tour Help",
+      "drive": "fdb",
+      "url": "https://archive.org/download/turbopascal5point5/Turbo%20Pascal%205.5%20Tour%20Help.IMA",
+      "sha256": "0133cd618eadb71bdee55cdd0719f993cc88e57f1f7a6514ed9aae576bef8ac7"
+    },
+    {
+      "software": "turbo-pascal",
+      "name": "Turbo Pascal 5.5 Utilities Misc",
+      "drive": "fdb",
+      "url": "https://archive.org/download/turbopascal5point5/Turbo%20Pascal%205.5%20Utilities%20Misc.IMA",
+      "sha256": "feca0a9ee48b36599a24d36fd9840ee51cd0bff12eb41dade6a5690de8690c33"
     }
   ],
   "win95": [
@@ -569,6 +641,109 @@
       "drive": "cdrom",
       "url": "https://archive.org/download/microsoft-windows-98-second-edition-oem-x05-29232/Microsoft%20Windows%2098%20Second%20Edition%20OEM%20%5BX05-29232%5D.iso",
       "sha256": "2adfb46df8a9c7bbd2f67bff07461cc2f9d9ec8e01f0e112cb044c9e3e62f607"
+    }
+  ],
+  "os2-warp4": [
+    {
+      "name": "OS/2 Warp 4 installation floppy",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os2-warp-version-4/ibm-os2-warp-version-4-disk0.img",
+      "sha256": "407dede32d3e80058fecaa71433c9fee609c0e80716fb7e1f106b3494d49ac32"
+    },
+    {
+      "name": "OS/2 Warp 4 Diskette 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os2-warp-version-4/ibm-os2-warp-version-4-disk1.img",
+      "sha256": "1e076abe71ec7b85249ab782db16365ffc71cec7f1824507ff6c99e87317121c"
+    },
+    {
+      "name": "OS/2 Warp 4 Diskette 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/ibm-os2-warp-version-4/ibm-os2-warp-version-4-disk2.img",
+      "sha256": "a74c2f0677f9f5027526ef2c0283b81a656cf1a9d85168ddd83bfe50ffc7c0f2"
+    },
+    {
+      "name": "OS/2 Warp 4 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/ibm-os2-warp-version-4/ibm-os2-warp-version-4.iso",
+      "sha256": "a91d2c9ea556e7708d21771a20afcdb0b6134f6857131b9ab6adc2559e564555"
+    }
+  ],
+  "msdos-330": [
+    {
+      "name": "MS-DOS 3.30 disk 1",
+      "drive": "fda",
+      "format": "pcjs",
+      "url": "https://diskettes.pcjs.org/pcx86/sys/dos/microsoft/3.30/MSDOS330-DISK1.json",
+      "sha256": "1194245c71407b872ba987f489a93dfab6e031bbfe1d5e1d48c8727976fcac71"
+    },
+    {
+      "name": "MS-DOS 3.30 disk 2",
+      "drive": "fda",
+      "format": "pcjs",
+      "url": "https://diskettes.pcjs.org/pcx86/sys/dos/microsoft/3.30/MSDOS330-DISK2.json",
+      "sha256": "f624572441e708db13aaa07a4d4227db751e6a14c54927d537e6bc63b8eda9ed"
+    }
+  ],
+  "winme": [
+    {
+      "name": "Windows Me startup floppy",
+      "drive": "fda",
+      "url": "https://www.allbootdisks.com/disk_images/WindowsME.img",
+      "sha256": "82dcef4c8ceedba54e8e6428d8e43a811b2a8bee06184167e03b676755575f46"
+    },
+    {
+      "name": "Windows Me installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/ms-winme-nfr-gold/Windows%20Me.iso",
+      "sha256": "d661de14ba6143916fceaf2d9778c72662de4e83f0f9ea6baaa6674124a483b9"
+    }
+  ],
+  "winnt-40": [
+    {
+      "name": "Windows NT 4.0 Workstation installation CD (Czech)",
+      "drive": "cdrom",
+      "format": "mode1-cd",
+      "member": "1998-04_X03-66388_X03-66388_NTWKS40CSSL/image/NTWKS40CSSL.mdf",
+      "url": "https://archive.org/download/X03-66388/1998-04_X03-66388_X03-66388_NTWKS40CSSL.7z",
+      "sha256": "104481227423faaebf24e76e6f104d3ca0084b0efa056b57509556a10e777784"
+    }
+  ],
+  "geos": [
+    {
+      "name": "GeoWorks Ensemble 2.0 disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/disk-1_202302/Geoworks%20GEOS%20Ensemble%202.0%20%283.5%29.7z",
+      "sha256": "d59451af8e9eb7c67fba805778bd6d9ba9e1bdad3bb1b441c401183b56ff55cb",
+      "member": "Geoworks GEOS Ensemble 2.0 (3.5)/Disk1.img"
+    },
+    {
+      "name": "GeoWorks Ensemble 2.0 disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/disk-1_202302/Geoworks%20GEOS%20Ensemble%202.0%20%283.5%29.7z",
+      "sha256": "d59451af8e9eb7c67fba805778bd6d9ba9e1bdad3bb1b441c401183b56ff55cb",
+      "member": "Geoworks GEOS Ensemble 2.0 (3.5)/Disk2.img"
+    },
+    {
+      "name": "GeoWorks Ensemble 2.0 disk 3",
+      "drive": "fda",
+      "url": "https://archive.org/download/disk-1_202302/Geoworks%20GEOS%20Ensemble%202.0%20%283.5%29.7z",
+      "sha256": "d59451af8e9eb7c67fba805778bd6d9ba9e1bdad3bb1b441c401183b56ff55cb",
+      "member": "Geoworks GEOS Ensemble 2.0 (3.5)/Disk3.img"
+    },
+    {
+      "name": "GeoWorks Ensemble 2.0 disk 4",
+      "drive": "fda",
+      "url": "https://archive.org/download/disk-1_202302/Geoworks%20GEOS%20Ensemble%202.0%20%283.5%29.7z",
+      "sha256": "d59451af8e9eb7c67fba805778bd6d9ba9e1bdad3bb1b441c401183b56ff55cb",
+      "member": "Geoworks GEOS Ensemble 2.0 (3.5)/Disk4.img"
+    },
+    {
+      "name": "GeoWorks Ensemble 2.0 disk 5",
+      "drive": "fda",
+      "url": "https://archive.org/download/disk-1_202302/Geoworks%20GEOS%20Ensemble%202.0%20%283.5%29.7z",
+      "sha256": "d59451af8e9eb7c67fba805778bd6d9ba9e1bdad3bb1b441c401183b56ff55cb",
+      "member": "Geoworks GEOS Ensemble 2.0 (3.5)/Disk5.img"
     }
   ]
 }

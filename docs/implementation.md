@@ -14,9 +14,9 @@ The catalog and styles are implemented in `src/`. The [Stitch catalog design](ht
 | Milestone | Completion condition |
 | --- | --- |
 | DOS starter collection | Verify the official floppy boots and an installed FreeDOS IDE master survives browser save and reload. |
-| Windows installations | The private collection has early Windows and Windows 95 IDE masters. Validate each later retail installer or master and keep 9x and NT setup procedures separate. |
+| Windows installations | Early Windows and Windows 95 have IDE masters. Windows 98 SE, Me, NT 3.1, NT 4.0, and 2000 reach their startup or setup menus in v86. Complete future masters using separate 9x and NT setup procedures. |
 | OS/2 and earliest IBM PC | PCem is optional on private deployments. The IBM AT debugger profile reached the OS/2 Program Selector. Finish validating the Warp installers and each early PC boot. Preserve the 86Box master and guest configuration for future imports. |
-| Software collection | The searchable local library has VisiCalc, WordStar, dBASE II, Excel, and Word for Windows disk images. Add remaining editions and validate representative installs. |
+| Software collection | The searchable local library has VisiCalc, Lotus 1-2-3 Release 2, WordStar, dBASE II, Turbo Pascal 5.5, Excel, Word, Office 97, and SmartSuite media. Add remaining editions and validate representative installs. |
 | Larger guest transfer | Shared FAT16 Saved HD and a read-only Library CD cover larger transfers in v86. PCem preserves session writes through disk export. Earlier guests can use floppy images. |
 
 A Sharp X68000 exhibit would need a separate 68000 emulator and software profile. It is outside the IBM-compatible collection currently implemented.

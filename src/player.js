@@ -171,6 +171,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench) {
                     screen_container: screen,
                     boot_order: bootOrders[order],
                     acpi: false,
+                    cpuid_level: exhibit.cpuid,
                     autostart: false,
                     disable_mouse: false,
                 });

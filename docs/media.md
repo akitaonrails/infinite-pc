@@ -43,6 +43,7 @@ python3 scripts/media.py \
   --runtime "$root/web/private/runtime" \
   --media "$root/web/private/media" \
   --builder-master "$root/images/hdd/doom-486dx2-66/freedos" \
+  --builder-master "$root/images/hdd/amstrad-pc1512/gem" \
   --manifest deploy/archival-media.json --workbench
 python3 scripts/pcem.py --roms "$root/roms" --runtime "$root/web/private/runtime"
 ```
@@ -82,7 +83,7 @@ python3 scripts/media.py \
   --builder-master "$root/images/hdd/doom-486dx2-66/freedos"
 ```
 
-That FreeDOS raw IDE master reaches the v86 guest. For other OSes, import a verified `disk.img` as an `hda` entry. Test boot, clean shutdown, and save/reload before offering it in a deployment. An 86Box boot check alone establishes compatibility with the 86Box target's drivers, BIOS geometry, and HAL.
+The FreeDOS and GEM masters produced by the builder both boot in v86. Repeat `--builder-master` for finished builds whose OS ID matches an exhibit, or import a verified `disk.img` as an `hda` entry. Test boot, clean shutdown, and save/reload before offering it in a deployment. An 86Box boot check alone establishes compatibility with the 86Box target's drivers, BIOS geometry, and HAL.
 
 | Guest | Suggested approach |
 | --- | --- |

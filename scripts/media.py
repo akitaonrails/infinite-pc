@@ -180,6 +180,29 @@ def decode_pcjs_floppy(source, destination):
             raise ValueError(f"{source}: disk size mismatch")
 
 
+def decode_mode1_cd(source, destination):
+    sync = b"\x00" + b"\xff" * 10 + b"\x00"
+    size = source.stat().st_size
+    with source.open("rb") as image:
+        for stride in (2448, 2352):
+            image.seek(16 * stride)
+            descriptor = image.read(16 + 2048)
+            if size % stride == 0 and descriptor.startswith(sync) and descriptor[15:23] == b"\x01\x01CD001\x01":
+                break
+        else:
+            raise ValueError(f"{source}: expected a Mode 1 data CD with an ISO 9660 descriptor")
+        blocks = struct.unpack_from("<I", descriptor, 16 + 80)[0]
+        if not 16 < blocks <= size // stride:
+            raise ValueError(f"{source}: invalid ISO volume length")
+        image.seek(0)
+        with destination.open("wb") as output:
+            for index in range(blocks):
+                sector = image.read(stride)
+                if not sector.startswith(sync) or sector[15] != 1:
+                    raise ValueError(f"{source}: sector {index} is not Mode 1 data")
+                output.write(sector[16:16 + 2048])
+
+
 def external_entry(media, exhibit, spec, base, cache):
     if not isinstance(spec, dict) or spec.get("drive") not in {"hda", "fda", "fdb", "cdrom"}:
         raise ValueError(f"{exhibit}: specify hda, fda, fdb or cdrom")
@@ -226,6 +249,12 @@ def external_entry(media, exhibit, spec, base, cache):
             shutil.copyfile(source, tree / name)
             subprocess.run(["xorriso", "-as", "mkisofs", "-iso-level", "1", "-o", wrapped, tree], check=True)
             source = wrapped
+        if spec.get("format") == "mode1-cd":
+            if spec["drive"] != "cdrom":
+                raise ValueError("Mode 1 conversion expects a CD-ROM entry")
+            converted = scratch / "media.iso"
+            decode_mode1_cd(source, converted)
+            source = converted
         if spec.get("format") == "pcjs":
             if spec["drive"] not in {"fda", "fdb"}:
                 raise ValueError("PCjs conversion expects a floppy entry")
@@ -312,15 +341,18 @@ def main():
     parser.add_argument("--manifest", type=Path, action="append", default=[], help="Additional private media manifest (repeatable)")
     parser.add_argument("--workbench", action="store_true", help="Build the shared FAT16 disk and Library CD")
     parser.add_argument("--library-dir", type=Path, help="Add an operator-curated directory to the Library CD")
-    parser.add_argument("--builder-master", type=Path, help="Finished 86Box builder directory for FreeDOS")
+    parser.add_argument("--builder-master", type=Path, action="append", default=[],
+                        help="Finished 86Box builder directory whose OS matches an exhibit (repeatable)")
     args = parser.parse_args()
     collection = defaults(args.media, args.runtime, args.cache)
-    if args.builder_master:
-        build = json.loads((args.builder_master / "build.json").read_text())
-        if build["os"] != "freedos":
-            parser.error("--builder-master expects a finished FreeDOS build")
-        collection["freedos"].insert(0, add_media(args.media, args.builder_master / "disk.img",
-                                                  f"Installed FreeDOS · {build['preset']}", "hda"))
+    for master in args.builder_master:
+        build = json.loads((master / "build.json").read_text())
+        exhibit = build["os"]
+        if exhibit not in CATALOG:
+            parser.error(f"No exhibit matches the 86Box build OS {exhibit!r}")
+        title = CATALOG[exhibit]["name"]
+        collection.setdefault(exhibit, []).insert(0, add_media(args.media, master / "disk.img",
+                                                               f"Installed {title} · {build['preset']}", "hda"))
     for manifest in args.manifest:
         config = json.loads(manifest.read_text())
         for exhibit, entries in config.items():
