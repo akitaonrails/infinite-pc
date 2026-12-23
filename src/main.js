@@ -323,6 +323,7 @@ async function player(exhibit) {
     const installerBase = installer && exhibit.id === 'geos' ? media['msdos-330']?.find(item => item.drive === 'hda') : undefined;
     const installed = owned.some(item => item.drive === 'hda');
     const systemDisks = owned.filter(item => item.drive === 'hda' && libraryLink(item));
+    const dosCDDrive = systemDisks[0]?.dosDevices ? 'E:' : installed && exhibit.id === 'freedos' ? 'D:' : '';
     const hasInstaller = owned.some(item => ['fda', 'cdrom'].includes(item.drive));
     const installerOnly = desktopFirst && !installer && !installed && hasInstaller;
     const libraryEntries = library.filter(item => isCustom || suggested.some(software => software.source === item.software));
@@ -368,7 +369,7 @@ async function player(exhibit) {
     const about = drawer('Machine details', `${isCustom ? '' : `<span class="status ${kind}">${label}</span>`}
         <p>${escape(exhibit.description || 'Configure an x86 PC and boot it from your own media.')}</p>
         ${profile(exhibit)}
-        ${systemDisks[0]?.dosDevices ? '<p>The prepared DOS disk loads a PS/2 mouse driver and mounts the Library CD as E:.</p>' : ''}
+        ${dosCDDrive && workbench.libraryCD ? `<p>The prepared DOS disk loads a PS/2 mouse driver. The Library CD starts in ${dosCDDrive} when using the default disk configuration.</p>` : ''}
         ${exhibit.source ? `<a href="${hostname + exhibit.source}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
     const pcemNetwork = Boolean(alternate.url) && ['os2-13', 'os2-warp3', 'os2-warp4'].includes(exhibit.id);
     const network = canBoot || pcemNetwork ? drawer('Network', `

@@ -129,6 +129,8 @@ Add `msdos330.img` as an `hda` entry under `msdos-330` in the private manifest. 
 
 Run `python3 scripts/dos-devices.py BASE.img PREPARED.img --cache "$root/web/downloads"` on the installed MS-DOS 3.30 or 6.22 disk. The script downloads pinned CuteMouse, XCDROM, and SHSUCDX packages, then adds their startup commands to a copy of the disk.
 
+Use `--expand-622` on the original MS-DOS 6.22 master to make a 63 MiB FAT16 disk with room for applications. This option requires dosfstools and QEMU. It runs DOS 6.22’s own `SYS` command in a local VM and copies the original installation.
+
 Register both copies under the same exhibit ID. Put the prepared disk first and set `"dosDevices": true` on that entry. Keep the original disk and its original digest as a second entry so users can select it in **Boot options → System disk** and reopen their saved changes. List the prepared-disk manifest before the archived collection manifest.
 
 Prepare the collection with `--workbench` to mount the Library CD on startup. In DOS, run `DIR E:` to check the CD. Click the guest screen to capture the mouse and press Esc to release it. QEMM is available as an optional installer for compatible guests.

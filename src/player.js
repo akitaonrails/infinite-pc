@@ -264,7 +264,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             const bootFloppy = attachInstallerMedia && entries.find(item => item.drive === 'fda');
             const floppy = selected.fda?.size ? localImage(selected.fda, 'fda')
                 : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
-            const bundledCD = master?.dosDevices && !selected.hda?.size && selected.boot !== 'cdrom'
+            const mountLibrary = master && (master.dosDevices || exhibit.id === 'freedos');
+            const bundledCD = mountLibrary && !selected.hda?.size && selected.boot !== 'cdrom'
                 ? workbench.libraryCD
                 : attachInstallerMedia && entries.find(item => item.drive === 'cdrom');
             const cd = selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
