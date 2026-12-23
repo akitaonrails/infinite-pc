@@ -544,6 +544,20 @@
       "software": "norton-ghost/2001",
       "url": "https://archive.org/download/nortonghost_202606/NORTONGHOST.ISO",
       "sha256": "90945dc6595dab85570acbd2515f129c7fac80c61512fae7a76b586e09b3f5d5"
+    },
+    {
+      "name": "QEMM 97 CD",
+      "software": "qemm/9x",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/qemm-97/QEMM97_902.iso",
+      "sha256": "fe731c40171ecd0ca49e9047477ccede25f84d2f2a312790b3c069a515f4bfc4"
+    },
+    {
+      "name": "Norton Utilities 2001 CD",
+      "software": "norton-utilities/for-win-2001",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/symantec-norton-utilities-2001/symantec-norton-utilities-2001.iso",
+      "sha256": "004e77969263885a598859723f26118a80f45d15dcf8d6e2ba7fb1c17503a0e0"
     }
   ],
   "win95": [
