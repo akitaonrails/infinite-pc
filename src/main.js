@@ -309,7 +309,9 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const optical = boot && exhibit.id !== 'chicago-58s' ? (exhibit.id === 'os2-warp3' ? workbench.libraryCD : undefined)
         : installCD;
     const pciNetwork = ['winme', 'os2-warp4'].includes(exhibit.id) && boot?.network === 'dhcp';
-    const profile = refresh ? 'os2-1302' : pciNetwork ? `${exhibit.id}-pci` : exhibit.id;
+    const solarisNetwork = exhibit.id === 'solaris-26' && boot?.network === 'dhcp';
+    const profile = refresh ? 'os2-1302' : pciNetwork ? `${exhibit.id}-pci`
+        : solarisNetwork ? 'solaris-26-ne2000' : exhibit.id;
     const params = new URLSearchParams({ system: `${runtime}profiles/${profile}.json` });
     const disk = boot || media.blank?.[refresh ? 504 : exhibit.disk];
     for (const [name, item] of [['disk', disk], ['fd', floppy], ['cd', optical]]) {
@@ -436,7 +438,7 @@ async function player(exhibit) {
         ${chicagoSetup && installerBase ? '<p>At the DOS prompt, enter <code>E:</code> and then <code>DOSSETUP</code>. If Setup asks for <code>_MSNET.INF</code>, select <strong>Skip</strong> and continue without a network adapter.</p>' : ''}
         ${dosCDDrive && libraryCD ? `<p>The prepared DOS disk loads a PS/2 mouse driver. The Library CD starts in ${dosCDDrive} when using the default disk configuration.</p>` : ''}
         ${exhibit.source || exhibit.url ? `<a href="${escape(archiveSource(exhibit))}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
-    const pcemNetwork = Boolean(alternate.url) && ['os2-13', 'os2-warp3', 'os2-warp4', 'winme'].includes(exhibit.id);
+    const pcemNetwork = Boolean(alternate.url) && (alternate.network || ['os2-13', 'os2-warp3', 'os2-warp4', 'winme'].includes(exhibit.id));
     const defaultNetwork = canBoot ? !installer && systemDisks[0]?.network : alternate.network;
     const adapter = pcemNetwork && !alternate.pciNetwork ? 'NE2000 (I/O 300h, IRQ 10)'
         : 'Realtek RTL8029 (NE2000-compatible PCI)';

@@ -354,4 +354,8 @@ Prepare the Warp 4 FAT16 installation with `python3 scripts/os2-network.py /path
 
 On NetBSD 4.0.1, add `dhclient=YES` and `dhclient_flags=ne1` to `/etc/rc.conf`. On FreeBSD 3.5.1, use `ifconfig_ed1=DHCP` in the same file. Boot each updated disk without installation media, check the DHCP address, then publish the master with the DHCP flag.
 
+### Solaris 2.6
+
+Use `solaris-26-ne2000.json` to boot a copy of the Solaris disk. Add `name="nei" parent="isa" reg=1,768,31 interrupts=10;` to `/kernel/drv/nei.conf` to bind the existing driver to the PCem NE2000 card. Run `drvconfig -i nei`, `devlinks`, `ifconfig nei0 plumb`, and `ifconfig nei0 dhcp start`. Create empty `/etc/hostname.nei0` and `/etc/dhcp.nei0` files, shut down with `init 0`, and boot the exported disk again. Check `ifconfig nei0` for the assigned address. [Solaris DHCP documentation](https://docs.oracle.com/cd/E19504-01/802-5753/6i9g71m72/index.html).
+
 Run `node --test scripts/test-dhcp.mjs` after changing the browser DHCP service. For an end-to-end check, boot Windows Me and MS-DOS 6.22 in separate tabs of the same browser profile and ping the Windows Me address from DOS.
