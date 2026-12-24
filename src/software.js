@@ -47,8 +47,9 @@ export const software = [
     { name: 'FreeDOS packages', families: ['DOS'], years: [2025, 2025], kind: 'Floppy', source: 'freedos-floppy', url: 'https://www.freedos.org/download/', note: 'Editors, tools, and applications from the FreeDOS distribution.' },
 ];
 
-export function softwareFor(exhibit, titles = software) {
+export function softwareFor(exhibit, titles = software, network) {
     return titles.filter(item => item.families.includes(exhibit.family)
+        && (!item.requiresNetwork || item.requiresNetwork === network)
         && (item.alsoOn?.includes(exhibit.id) || (exhibit.year >= item.years[0] && exhibit.year <= item.years[1])));
 }
 

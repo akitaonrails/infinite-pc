@@ -1,0 +1,24 @@
+{
+  "libraryTitles": [
+    {
+      "name": "Terminate 5.0",
+      "families": ["DOS"],
+      "years": [1987, 2025],
+      "requiresNetwork": "mtcp",
+      "kind": "CD",
+      "source": "terminate/50",
+      "note": "Shareware modem terminal. Mount the installer CD and run INSTALL.EXE from that drive. Setup defaults to C:\\TER500."
+    }
+  ],
+  "library": [
+    {
+      "software": "terminate/50",
+      "name": "Terminate 5.0 · Installer",
+      "drive": "cdrom",
+      "file": "terminate/terminate-50.7z",
+      "member": "Terminate 5.0 (3.5)/disk1.img",
+      "wrap": "iso-fat",
+      "sha256": "f20b88636b8b6484d5edac0c785f6e2e8788ff1f1721c844d892b75c9aada287"
+    }
+  ]
+}

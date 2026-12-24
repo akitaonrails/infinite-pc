@@ -448,6 +448,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 const signInBytes = bootCache?.includesSignIn && readCompressedMedia(bootCache.url, resolveMedia);
                 const startupState = await stateBytes || undefined;
                 const bootBytes = signInBytes || (!startupState && bootCache && readCompressedMedia(bootCache.url, resolveMedia));
+                const modem = exhibit.family === 'DOS' && originDisk?.network === 'mtcp' ? {
+                    uart: 0,
+                    phonebook: { 1: 'wss://bbs.bottomlessabyss.net/websocket' },
+                } : undefined;
                 emulator = new V86({
                     wasm_path: wasm,
                     bios: { url: '/runtime/seabios.bin' },
@@ -464,6 +468,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     boot_order: bootOrders[order],
                     acpi: false,
                     cpuid_level: exhibit.cpuid,
+                    modem,
                     autostart: false,
                     disable_mouse: false,
                 });
@@ -491,6 +496,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     text('Resuming saved session…');
                     const state = checkpoint.state instanceof Blob ? await checkpoint.state.arrayBuffer() : checkpoint.state;
                     await emulator.restore_state(state);
+                    if (modem) emulator.serial_set_carrier_detect(modem.uart, false);
                 }
                 emulator.keyboard_set_enabled(false);
                 emulator.mouse_set_enabled(false);

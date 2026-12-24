@@ -24,7 +24,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 
 async function loadMedia() {
     // Versioned catalogs extend an existing media release without replacing its index.
-    for (const index of ['/media/index-os2-browser-v3.json', '/media/index-os2-browser-v2.json',
+    for (const index of ['/media/index-dos-terminate-v1.json', '/media/index-os2-browser-v3.json', '/media/index-os2-browser-v2.json',
         '/media/index-windows-fast-v4.json', '/media/index-windows-fast-v3.json', '/media/index-windows-fast-v2.json', '/media/index-windows-fast-v1.json',
         '/media/index-windows-clean-v1.json', '/media/index-win98-desktop-v1.json',
         '/media/index-win98-clean-v1.json', '/media/index-dos-office-v1.json', '/media/index.json']) {
@@ -52,6 +52,7 @@ function libraryLink(entry) {
 }
 
 const exhibitPath = exhibit => `/${exhibit.year}/${exhibit.id}`;
+const exhibitNetwork = exhibit => media[exhibit.id]?.find(item => item.drive === 'hda')?.network;
 const mark = '<span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>';
 const familyInitials = { DOS: 'C:\\>', Windows: '▦', 'Windows NT': 'NT', 'OS/2': 'OS', Linux: 'Linux', Unix: 'UNIX', Other: 'PC' };
 
@@ -484,7 +485,7 @@ async function player(exhibit) {
     const isCustom = exhibit === custom;
     const dosTools = workbench.dosLibraryCDs?.[exhibit.id];
     const libraryCD = dosTools || workbench.libraryCD;
-    const suggested = softwareFor(exhibit, titles);
+    const suggested = softwareFor(exhibit, titles, exhibitNetwork(exhibit));
     const owned = media[exhibit.id] || [];
     const desktopFirst = Boolean(exhibit.desktopFirst);
     const installer = desktopFirst && new URLSearchParams(location.search).get('install') === '1';
@@ -640,7 +641,7 @@ async function player(exhibit) {
 
 function libraryCard(item) {
     const images = library.filter(entry => entry.software === item.source && libraryLink(entry));
-    const exhibits = catalog.filter(exhibit => softwareFor(exhibit, [item]).length && state(exhibit)[1] === 'ready');
+    const exhibits = catalog.filter(exhibit => softwareFor(exhibit, [item], exhibitNetwork(exhibit)).length && state(exhibit)[1] === 'ready');
     return `<article class="software-card">
         <div>
             <span class="card-year">${escape(softwareLabel(item))} / ${escape(item.families.join(', '))}</span>

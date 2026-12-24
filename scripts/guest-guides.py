@@ -5,9 +5,11 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import tempfile
+from zipfile import ZipFile
 
 from media import CATALOG, checksum
 
@@ -89,11 +91,15 @@ LINUX_FILES = {
 }
 
 
-def guide(exhibit):
+def guide(exhibit, bbs=False):
     heading = f"Infinite PC / {CATALOG[exhibit]['name']}"
     if exhibit in DOS:
         lines = [heading, "-" * len(heading), "", *DOS[exhibit]]
         lines += ["", "Open Software library to find period programs and games."]
+        if bbs:
+            lines += [r"Install Terminate to C:\TER500 from the Software library CD.",
+                      r"Run C:\BBS.BAT. Use COM1 and dial ATDT1 for Bottomless Abyss.",
+                      "Save the install on your personal C: disk before leaving."]
         if exhibit not in {"pcdos-100", "pcdos-200", "msdos-4-beta"}:
             lines.append(r"Read this again with TYPE C:\README.TXT.")
     elif exhibit in LINUX_FILES:
@@ -154,7 +160,7 @@ def partition(path, drive):
     raise ValueError(f"{path}: expected a bootable primary partition")
 
 
-def fat_write(exhibit, image, media, folder):
+def fat_write(exhibit, image, media, folder, bbs_tools=None):
     kind, start, _ = partition(image, media["drive"])
     if start and kind not in FAT_TYPES:
         raise ValueError(f"{exhibit}: expected a FAT partition")
@@ -172,11 +178,36 @@ def fat_write(exhibit, image, media, folder):
             raise ValueError(f"{exhibit}: failed to verify {target}")
 
     readme = folder / "README.TXT"
-    readme.write_bytes(guide(exhibit))
+    readme.write_bytes(guide(exhibit, bbs=bool(bbs_tools)))
     for target in FAT_FILES.get(exhibit, ("README.TXT",)):
         put(readme, target)
     if exhibit not in DOS:
         return
+
+    if bbs_tools:
+        if exhibit == "freedos":
+            config_name = "FDCONFIG.SYS"
+            country = rb"!COUNTRY=044,437,C:\FREEDOS\BIN\COUNTRY.SYS"
+        else:
+            config_name = "CONFIG.SYS"
+            country = rb"COUNTRY=044,437,C:\DOS\COUNTRY.SYS"
+        config = fat("mtype", "::" + config_name).splitlines()
+        config = [line for line in config if not re.match(rb"\s*!?COUNTRY\s*=", line, re.I)]
+        if not any(re.match(rb"\s*!?FILES\s*=", line, re.I) for line in config):
+            config.append(b"FILES=30")
+        config_file = folder / config_name
+        config_file.write_bytes(b"\r\n".join([country, *config]) + b"\r\n")
+        put(config_file, config_name)
+        fat("mmd", "::BBS")
+        for path in bbs_tools:
+            put(path, f"BBS/{path.name}")
+        batch = folder / "BBS.BAT"
+        batch.write_bytes(
+            b"@ECHO OFF\r\nIF NOT EXIST C:\\TER500\\TERMINAT.EXE GOTO MISSING\r\n"
+            b"C:\r\nCD \\TER500\r\nC:\\BBS\\SLOWDOWN /MHZ8088:20 TERMINAT.EXE\r\n"
+            b"GOTO END\r\n:MISSING\r\nECHO Install Terminate to C:\\TER500 from the Software library.\r\n:END\r\n"
+        )
+        put(batch, batch.name)
 
     name = "FDAUTO.BAT" if exhibit == "freedos" else "AUTOEXEC.BAT"
     if exhibit in {"pcdos-100", "pcdos-200", "msdos-4-beta"}:
@@ -236,7 +267,7 @@ def native_write(exhibit, image, media, folder):
     ], check=True)
 
 
-def prepare(source, output, exhibits):
+def prepare(source, output, exhibits, slowdown=None):
     source, output = source.resolve(), output.resolve()
     if source == output or source in output.parents:
         raise ValueError("Choose a staging media directory outside the source tree")
@@ -250,7 +281,8 @@ def prepare(source, output, exhibits):
 
     for exhibit in exhibits:
         entries = index[exhibit]
-        entries[:] = [entry for entry in entries if not entry["name"].endswith(" (with quick start)")]
+        suffix = " (with BBS guide)" if slowdown else " (with quick start)"
+        entries[:] = [entry for entry in entries if not entry["name"].endswith(suffix)]
         drive = "fda" if exhibit in FLOPPY_ONLY else "hda"
         position = next(i for i, entry in enumerate(entries) if entry["drive"] == drive)
         entry = entries[position]
@@ -262,13 +294,22 @@ def prepare(source, output, exhibits):
             if exhibit in LINUX_FILES or exhibit in NTFS_FILES:
                 native_write(exhibit, image, entry, folder)
             else:
-                fat_write(exhibit, image, entry, folder)
+                bbs_tools = []
+                if slowdown:
+                    if entry.get("network") != "mtcp":
+                        raise ValueError(f"{exhibit}: the BBS guide requires the mTCP master")
+                    with ZipFile(slowdown) as archive:
+                        for member in ("BIN/SLOWDOWN.COM", "DOC/SLOWDOWN/SLOWDOWN.DOC"):
+                            tool = folder / Path(member).name
+                            tool.write_bytes(archive.read(member))
+                            bbs_tools.append(tool)
+                fat_write(exhibit, image, entry, folder, bbs_tools)
             digest = checksum(image)
             name = digest + ".img"
             target = objects / name
             if not target.exists():
                 os.replace(image, target)
-        updated = {**entry, "name": entry["name"] + " (with quick start)",
+        updated = {**entry, "name": entry["name"].removesuffix(" (with quick start)") + suffix,
                    "url": f"/media/objects/{name}", "sha256": digest}
         entries[position:position] = [updated] if updated["sha256"] != entry["sha256"] else []
         print(f"{exhibit}: {name}", flush=True)
@@ -281,10 +322,15 @@ def main():
     parser.add_argument("output", type=Path, help="New staging directory on the same filesystem as source")
     supported = sorted(DOS.keys() | FAT_FILES.keys() | NTFS_FILES.keys() | LINUX_FILES.keys())
     parser.add_argument("exhibit", nargs="*", help="Exhibit IDs. Omit to prepare all supported guests.")
+    parser.add_argument("--bbs-slowdown", type=Path, help="Pinned FreeDOS SLOWDOWN package for the BBS guide")
     args = parser.parse_args()
     if invalid := set(args.exhibit) - set(supported):
         parser.error(f"unsupported exhibit(s): {', '.join(sorted(invalid))}")
-    prepare(args.source, args.output, list(dict.fromkeys(args.exhibit)) or supported)
+    if args.bbs_slowdown and (not args.exhibit
+            or set(args.exhibit) - {"msdos-330", "msdos-622", "freedos"}
+            or checksum(args.bbs_slowdown) != "48d169b2ccde74a272502a4772b93b5a51872c298d63bbc749a6f2ed835d129f"):
+        parser.error("Use the pinned SLOWDOWN archive with the networked DOS exhibits")
+    prepare(args.source, args.output, list(dict.fromkeys(args.exhibit)) or supported, args.bbs_slowdown)
 
 
 if __name__ == "__main__":

@@ -324,7 +324,7 @@ def external_entry(media, exhibit, spec, base, cache):
                 else:
                     subprocess.run(["7z", "x", "-so", "-spd", "--", source, member], stdout=data, check=True)
             source = extracted
-        if spec.get("wrap") in {"iso", "iso-zip"}:
+        if spec.get("wrap") in {"iso", "iso-zip", "iso-fat"}:
             if spec["drive"] != "cdrom":
                 raise ValueError("ISO wrapping requires a CD-ROM entry")
             tree = scratch / "content"
@@ -343,6 +343,8 @@ def external_entry(media, exhibit, spec, base, cache):
                             target.parent.mkdir(parents=True, exist_ok=True)
                             with target.open("xb") as output:
                                 copy_zip_member(archive, item, output)
+            elif spec["wrap"] == "iso-fat":
+                subprocess.run(["mcopy", "-s", "-i", source, "::*", tree], check=True)
             else:
                 name = Path(spec["filename"]).name
                 if not name or name in {".", ".."}:

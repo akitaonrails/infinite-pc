@@ -20,6 +20,7 @@ Use [the example manifest](../deploy/examples/private-media.json) as a template.
 - For download sources that permit automation, use `url` for the direct HTTPS file and provide its `sha256`. Downloads are verified and cached. Interrupted downloads resume when the source supports byte ranges.
 - WinWorld's [robots.txt](https://winworldpc.com/robots.txt) disallows automated requests under its download path. Obtain the chosen archive through the release page and save it in `downloads/<release>/`. Add one manifest entry per floppy or CD. The remaining extraction, hashing, and staging steps are scripted.
 - Add `member` for a specific file in a ZIP or 7z archive. Specify an exact member name. To package a loose executable into a mountable CD, use `wrap: "iso"` and a DOS-compatible `filename`. This requires `xorriso`.
+- Use `wrap: "iso-fat"` to copy the files from a FAT floppy image onto a CD. This requires mtools and xorriso.
 - Use `wrap: "floppy-360k"` and an 8.3 `filename` to stage a small DOS utility on a FAT12 floppy. This requires dosfstools and mtools.
 - Use `wrap: "floppy-1440k-zip"` for a flat ZIP with DOS 8.3 names. Use `exclude` to omit redundant files and `replaceText` to set a plain-text configuration file’s guest paths. The Print Shop entry shows both options.
 - Set `format` to a `qemu-img` input format such as `vpc` for VHD or `qcow2` to convert a non-raw hard disk during import.
@@ -46,6 +47,30 @@ python3 scripts/media.py --cache "$root/downloads" --media "$root/private/media"
 ```
 
 Run this against the active index for your deployment. If you serve a versioned index such as `index-os2-browser-v3.json`, merge into a staging copy and publish the new ISO before its index. On Warp 3 or Warp 4, mount the CD from the **Software library** drawer. Copy the installer to a writable directory on `C:` and run `INSTALL.EXE` there. The included `READ.ME` lists the TCP/IP versions required for browsing.
+
+### Add Terminate for networked DOS
+
+Save the [WinWorld Terminate 5.0 archive](https://winworldpc.com/download/46c2bec3-9547-18c3-9a11-c3a4e284a2ef) as `downloads/terminate/terminate-50.7z`. The manifest verifies the download and copies the original installer files onto a mountable CD. The Software Library offers the CD to DOS exhibits whose default disk has `network: "mtcp"`.
+
+```sh
+root=/mnt/infinite-pc-storage/infinite-pc/web
+cp deploy/examples/dos-terminate-media.json "$root/downloads/dos-terminate-media.json"
+python3 scripts/media.py --cache "$root/downloads" --media "$root/private/media" \
+  --update-index --manifest "$root/downloads/dos-terminate-media.json"
+```
+
+For a versioned release, start from a staging copy of the active index and publish the resulting ISO before the new index.
+
+After staging the CD, download the [FreeDOS SLOWDOWN package](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/latest/tools/slowdown.zip) to `downloads/terminate/slowdown.zip`. Use the active index as `index.json` in the source media directory for this command.
+
+```sh
+python3 scripts/guest-guides.py "$root/private/media" "$root/dos-bbs-staging" \
+  --bbs-slowdown "$root/downloads/terminate/slowdown.zip" msdos-330 msdos-622 freedos
+```
+
+This adds the DOS configuration and startup wrapper needed by Terminate. Previous master disks remain selectable in **Boot options** so users can return to their existing personal disks. Publish the new disk objects before the updated index.
+
+In the guest, mount Terminate from **Software library** and run `E:\INSTALL.EXE` in MS-DOS or `D:\INSTALL.EXE` in FreeDOS unless you attached another hard disk. If FreeDOS reports that the drive is unready after a disc swap, choose **Retry**. Accept the default folder `C:\TER500`, select **Small** for the basic terminal, and run `C:\BBS.BAT`. In the first-run setup, autodetect the modem and choose COM1. Once the terminal opens, type `ATDT1` and press Enter. This dials [The Bottomless Abyss](https://bbs.bottomlessabyss.net/connect/) over the BBS operator’s secure WebSocket endpoint. The browser modem supports WebSocket endpoints, so a Telnet-only board needs a WebSocket relay.
 
 ## Stage the classic games collection
 
@@ -251,7 +276,7 @@ Pass `--workbench` to the media provisioner. It uses `mkfs.fat` from dosfstools 
 
 Saved HD is a second IDE drive on compatible v86 exhibits. Its copy-on-write data stays in IndexedDB under this site's origin and is shared across exhibits on the same browser. It has its own save and export controls. The machine's boot disk retains its separate storage. Only one tab can open the shared drive at a time when Web Locks are available.
 
-The software library searches the title metadata and can filter for local media. The same private manifest can add custom `libraryTitles` entries. Each uses the fields `source`, `name`, `families`, `years`, `kind`, and `note`. The identifier in `source` must match the `software` value on its disk entries under `library`. Use a two-year compatibility range and an optional HTTPS `url` for the archive page.
+The software library searches the title metadata and can filter for local media. The same private manifest can add custom `libraryTitles` entries. Each uses the fields `source`, `name`, `families`, `years`, `kind`, and `note`. The identifier in `source` must match the `software` value on its disk entries under `library`. Use a two-year compatibility range and an optional HTTPS `url` for the archive page. An optional `requiresNetwork` value limits exhibit links and drawer availability to default disks with that `network` value.
 
 [FreeDOS 1.4 package repository](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/index.html).
 
