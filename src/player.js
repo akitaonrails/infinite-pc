@@ -38,6 +38,18 @@ function foundImage(entry) {
     return image;
 }
 
+async function readStartupState(url) {
+    if (!url || !globalThis.DecompressionStream) return undefined;
+    try {
+        const response = await fetch(mediaUrl(url), { signal: AbortSignal.timeout(15000) });
+        if (!response.ok) return undefined;
+        const state = response.body.pipeThrough(new DecompressionStream('gzip'));
+        return { buffer: await new Response(state).arrayBuffer() };
+    } catch {
+        return undefined;
+    }
+}
+
 async function mediaBuffer(entry) {
     const response = await fetch(foundImage(entry).url);
     if (!response.ok) throw new Error(`Could not load ${entry.name}.`);
@@ -347,6 +359,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     ? (selected.fda?.size ? 'fda' : selected.cdrom?.size ? 'cdrom'
                         : saved || selected.hda?.size || master || installerBase ? 'hda' : floppy ? 'fda' : 'cdrom')
                     : selected.boot;
+                const ram = Number(sessionSettings?.ram || selected.ram || exhibit.ram);
+                const freshDefault = !saved && !checkpoint && !hdb && !floppy && !cd
+                    && !selected.hda?.size && selected.boot === 'auto' && ram === exhibit.ram;
+                const startupState = freshDefault ? await readStartupState(master?.startupState) : undefined;
                 emulator = new V86({
                     wasm_path: wasm,
                     bios: { url: '/runtime/seabios.bin' },
@@ -356,7 +372,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     fda: floppy,
                     fdb: checkpoint?.fdb && { buffer: checkpoint.fdb.buffer },
                     cdrom: cd,
-                    memory_size: Number(sessionSettings?.ram || selected.ram || exhibit.ram) * MIB,
+                    initial_state: startupState,
+                    memory_size: ram * MIB,
                     vga_memory_size: exhibit.video * MIB,
                     screen_container: screen,
                     boot_order: bootOrders[order],
@@ -377,7 +394,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 emulator.add_listener('screen-set-size', fit);
                 applyMonitorSettings();
                 if (saved && persistentDisk?.set_state) persistentDisk.set_state(saved);
-                else if (originDisk?.startupDiskBlocks && persistentDisk?.set_state) {
+                else if (!startupState && originDisk?.startupDiskBlocks && persistentDisk?.set_state) {
                     const blocks = originDisk.startupDiskBlocks.map(([index, hex]) =>
                         [index, Uint8Array.from(hex.match(/../g), byte => Number.parseInt(byte, 16))]);
                     persistentDisk.set_state([blocks]);

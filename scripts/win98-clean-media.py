@@ -4,11 +4,12 @@
 import argparse
 import json
 from pathlib import Path
+import shutil
 import struct
 import subprocess
 from tempfile import TemporaryDirectory
 
-from media import atomic_write
+from media import atomic_write, checksum
 
 
 V86_BLOCK = 256
@@ -68,17 +69,30 @@ def main():
     parser.add_argument("--media", type=Path, required=True)
     parser.add_argument("--index", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--desktop-state", type=Path, help="Gzip snapshot captured from this catalog's default disk")
+    parser.add_argument("--disk-sha256", help="Default disk hash reported when capturing the snapshot")
     args = parser.parse_args()
     catalog = json.loads(args.index.read_text())
-    for entry in catalog["win98se"]:
-        if entry["drive"] != "hda":
-            continue
-        blocks = clean_blocks(args.media / Path(entry["url"]).relative_to("/media"))
-        if blocks:
-            entry["startupDiskBlocks"] = blocks
-        if entry["size"] % READ_CHUNK == 0:
-            entry["readChunkSize"] = READ_CHUNK
-        print(f'{entry["name"]}: {len(blocks)} repaired blocks')
+    disks = [entry for entry in catalog["win98se"] if entry["drive"] == "hda"]
+    if args.desktop_state:
+        master = disks[0]
+        if master["sha256"] != args.disk_sha256 or not master.get("startupDiskBlocks"):
+            parser.error("The snapshot must match the default disk in a clean catalog.")
+        filename = f"{checksum(args.desktop_state)}.state.gz"
+        with args.desktop_state.open("rb") as source:
+            if source.read(2) != b"\x1f\x8b":
+                parser.error("The desktop state must be gzip compressed.")
+            source.seek(0)
+            atomic_write(args.media / "objects" / filename, lambda output: shutil.copyfileobj(source, output))
+        master["startupState"] = f"/media/objects/{filename}"
+    else:
+        for entry in disks:
+            blocks = clean_blocks(args.media / Path(entry["url"]).relative_to("/media"))
+            if blocks:
+                entry["startupDiskBlocks"] = blocks
+            if entry["size"] % READ_CHUNK == 0:
+                entry["readChunkSize"] = READ_CHUNK
+            print(f'{entry["name"]}: {len(blocks)} repaired blocks')
     atomic_write(args.output, lambda output: output.write(json.dumps(catalog, indent=2).encode()))
 
 

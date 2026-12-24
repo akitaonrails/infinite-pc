@@ -107,6 +107,18 @@ The catalog also accepts `media/index-dos-office-v1.json` for an existing deploy
 
 Run `scripts/win98-clean-media.py` against a prepared catalog to check its Windows 98 FAT16 partitions with `fsck.fat` and publish `index-win98-clean-v1.json`. Pass `--media` for the directory containing `objects/`, `--index` for the existing catalog, and `--output` for the new index. The script stores the small repair as startup blocks for fresh sessions and sets 256 KiB reads on aligned disks. Use Windows **Start → Shut Down** for a clean shutdown, or **Infinite PC → Home** to suspend a running v86 session.
 
+To start fresh Windows 98 sessions on the desktop, use Chromium, Tesseract, and the Playwright setup from the [compatibility audit](compatibility-audit.md#reproduce). Capture the snapshot from the prepared media root and pass the reported master hash to the provisioner:
+
+```sh
+node scripts/capture-win98-state.mjs "$root/private" /tmp/win98-desktop.state.gz
+python3 scripts/win98-clean-media.py --media "$root/private/media" \
+  --index "$root/private/media/index-win98-clean-v1.json" \
+  --output "$root/private/media/index-win98-desktop-v1.json" \
+  --desktop-state /tmp/win98-desktop.state.gz --disk-sha256 "$master_sha256"
+```
+
+Regenerate the snapshot after changing the default disk, firmware, emulator version, or machine profile. Upload the referenced snapshot object before the versioned index. Existing personal disks and suspended sessions use their own state.
+
 The OS/2 debugger exhibit uses a 4 MiB IBM AT. Its prepared floppy runs without a swap file and opens the original Program Selector. The archive retains the original disk with its hard-disk swap path. [PCjs release notes](https://www.pcjs.org/software/pcx86/sys/os2/misc/88286/)
 
 PCem starts from the staged disk. On supported installed exhibits, a guest shutdown saves the personal disk overlay in the browser and returns to the catalog. The next power-on restores those changes. In an installer session, select **Export session** under **PCem tools** after shutting down. The export writes the machine profile, CMOS, and merged disk images to a folder using a browser that supports directory selection.
