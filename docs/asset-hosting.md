@@ -1,6 +1,6 @@
 # Configure media and runtime hosting
 
-The app reads one media index at `/media/index.json`. Its entries keep relative paths such as `/media/objects/<hash>.img`, so the same index works from an Nginx volume or an S3-backed HTTPS release. The browser fetches disk ranges directly from the selected media origin. Firmware and the PCem iframe stay on the site's `/runtime/` path, including when a proxy fetches that path from a separate origin.
+The app reads one media index at `/media/index.json`. Its entries keep relative paths such as `/media/objects/<hash>.img`, so the same index works from an Nginx volume or an S3-backed HTTPS release. The browser fetches disk ranges directly from the selected media origin. Firmware and the PCem iframe stay on the site's `/runtime/` path, including when a proxy fetches that path from a separate origin. Run `scripts/pcem.py` again when updating an installed PCem runtime. Its `index-fast.html` launcher uses the supplied ROM set and fetches it in parallel before starting the core. The site also supports releases with the original launcher.
 
 ## Settings
 

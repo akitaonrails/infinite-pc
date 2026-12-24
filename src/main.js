@@ -307,6 +307,8 @@ function signInHint(exhibit, bootingInstalledDisk) {
 
 async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const runtime = '/runtime/pcem/';
+    const fastStart = fetch(runtime + 'index-fast.html', { method: 'HEAD' })
+        .then(response => response.ok).catch(() => false);
     let profiles;
     try {
         const response = await fetch(runtime + 'index.json');
@@ -340,7 +342,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
         if (asset) params.set(name, asset);
     }
     if (exhibit.id === 'os2-13' && !refresh && !libraryLink(boot)) params.set('disk', runtime + 'profiles/at-type-2.img');
-    const url = runtime + 'index.html?' + params;
+    const url = `${runtime}${await fastStart ? 'index-fast.html' : 'index.html'}?${params}`;
     if (!params.has('fd') && !params.has('cd') && !libraryLink(boot)) {
         return { html: `<p class="notice">Add boot media to this exhibit in <a href="${escape(url + '&autostart=0')}">PCem setup</a>.</p>` };
     }

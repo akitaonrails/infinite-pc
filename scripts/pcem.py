@@ -46,6 +46,30 @@ PROFILES = {
 WEB_FILES = ("index.html", "coi-sw.js", "css", "js", "pcem")
 
 
+def prepare_fast_start(destination):
+    """Add a launcher that stages the pinned firmware before the core scans it."""
+    html = (destination / "index.html").read_text(encoding="utf-8")
+    script = '<script src="js/main.js" type="module"></script>'
+    import_map = '<script type="importmap">{"imports":{"./js/emulator.js":"./js/emulator-fast.js"}}</script>'
+    emulator = (destination / "js/emulator.js").read_text(encoding="utf-8")
+    start = "    this.Module = await window.createPCem(moduleConfig);"
+    if html.count(script) != 1 or emulator.count(start) != 1:
+        raise ValueError("The pinned PCem startup code changed. Update the firmware preloader integration.")
+    sizes = json.dumps({name: size for name, (_, size) in ROMS.items()})
+    boot = (
+        "    onProgress?.('Loading machine firmware…', 65);\n"
+        f"    Object.assign(moduleConfig, await preloadRoms({sizes}));\n"
+        "    onProgress?.('Starting core…', 85);\n" + start
+    )
+    emulator = "import { preloadRoms } from './rom-preload.js';\n" + emulator.replace(start, boot)
+    preloader = ROOT / "deploy/pcem-rom-preload.js"
+    atomic_write(destination / "js/rom-preload.js", lambda handle: handle.write(preloader.read_bytes()))
+    atomic_write(destination / "js/emulator-fast.js", lambda handle: handle.write(emulator.encode()))
+    # Publish the discoverable entry point after its modules are in place.
+    launcher = html.replace(script, f"{import_map}\n{script}")
+    atomic_write(destination / "index-fast.html", lambda handle: handle.write(launcher.encode()))
+
+
 def git(*args, cwd):
     return subprocess.check_output(["git", *args], cwd=cwd).strip().decode()
 
@@ -193,6 +217,7 @@ def prepare(checkout, runtime, roms):
             atomic_write(destination / "profiles" / f"{exhibit}-{name}.json",
                          lambda handle: handle.write(json.dumps(network_profile, indent=2).encode()))
     atomic_write(destination / "index.json", lambda handle: handle.write(json.dumps(list(PROFILES)).encode()))
+    prepare_fast_start(destination)
     print(f"Prepared PCem {REVISION[:8]} with {len(PROFILES)} profiles at {destination}")
 
 

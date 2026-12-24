@@ -2,6 +2,12 @@ import { download } from './storage.js';
 
 export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAudio, applyMouseSpeed, disk, guestDocument }) {
     const crt = root.querySelector('.crt');
+    const scanlines = document.createElement('canvas');
+    scanlines.className = 'crt-scanline-raster';
+    scanlines.width = 1;
+    scanlines.height = 0;
+    scanlines.setAttribute('aria-hidden', 'true');
+    crt.querySelector('.guest-screen').append(scanlines);
     const menu = root.querySelector('.crt-menu');
     const trigger = menu.querySelector('summary');
     const settings = crt.querySelector('.monitor-settings');
@@ -141,13 +147,27 @@ export function fitDisplay(width, height, maxWidth, maxHeight, integer) {
 }
 
 export function setScanlineRaster(screen, width, height, rows) {
-    const pitch = rows > 0 ? height / rows : 0;
-    const devicePitch = pitch * (window.devicePixelRatio || 1);
-    // Individual lines fade when the output is too small to avoid moiré.
-    const opacity = .18 * Math.min(1, Math.max(0, devicePitch - 1));
-    screen.style.setProperty('--crt-raster-size', `${width}px ${height}px`);
-    screen.style.setProperty('--crt-scanline-pitch', `${pitch || 1}px`);
-    screen.style.setProperty('--crt-scanline-opacity', opacity);
+    const canvas = screen.querySelector('.crt-scanline-raster');
+    const pixels = Math.round(height * (window.devicePixelRatio || 1));
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    if (canvas.height === pixels && Number(canvas.dataset.rows) === rows) return;
+    canvas.height = pixels;
+    canvas.dataset.rows = rows;
+    const pitch = rows > 0 ? pixels / rows : 0;
+    if (pitch <= 2) return;
+
+    const context = canvas.getContext('2d');
+    const raster = context.createImageData(1, pixels);
+    const strength = .14 * Math.min(1, (pitch - 2) * 3);
+    const step = Math.PI / pitch;
+    // Average the scanline wave over each physical pixel to avoid brightness bands at fractional zoom.
+    const coverage = Math.sin(step) / step;
+    for (let y = 0; y < pixels; y++) {
+        const wave = Math.cos((2 * y + 1) * step) * coverage;
+        raster.data[y * 4 + 3] = Math.round(255 * strength * (1 + wave) / 2);
+    }
+    context.putImageData(raster, 0, 0);
 }
 
 export function diskActivity(root) {

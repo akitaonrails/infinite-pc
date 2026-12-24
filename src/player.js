@@ -235,7 +235,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     }
 
     function fit() {
-        const display = [...screen.children].find(child => getComputedStyle(child).display !== 'none');
+        const display = [...screen.children].find(child => !child.classList.contains('crt-scanline-raster')
+            && getComputedStyle(child).display !== 'none');
         if (!display) return;
         const edge = parseFloat(getComputedStyle(screen).paddingLeft) * 2;
         if (display instanceof HTMLCanvasElement) {
@@ -267,7 +268,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     settingsObserver.observe(root.querySelector('.crt'), { attributes: true, attributeFilter: ['data-scaling'] });
     new MutationObserver(fit).observe(screen.querySelector('canvas'), { attributeFilter: ['width', 'height'] });
     observer.observe(screen);
-    for (const child of screen.children) observer.observe(child);
+    for (const child of screen.querySelectorAll(':scope > div, :scope > canvas:not(.crt-scanline-raster)')) observer.observe(child);
 
     async function takeLock(diskKey) {
         if (!navigator.locks) return;
