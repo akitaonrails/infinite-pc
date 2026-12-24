@@ -6,6 +6,6 @@ const configuredBase = config?.mediaBaseUrl ?? import.meta.env.VITE_MEDIA_BASE_U
 const base = configuredBase ? new URL(configuredBase) : null;
 
 export function mediaUrl(path) {
-    if (!/^\/media\/(?:index\.json|objects\/[a-z0-9][a-z0-9.-]*)$/.test(path ?? '')) return '';
+    if (!/^\/media\/(?:index(?:-[a-z0-9-]+)?\.json|objects\/[a-z0-9][a-z0-9.-]*)$/.test(path ?? '')) return '';
     return base ? new URL(path.slice(1), base).href : path;
 }

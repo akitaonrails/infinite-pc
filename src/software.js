@@ -1,10 +1,10 @@
 export const software = [
     { name: 'VisiCalc for IBM PC', families: ['DOS'], years: [1981, 1987], kind: 'Floppy', source: 'visicalc/11', url: 'https://www.pcjs.org/software/pcx86/app/other/visicalc/1981/', note: 'The spreadsheet available when the IBM PC debuted in 1981.' },
-    { name: 'WordStar 3.30', families: ['DOS'], years: [1983, 1988], kind: 'Floppy', source: 'wordstar', note: 'A widely used word processor with a distinctive keyboard command set.' },
-    { name: 'dBASE II 2.4', families: ['DOS'], years: [1983, 1987], kind: 'Floppy', source: 'dbase/ii', url: 'https://www.pcjs.org/software/pcx86/app/other/dbase2/2.4/', note: 'A programmable database for early IBM PCs, with tutorial and sample files.' },
+    { name: 'WordStar 3.30', families: ['DOS'], years: [1983, 1988], alsoOn: ['pcdos-100'], preferredDisk: 1, kind: 'Floppy', source: 'wordstar', url: 'https://winworldpc.com/product/wordstar/330', note: 'Mount Disk 2 (Program) and run WS from that drive. Disk 1 contains WINSTALL for configuring a working copy.' },
+    { name: 'Lotus 1-2-3 Release 1A', families: ['DOS'], years: [1983, 1990], kind: 'Floppy', source: 'lotus-1-2-3/1x', note: 'Mount the 320 KB System disk on a PC DOS 2.00 or later machine, then switch to that drive and run 123.' },
+    { name: 'dBASE II 2.4', families: ['DOS'], years: [1983, 1987], alsoOn: ['pcdos-100'], kind: 'Floppy', source: 'dbase/ii', url: 'https://www.pcjs.org/software/pcx86/app/other/dbase2/2.4/', note: 'Mount the Program disk and run DBASE. Press Enter to skip the date prompt. Demo and tutorial disks are included.' },
     { name: 'dBASE III Plus', families: ['DOS'], years: [1986, 1993], kind: 'Floppy', source: 'dbase', note: 'A database and programming environment used by PC businesses.' },
-    { name: 'Lotus 1-2-3 1.x', families: ['DOS'], years: [1983, 1990], kind: 'Floppy', source: 'lotus-1-2-3/1x', note: 'The spreadsheet that helped establish the IBM PC in offices.' },
-    { name: 'Lotus 1-2-3 Release 2', families: ['DOS'], years: [1983, 1994], kind: 'Floppy', source: 'lotus-1-2-3/2x', url: 'https://archive.org/details/Lotus1-2-3Release2', note: 'The 1985 generation of Lotus’s spreadsheet, with five preserved floppy images.' },
+    { name: 'Lotus 1-2-3 Release 2', families: ['DOS'], years: [1985, 1994], kind: 'Floppy', source: 'lotus-1-2-3/2x', url: 'https://archive.org/details/Lotus1-2-3Release2', note: 'The 1985 generation of Lotus’s spreadsheet, with five preserved floppy images.' },
     { name: 'WordPerfect 5.1', families: ['DOS'], years: [1989, 1995], kind: 'Floppy', source: 'wordperfect/5x-dos', note: 'A benchmark for keyboard-driven word processing.' },
     { name: 'Microsoft Word 5.5 for DOS', families: ['DOS'], years: [1990, 1995], kind: 'CD', source: 'microsoft-word/55-dos', url: 'https://winworldpc.com/product/microsoft-word/5x-dos', note: 'The CD contains Microsoft’s self-extracting DOS package. Copy it to a writable directory before running it. DOS needs a CD-ROM driver.' },
     { name: 'Borland Turbo Pascal 5.5', families: ['DOS'], years: [1987, 1995], kind: 'Floppy', source: 'turbo-pascal', note: 'An integrated compiler and editor for DOS.' },
@@ -49,7 +49,7 @@ export const software = [
 
 export function softwareFor(exhibit, titles = software) {
     return titles.filter(item => item.families.includes(exhibit.family)
-        && exhibit.year >= item.years[0] && exhibit.year <= item.years[1]);
+        && (item.alsoOn?.includes(exhibit.id) || (exhibit.year >= item.years[0] && exhibit.year <= item.years[1])));
 }
 
 export async function mountSoftwareDisk(button, entries, mount) {

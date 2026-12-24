@@ -88,6 +88,21 @@ The PCem provisioner writes model-specific CMOS alongside the profiles. The Warp
 
 The PC DOS 1.00 and 2.00 exhibits boot prepared copies of the original system floppies. Their `AUTOEXEC.BAT` skips the startup date and time prompts. The archived originals remain selectable in the floppy drawer. The media provisioner creates the copies from the same pinned PCjs images with mtools.
 
+### Add the early DOS office disks
+
+The archived collection includes WordStar 3.30 and dBASE II 2.4 on 160 KB floppies. The Lotus 1-2-3 1A set adds a 320 KB System, Utility, PrintGraph, and Tutorial disk for PC DOS 2.00 and later. Use the [WinWorld Lotus 1A archive](https://winworldpc.com/download/48c3abc3-8ec3-a318-c39a-11c3a4e284a2) for the auxiliary disks and the runnable [PCjs System disk](https://www.pcjs.org/software/pcx86/app/lotus/123/1a/) pinned by the manifest.
+
+Save the WinWorld archive as `lotus-123-1a-winworld.7z` in the download cache. Copy `deploy/examples/early-dos-media.json` to that directory and import it into a prepared collection:
+
+```sh
+root=/mnt/infinite-pc-storage/infinite-pc/web
+cp deploy/examples/early-dos-media.json "$root/downloads/early-dos-media.json"
+python3 scripts/media.py --cache "$root/downloads" --media "$root/private/media" \
+  --update-index --manifest "$root/downloads/early-dos-media.json"
+```
+
+The catalog also accepts `media/index-dos-office-v1.json` for an existing deployment that uses immutable releases. Publish its referenced objects before adding the versioned index. Use a fresh release prefix when changing an existing published index again.
+
 The OS/2 debugger exhibit uses a 4 MiB IBM AT. Its prepared floppy runs without a swap file and opens the original Program Selector. The archive retains the original disk with its hard-disk swap path. [PCjs release notes](https://www.pcjs.org/software/pcx86/sys/os2/misc/88286/)
 
 PCem starts from the staged disk. On supported installed exhibits, a guest shutdown saves the personal disk overlay in the browser and returns to the catalog. The next power-on restores those changes. In an installer session, select **Export session** under **PCem tools** after shutting down. The export writes the machine profile, CMOS, and merged disk images to a folder using a browser that supports directory selection.

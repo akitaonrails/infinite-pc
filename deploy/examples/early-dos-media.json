@@ -1,0 +1,36 @@
+{
+  "library": [
+    {
+      "software": "lotus-1-2-3/1x",
+      "name": "Lotus 1-2-3 1A · System",
+      "drive": "fda",
+      "format": "pcjs",
+      "url": "https://miscdisks.pcjs.org/pcx86/app/lotus/123/1a/123-1A-DISK1-SYSTEM-PATCHED.json",
+      "sha256": "7feff676d31527a5b5abc75a76896a152a76be8b4555324a3182b852ca6b7935"
+    },
+    {
+      "software": "lotus-1-2-3/1x",
+      "name": "Lotus 1-2-3 1A · Utility",
+      "drive": "fda",
+      "file": "lotus-123-1a-winworld.7z",
+      "member": "Lotus 1-2-3 1.0a (5.25)/Utils.img",
+      "sha256": "c2098c693b97351ef1ef5f2f3d393b7e7a6be3f15e4d6ca672d6cf285f6d7d70"
+    },
+    {
+      "software": "lotus-1-2-3/1x",
+      "name": "Lotus 1-2-3 1A · PrintGraph",
+      "drive": "fda",
+      "file": "lotus-123-1a-winworld.7z",
+      "member": "Lotus 1-2-3 1.0a (5.25)/PrintGraph.img",
+      "sha256": "c2098c693b97351ef1ef5f2f3d393b7e7a6be3f15e4d6ca672d6cf285f6d7d70"
+    },
+    {
+      "software": "lotus-1-2-3/1x",
+      "name": "Lotus 1-2-3 1A · Tutorial",
+      "drive": "fda",
+      "file": "lotus-123-1a-winworld.7z",
+      "member": "Lotus 1-2-3 1.0a (5.25)/Tutorial.img",
+      "sha256": "c2098c693b97351ef1ef5f2f3d393b7e7a6be3f15e4d6ca672d6cf285f6d7d70"
+    }
+  ]
+}

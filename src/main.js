@@ -23,10 +23,13 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 })[char]);
 
 async function loadMedia() {
-    try {
-        const response = await fetch(mediaUrl('/media/index.json'));
-        return response.ok ? await response.json() : {};
-    } catch { return {}; }
+    // The DOS collection extends the published index without replacing it on the CDN.
+    for (const index of ['/media/index-dos-office-v1.json', '/media/index.json']) {
+        const contents = await fetch(mediaUrl(index))
+            .then(response => response.ok ? response.json() : null).catch(() => null);
+        if (contents) return contents;
+    }
+    return {};
 }
 
 const previewIndex = location.pathname === '/' ? fetch('/runtime/previews/index.json')
@@ -133,7 +136,7 @@ function softwareLabel(item) {
     return item.gameYear ? `${item.gameYear} / Game / ${item.kind}` : item.kind;
 }
 
-function softwareCard(item, entries, drives) {
+function softwareCard(item, entries, drives, defaultFloppy = 'fda') {
     const available = library.filter(media => media.software === item.source);
     const disks = available.filter(media => drives.includes(media.drive) && entries.includes(media));
     const floppies = disks.some(media => media.drive === 'fda' || media.drive === 'fdb');
@@ -142,9 +145,9 @@ function softwareCard(item, entries, drives) {
         <p>${escape(item.note)}</p></div>
         <div>${disks.length ? `<div class="software-mount">
             <label>Disk <select data-software-image data-runtime disabled>
-                ${disks.map(media => `<option value="${entries.indexOf(media)}">${escape(media.name)}</option>`).join('')}
+                ${disks.map((media, index) => `<option value="${entries.indexOf(media)}"${index === item.preferredDisk ? ' selected' : ''}>${escape(media.name)}</option>`).join('')}
             </select></label>
-            ${floppies ? '<label>Floppy drive <select data-software-drive data-runtime disabled><option value="fda">A:</option><option value="fdb">B:</option></select></label>' : ''}
+            ${floppies ? `<label>Floppy drive <select data-software-drive data-runtime disabled><option value="fda">A:</option><option value="fdb"${defaultFloppy === 'fdb' ? ' selected' : ''}>B:</option></select></label>` : ''}
             <div class="media-buttons">
                 <button class="button small" type="button" data-runtime disabled data-action="mount-software">Mount disk</button>
                 ${disks.length > 1 ? '<button class="button small" type="button" data-runtime disabled data-action="mount-software-next" hidden>Mount next disk</button>' : ''}
@@ -477,9 +480,13 @@ async function player(exhibit) {
             <input type="search" placeholder="Search software…" autocomplete="off" aria-controls="drawer-software-results">
         </label>
         ${suggested.some(item => item.gameYear) ? '<label><input type="checkbox" data-games-only> Games only</label>' : ''}
-        <p>Mount the first disk and run the installer inside the guest. When asked for another disk, use <strong>Mount next disk</strong> or choose the requested disk by name.</p>
+        ${exhibit.family === 'DOS' && !exhibit.disk ? '<p>Mount program disks in <strong>B:</strong> and type <code>B:</code> at the DOS prompt. Keep the DOS disk in A:.</p>'
+            : '<p>Mount the first disk and run the installer inside the guest. When asked for another disk, use <strong>Mount next disk</strong> or choose the requested disk by name.</p>'}
+        ${exhibit.id === 'pcdos-100' ? '<p>For Lotus 1-2-3 and its 320 KB disks, open <a href="/1983/pcdos-200#software">IBM PC DOS 2.00</a>.</p>' : ''}
         ${canBoot || alternate.installed ? '<p>Keep your installation by saving the personal disk under <strong>Personal storage</strong>.</p>' : ''}
-        <div class="grid" id="drawer-software-results">${suggested.map(item => softwareCard(item, entries, canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || [])).join('')}</div>
+        <div class="grid" id="drawer-software-results">${suggested.map(item => softwareCard(item, entries,
+            canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || [],
+            exhibit.family === 'DOS' && !exhibit.disk ? 'fdb' : 'fda')).join('')}</div>
         <p aria-live="polite" data-software-empty></p>`,
         { id: 'software', open: location.hash === '#software' }) : '';
     const showMonitor = canBoot || alternate.url;

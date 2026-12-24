@@ -92,7 +92,7 @@ async function keyboard(page, target, steps) {
 }
 
 async function screenText(target, pcem, image, zoom = false) {
-    const canvas = pcem ? target.frameLocator('iframe').locator('#screen') : target.locator('canvas');
+    const canvas = pcem ? target.frameLocator('iframe').locator('#screen') : target.locator('canvas:not(.crt-scanline-raster)');
     if (!pcem && !await canvas.isVisible()) return target.locator(':scope > div').innerText();
     if (!await canvas.count()) return '';
     const png = await canvas.evaluate(element => element.toDataURL().split(',')[1]);
