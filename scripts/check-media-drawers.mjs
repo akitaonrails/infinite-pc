@@ -59,7 +59,7 @@ async function eject(page, card, drive) {
 
 try {
     const home = await browser.newPage();
-    await home.goto(base + '/');
+    await home.goto(base + '/catalog');
     await home.getByRole('searchbox', { name: 'Search operating systems' }).fill('MS-DOS 3.30');
     const monitor = home.getByRole('link', { name: 'Open MS-DOS 3.30', exact: true });
     await monitor.waitFor();

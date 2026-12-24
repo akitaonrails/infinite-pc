@@ -5,6 +5,8 @@ import { floppyDrawer, savedFloppyPicker } from './my-floppies.js';
 import { serveBrowserLan } from './network.js';
 import { mediaIndexPaths } from './media-catalog.js';
 import { mediaUrl } from './media-url.js';
+import { periods } from './periods.js';
+import { lastExhibit, rememberExhibit } from './last-exhibit.js';
 import { drawerIcon } from './icons.js';
 import { driveArt, mediaBin, mediaBinMarkup, mediaBins, mediaFace, mediaFormat } from './media-drawer.js';
 import './style.css';
@@ -12,12 +14,6 @@ import './media-drawer.css';
 
 const app = document.querySelector('#app');
 const hostname = 'https://winworldpc.com/product/';
-const periods = [
-    { id: '1980s', label: '1980s', title: 'The IBM PC era', start: 1980, end: 1989 },
-    { id: 'early-90s', label: '1990–94', title: 'The graphical desktop', start: 1990, end: 1994 },
-    { id: 'late-90s', label: '1995–99', title: 'The home PC goes mainstream', start: 1995, end: 1999 },
-    { id: '2000s', label: '2000+', title: 'The turn of the millennium and beyond', start: 2000, end: 2030 },
-];
 const custom = {
     id: 'custom', name: 'Custom PC', family: 'Custom', engine: 'v86', machine: 'Generic x86 PC',
     ram: 64, video: 8, disk: 128, boot: 'auto', note: 'Choose a bootable floppy, CD, or installed raw IDE disk.',
@@ -36,7 +32,7 @@ async function loadMedia() {
     return {};
 }
 
-const previewIndex = location.pathname === '/' ? fetch('/runtime/previews/index.json')
+const previewIndex = ['/', '/catalog'].includes(location.pathname.replace(/\/$/, '') || '/') ? fetch('/runtime/previews/index.json')
     .then(response => response.ok ? response.json() : []).catch(() => []) : [];
 const media = await loadMedia();
 const workbench = media.workbench || {};
@@ -56,14 +52,15 @@ function libraryLink(entry) {
 const exhibitPath = exhibit => `/${exhibit.year}/${exhibit.id}`;
 const exhibitNetwork = exhibit => media[exhibit.id]?.find(item => item.drive === 'hda')?.network;
 const mark = '<span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>';
+const navigation = [['/catalog', 'Catalog'], ['/library', 'Software'], ['/run', 'Custom PC'], ['/about', 'About']];
 const familyInitials = { DOS: 'C:\\>', Windows: '▦', 'Windows NT': 'NT', 'OS/2': 'OS', Linux: 'Linux', Unix: 'UNIX', Other: 'PC' };
 
 function layout(content, current = '') {
-    const nav = (href, name) => `<a href="${href}" ${current === name ? 'aria-current="page"' : ''}>${name}</a>`;
+    const nav = ([href, name]) => `<a href="${href}" ${current === name ? 'aria-current="page"' : ''}>${name}</a>`;
     app.innerHTML = `<a class="skip" href="#main">Skip to content</a>
         <header class="site-header"><div class="shell topbar">
             <a class="brand" href="/">${mark}<span>Infinite PC</span></a>
-            <nav aria-label="Main navigation">${nav('/', 'Catalog')}${nav('/library', 'Software')}${nav('/run', 'Custom PC')}${nav('/about', 'About')}</nav>
+            <nav aria-label="Main navigation">${navigation.map(nav).join('')}</nav>
         </div>
         <div class="site-notice"><p class="shell">Work in progress.
             <a href="https://github.com/akitaonrails/infinite-pc/issues">Share feedback or report a bug on GitHub</a>
@@ -83,14 +80,20 @@ function state(exhibit) {
     return ['Bring media', 'byo'];
 }
 
+function exhibitLink(exhibit) {
+    return exhibitPath(exhibit) + (state(exhibit)[1] === 'installer' ? '?install=1' : '');
+}
+
+function exhibitPreview(exhibit, previews) {
+    return exhibit.preview || (previews.has(exhibit.id) ? `/runtime/previews/${exhibit.id}.webp` : '');
+}
+
 function exhibitCard(exhibit, previews) {
-    const [, kind] = state(exhibit);
-    const path = exhibitPath(exhibit);
-    const setup = kind === 'installer';
+    const setup = state(exhibit)[1] === 'installer';
     const family = exhibit.family.toLowerCase().replace(/\W/g, '');
-    const preview = exhibit.preview || (previews.has(exhibit.id) ? `/runtime/previews/${exhibit.id}.webp` : '');
+    const preview = exhibitPreview(exhibit, previews);
     return `<article class="card">
-        <a href="${path}${setup ? '?install=1' : ''}" class="crt catalog-crt" aria-label="${setup ? 'Open setup for' : 'Open'} ${escape(exhibit.name)}">
+        <a href="${exhibitLink(exhibit)}" class="crt catalog-crt" aria-label="${setup ? 'Open setup for' : 'Open'} ${escape(exhibit.name)}">
             <div class="bezel"><div class="catalog-screen ${family}" aria-hidden="true">
                 ${preview
                     ? `<img src="${escape(preview)}" alt="" width="480" height="360" loading="lazy" decoding="async">`
@@ -155,6 +158,56 @@ function home(previews) {
         filter();
     });
     filter();
+}
+
+function timelineDetails(exhibit) {
+    const [label, kind] = state(exhibit);
+    return `<p>${escape(exhibit.description)}</p>
+        <dl><div><dt>Hardware</dt><dd>${escape(exhibit.machine)}</dd></div>
+        <div><dt>Family</dt><dd>${escape(exhibit.family)}</dd></div>
+        <div><dt>Guest RAM</dt><dd>${memoryLabel(exhibit.ram)}</dd></div>
+        <div><dt>Disk</dt><dd>${exhibit.disk ? `${exhibit.disk} MiB` : 'Floppy only'}</dd></div></dl>
+        <span class="status ${kind}">${label}</span>`;
+}
+
+async function timeline(previews) {
+    app.innerHTML = `<main id="main" class="timeline">
+        <div class="timeline-stage"><p class="timeline-message" role="status">Setting up the desk…</p></div>
+        <header class="timeline-top">
+            <a class="timeline-brand" href="/">${mark}<span>Infinite PC</span></a>
+            <nav aria-label="Main navigation">${navigation.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}</nav>
+            <div class="timeline-views" role="group" aria-label="View">
+                <button type="button" data-view="desk" aria-pressed="true">Desk</button>
+                <button type="button" data-view="shelf" aria-pressed="false">Shelf</button>
+            </div>
+            <p class="timeline-notice">Work in progress. <a href="https://github.com/akitaonrails/infinite-pc/issues">Share feedback or report a bug</a></p>
+        </header>
+        <section class="timeline-dock" aria-label="Timeline">
+            <div class="timeline-details" id="timeline-details" hidden></div>
+            <div class="timeline-title">
+                <h1 class="timeline-name" aria-live="polite"></h1>
+                <button type="button" class="timeline-more" aria-label="Machine details" aria-expanded="false" aria-controls="timeline-details">
+                    <svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" /><path d="M11 10v6M11 6v2" /></svg>
+                </button>
+            </div>
+            <p class="timeline-caption"><span class="timeline-hint"></span> <a class="timeline-open" href="/catalog"></a></p>
+            <div class="timeline-rail">
+                <div class="timeline-track"></div><div class="timeline-fill"></div><div class="timeline-ticks" aria-hidden="true"></div>
+                <span class="timeline-year" aria-hidden="true"></span><span class="timeline-tooltip" aria-hidden="true" hidden></span>
+                <input type="range" class="timeline-range" min="0" step="0.01" aria-label="Year">
+            </div>
+        </section></main>`;
+    const exhibits = catalog.map(exhibit => ({
+        ...exhibit, href: exhibitLink(exhibit), preview: exhibitPreview(exhibit, previews),
+        available: state(exhibit)[0] !== 'Private setup',
+    }));
+    try {
+        const { attachTimeline } = await import('./timeline/timeline.js');
+        await attachTimeline(app.querySelector('.timeline'), exhibits, { start: lastExhibit(), details: timelineDetails });
+    } catch {
+        // The catalog covers the same exhibits when the browser has no WebGL.
+        home(previews);
+    }
 }
 
 function softwareLabel(item) {
@@ -750,14 +803,28 @@ function about() {
         <p>Infinite PC takes inspiration from <a href="https://infinitemac.org/">Infinite Mac</a>.</p></section>`, 'About');
 }
 
+// The room is decoration, so the player works the same when it cannot be drawn.
+function room(exhibit) {
+    import('./timeline/backdrop.js').then(({ attachBackdrop }) => attachBackdrop(document.querySelector('#player'), exhibit)).catch(() => {});
+}
+
 const path = location.pathname.replace(/\/$/, '') || '/';
 const exhibit = catalog.find(item => exhibitPath(item) === path || (path === '/1994/chicago-58s' && item.id === 'chicago-58s'));
-if (path === '/') {
+if (path === '/' || path === '/catalog') {
     const ids = await previewIndex;
-    home(new Set(Array.isArray(ids) ? ids : []));
+    const previews = new Set(Array.isArray(ids) ? ids : []);
+    if (path === '/') await timeline(previews);
+    else home(previews);
 }
-else if (path === '/run') await player(custom);
+else if (path === '/run') {
+    await player(custom);
+    room({ ...custom, year: 1995 });
+}
 else if (path === '/library') softwarePage();
 else if (path === '/about') about();
-else if (exhibit) await player(exhibit);
-else layout('<div class="page-top"><h1>Exhibit not found</h1><a href="/">← Return to the catalog</a></div>');
+else if (exhibit) {
+    rememberExhibit(exhibit.id);
+    await player(exhibit);
+    room(exhibit);
+}
+else layout('<div class="page-top"><h1>Exhibit not found</h1><a href="/catalog">← Return to the catalog</a></div>');

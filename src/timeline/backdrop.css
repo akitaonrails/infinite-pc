@@ -1,0 +1,12 @@
+.exhibit-backdrop { position: fixed; inset: 0; width: 100%; height: 100%; animation: backdrop-enter .25s ease-out; }
+.on-desk #player {
+    --crt-padding: 0px;
+    --bezel-padding: 0px;
+    position: relative;
+    width: min(calc(100% - 24px), max(240px, calc((100dvh - var(--dock-height) - 220px - var(--sign-in-space, 0px)) * var(--guest-aspect))));
+}
+.on-desk .crt:not(:fullscreen), .on-desk .crt:not(:fullscreen) .bezel { border-color: transparent; background: none; box-shadow: none; }
+@keyframes backdrop-enter { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .exhibit-backdrop { animation: none; } }
+.dark-case .crt-bottom { color: var(--cream); }
+.on-desk .player-status { width: fit-content; margin-inline: auto; padding: 4px 12px; border-radius: 4px; background: var(--panel); color: var(--cream); }
