@@ -2,13 +2,13 @@
 
 Compared on 2026-12-24 against the active public CDN catalog and the NAS collection. The S3 archive verification covered every NAS installer object listed below, including bundled installation media.
 
-The NAS has **111 titles and 216 images**. The public catalog has **62 titles and 111 images**. The NAS archive has all **216** of its indexed installer objects in S3. The audit found and restored four missing Lotus 1-2-3 floppies, the OS/2 Netscape installer, and the Terminate installer.
+The NAS has **111 titles and 216 images**. The public catalog initially had **62 titles and 111 images**. The `index-software-library-v2.json` release promotes the other 105 installer images while retaining the reviewed OS images, ROMs, and startup snapshots. The NAS archive has all **216** of its indexed installer objects in S3. The audit found and restored four missing Lotus 1-2-3 floppies, the OS/2 Netscape installer, and the Terminate installer.
 
 The exhibit column records catalog assignments. It does not indicate that each installer completed inside each guest. Delphi 6 includes Windows 2000 in the prepared catalog code based on its [published system requirements](https://www.abox.com/documentos/delphi6.pdf#page=3).
 
-Among the historical titles requested earlier, IBM Works, Windows 95 Plus!, JBuilder 4 for Windows 2000, VisualAge for OS/2, Adobe Premiere, QuickTime, mIRC, Winamp, and ICQ have no mountable installer in these catalogs. Windows 2000 has Java 2 SDK 1.3.1 and SQL Server 2000 Personal Edition on the NAS and in private S3.
+Among the historical titles requested earlier, IBM Works, Windows 95 Plus!, JBuilder 4 for Windows 2000, VisualAge for OS/2, Adobe Premiere, QuickTime, mIRC, Winamp, and ICQ have no mountable installer in these catalogs. The promoted release includes Java 2 SDK 1.3.1 and SQL Server 2000 Personal Edition for Windows 2000.
 
-| Title | Assigned exhibits | NAS and S3 images | Public CDN images |
+| Title | Assigned exhibits | Promoted release and NAS images | Public CDN images before promotion |
 | --- | --- | ---: | ---: |
 | 3-D Ultra Pinball: Thrillride | win98se, winme, win2000 | 1 | 1 |
 | Adobe Photoshop 5.x | win98se, winme, win2000 | 1 | 0 |
