@@ -2,7 +2,7 @@ import { attachMyFloppies } from './my-floppies.js';
 import screenStyles from './pcem-screen.css?inline';
 import { attachMonitorMenu, diskActivity, fitDisplay, os2ShutdownScreen, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { openPCemDisk } from './pcem-disk.js';
-import { mountSoftwareDisk } from './software.js';
+import { mountSoftwareDisk, showMountedDisk } from './software.js';
 import { onCatalogReturn } from './workbench.js';
 import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
@@ -56,9 +56,8 @@ export function attachPCem(root, exhibit, config, entries) {
 
     const say = message => { status.textContent = message; };
     const enabled = value => controls.forEach(control => { control.disabled = !value; });
-    function showDisk(drive, name) {
-        const label = root.querySelector(`[data-mounted="${drive}"]`);
-        if (label) label.textContent = name || 'Empty';
+    function showDisk(drive, name, entry) {
+        showMountedDisk(root, entries, drive, name, entry, Boolean(pc));
     }
 
     function off(message) {
@@ -177,6 +176,10 @@ export function attachPCem(root, exhibit, config, entries) {
                     // the standalone PCem machine list and its saved profiles alone.
                     api.ui._persist = () => {};
                     enabled(true);
+                    for (const drive of ['fda', 'fdb', 'cdrom']) {
+                        const name = config.initial[drive];
+                        showDisk(drive, name, name && entries.find(item => item.drive === drive && item.name === name));
+                    }
                     floppies.refresh();
                     lamp.classList.add('lit');
                     power.disabled = false;
@@ -282,7 +285,7 @@ export function attachPCem(root, exhibit, config, entries) {
                 if (files.length) await ui._swapFloppyFile(slot, files[0], name);
                 else ui.setFloppy(slot, '');
             }
-            showDisk(drive, entry?.name || files[0]?.name);
+            showDisk(drive, entry?.name || files[0]?.name, entry);
         } catch (error) {
             name.textContent = previous;
             throw error;

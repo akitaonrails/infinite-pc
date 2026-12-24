@@ -3,7 +3,7 @@ import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk, machineStates } from './storage.js';
 import { transferFiles, transferFloppy } from './floppy.js';
-import { mountSoftwareDisk } from './software.js';
+import { mountSoftwareDisk, showMountedDisk } from './software.js';
 import { connectBrowserLan } from './network.js';
 import { attachMonitorMenu, diskActivity, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { onCatalogReturn } from './workbench.js';
@@ -316,8 +316,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         }
     }
 
-    function displayMounted(drive, name) {
-        root.querySelector(`[data-mounted="${drive}"]`).textContent = name || 'Empty';
+    function displayMounted(drive, name, entry) {
+        showMountedDisk(root, entries, drive, name, entry, Boolean(emulator));
     }
 
     function fit() {
@@ -531,9 +531,23 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 disconnectLan = connectBrowserLan(emulator.bus);
                 await emulator.run();
                 attachInput();
-                displayMounted('fda', selected.fda?.size ? selected.fda.name : floppy && bootFloppy?.name);
-                displayMounted('cdrom', selected.cdrom?.size ? selected.cdrom.name : bundledCD?.name);
-                if (checkpoint) ['fda', 'fdb', 'cdrom'].forEach((drive, index) => displayMounted(drive, checkpoint.names[index]));
+                const cdLetter = originDisk?.dosDevices ? 'E:'
+                    : exhibit.id === 'freedos' && originDisk ? (hdb ? 'E:' : 'D:') : '';
+                root.querySelector('[data-mounted="cdrom"]').previousElementSibling.textContent =
+                    cdLetter ? `CD-ROM (${cdLetter})` : 'CD-ROM';
+                if (checkpoint) {
+                    ['fda', 'fdb', 'cdrom'].forEach((drive, index) => {
+                        const name = checkpoint.names[index];
+                        const entry = entries.find(item => item.name === name
+                            && (drive === 'cdrom' ? item.drive === 'cdrom' : ['fda', 'fdb'].includes(item.drive)));
+                        displayMounted(drive, name === 'Empty' ? undefined : name, entry);
+                    });
+                } else {
+                    displayMounted('fda', selected.fda?.size ? selected.fda.name : floppy && bootFloppy?.name,
+                        !selected.fda?.size && floppy ? bootFloppy : undefined);
+                    displayMounted('cdrom', selected.cdrom?.size ? selected.cdrom.name : bundledCD?.name,
+                        !selected.cdrom?.size ? bundledCD : undefined);
+                }
                 root.querySelector('.power').classList.add('lit');
                 form.querySelector('fieldset').disabled = true;
                 if (powerButton) {
@@ -575,11 +589,11 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         });
     });
 
-    async function mount(drive, image, name) {
+    async function mount(drive, image, name, entry) {
         await floppies.detach(drive);
         await emulator[`set_${drive}`](image);
         if (drive === 'cdrom') mountedCD = image;
-        displayMounted(drive, name);
+        displayMounted(drive, name, entry);
         if (drive === 'fdb') root.querySelector('.transfer-files').replaceChildren();
         text(`${name} mounted.`);
     }
@@ -632,11 +646,11 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             } else if (command === 'mount') {
                 const entry = entries[Number(action.dataset.index)];
                 const image = entry.drive === 'cdrom' ? hostedImage(entry) : { buffer: await mediaBuffer(entry, resolveMedia) };
-                await mount(entry.drive, image, entry.name);
+                await mount(entry.drive, image, entry.name, entry);
             } else if (command === 'mount-software' || command === 'mount-software-next') {
                 await mountSoftwareDisk(action, entries, async (target, entry) => {
                     const image = target === 'cdrom' ? foundImage(entry) : { buffer: await mediaBuffer(entry) };
-                    await mount(target, image, entry.name);
+                    await mount(target, image, entry.name, entry);
                 });
             } else if (command === 'eject') {
                 await floppies.detach(drive);

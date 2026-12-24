@@ -173,7 +173,8 @@ function softwareCard(item, entries, drives, defaultFloppy = 'fda') {
             </select></label>
             ${floppies ? `<label>Floppy drive <select data-software-drive data-runtime disabled><option value="fda">A:</option><option value="fdb"${defaultFloppy === 'fdb' ? ' selected' : ''}>B:</option></select></label>` : ''}
             <div class="media-buttons">
-                <button class="button small" type="button" data-runtime disabled data-action="mount-software">Mount disk</button>
+                <button class="button small" type="button" data-runtime disabled data-action="mount-software">${floppies ? 'Mount disk' : 'Mount CD'}</button>
+                <button class="button small" type="button" data-open-drive hidden>Show in Disk drives</button>
                 ${disks.length > 1 ? '<button class="button small" type="button" data-runtime disabled data-action="mount-software-next" hidden>Mount next disk</button>' : ''}
             </div><p class="software-mount-status" aria-live="polite"></p>
         </div>` : available.length ? '<span class="status ready">In the media library</span>' : '<span class="status byo">Media pending</span>'}
@@ -198,15 +199,15 @@ function installerDisks(entries, owned) {
     </div>`;
 }
 
-function drives() {
+function drives(cdLetter) {
     return [
         ['fda', 'Floppy A:', '.img,.ima,.dsk'],
         ['fdb', 'Floppy B:', '.img,.ima,.dsk'],
-        ['cdrom', 'CD-ROM', '.iso'],
-    ].map(([drive, label, accept]) => `<div class="drive"><div><strong>${label}</strong><span data-mounted="${drive}">Empty</span></div>
+        ['cdrom', cdLetter ? `CD-ROM (${cdLetter})` : 'CD-ROM', '.iso'],
+    ].map(([drive, label, accept]) => `<div class="drive"><div><strong data-drive-label>${label}</strong><span data-mounted="${drive}" aria-live="polite">Empty</span></div>
         <div class="drive-actions">${savedFloppyPicker(drive)}<label class="file-label"><span class="sr-only">Mount local ${label} image</span><input type="file" accept="${accept}" data-mount="${drive}" data-runtime disabled></label>
-        <button class="button small" type="button" data-runtime disabled data-action="eject" data-drive="${drive}">Eject</button>
-        ${drive !== 'cdrom' ? `<button class="button small" type="button" data-runtime disabled data-action="export" data-drive="${drive}">Export image</button>` : ''}</div></div>`).join('');
+        <button class="button small" type="button" data-drive-media disabled data-action="eject" data-drive="${drive}">Eject</button>
+        ${drive !== 'cdrom' ? `<button class="button small" type="button" data-drive-media disabled data-action="export" data-drive="${drive}">Export image</button>` : ''}</div></div>`).join('');
 }
 
 function memoryLabel(size) {
@@ -430,7 +431,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     }
     const diskDrives = [['fda', 'Floppy A:', floppy], ['fdb', 'Floppy B:']];
     if (exhibit.id.startsWith('os2-warp') || owned.some(item => item.drive === 'cdrom')) {
-        diskDrives.push(['cdrom', 'CD-ROM', optical]);
+        diskDrives.push(['cdrom', boot && exhibit.id.startsWith('os2-warp') ? 'CD-ROM (D:)' : 'CD-ROM', optical]);
     }
     const floppyEntries = entries.filter(item => ['fda', 'fdb'].includes(item.drive) && libraryLink(item));
     const cdEntries = entries.filter(item => item.drive === 'cdrom' && libraryLink(item));
@@ -454,7 +455,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
             '<p>When the installer asks for Diskette 1, select it in Floppy A, then click the screen and press Enter.</p>' : ''}
         ${installer ? installerDisks(entries, setupDisks) : ''}
         ${diskDrives.map(([drive, label, initial]) => `<div class="drive" data-pcem-drive="${drive}">
-            <div><strong>${label}</strong><span data-mounted="${drive}">${initial ? escape(initial.name) : 'Empty'}</span></div>
+            <div><strong data-drive-label>${label}</strong><span data-mounted="${drive}" aria-live="polite">${initial ? escape(initial.name) : 'Empty'}</span></div>
             <div class="drive-actions">
                 <label class="sr-only" for="pcem-${drive}">Choose image for ${label}</label>
                 <select id="pcem-${drive}" data-runtime disabled>
@@ -465,7 +466,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
                 ${savedFloppyPicker(drive)}
                 <label class="file-label"><span class="sr-only">Open a local image for ${label}</span>
                     <input type="file" accept="${drive === 'cdrom' ? '.iso' : '.img,.ima,.dsk'}" data-runtime disabled></label>
-                <button class="button small" type="button" data-eject data-runtime disabled>Eject</button>
+                <button class="button small" type="button" data-eject data-drive-media disabled>Eject</button>
             </div></div>`).join('')}
     `, { id: 'disk-drives' });
     const storage = boot ? drawer('Personal storage', `<p>Changes are saved on guest shutdown. To save manually, first let the guest flush its files.</p>
@@ -515,9 +516,8 @@ async function player(exhibit) {
                 : installerBase ? 'Power on and run A:\\INSTALL from the DOS prompt.' : undefined)}
         ${signInHint(exhibit, installed && !installer)}
     </div>` : alternate.html;
-    const diskDrives = canBoot ? drawer('Disk drives', `${installer ? installerDisks(entries, owned) : ''}${drives()}
+    const diskDrives = canBoot ? drawer('Disk drives', `${installer ? installerDisks(entries, owned) : ''}${drives(dosCDDrive)}
         ${libraryCD ? `<h3>${escape(libraryCD.name)}</h3><button class="button small" data-runtime disabled data-action="library">Mount Library CD</button>` : ''}
-        ${dosTools ? '<p>At the DOS prompt, type <code>TYPE E:\\README.TXT</code> for programs and examples.</p>' : ''}
         ${entries.some(item => item.drive !== 'hda') ? `<h3>Available images</h3><div class="media-buttons">${entries.map((item, index) => item.drive === 'hda' ? '' :
             `<button class="button small" type="button" data-runtime disabled data-action="mount" data-index="${index}">${escape(item.name)}</button>`).join('')}</div>` : ''}`, { id: 'disk-drives' }) : '';
     const bootOptions = canBoot ? drawer('Boot options', `<form id="boot-options">

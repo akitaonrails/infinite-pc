@@ -26,6 +26,13 @@ export function attachDrawerDock(root) {
 
     dock.addEventListener('click', event => {
         if (event.target.closest('[data-close-drawer]')) closeDrawer(true);
+        const mounted = event.target.closest('[data-open-drive]');
+        if (mounted?.dataset.openDrive) {
+            const drives = dock.querySelector('#disk-drives');
+            drives.open = true;
+            drives.querySelector(`[data-mounted="${mounted.dataset.openDrive}"]`)
+                ?.closest('.drive').querySelector('[data-drive-media]').focus();
+        }
     });
     dock.addEventListener('keydown', event => {
         if (event.key !== 'Escape' || event.defaultPrevented || !openDrawer()) return;

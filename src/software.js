@@ -53,6 +53,40 @@ export function softwareFor(exhibit, titles = software, network) {
         && (item.alsoOn?.includes(exhibit.id) || (exhibit.year >= item.years[0] && exhibit.year <= item.years[1])));
 }
 
+export function showMountedDisk(root, entries, drive, name, entry, running) {
+    const label = root.querySelector(`[data-mounted="${drive}"]`);
+    if (!label) return;
+    label.textContent = name || 'Empty';
+    const index = entries.indexOf(entry);
+    label.dataset.mediaIndex = index === -1 ? '' : String(index);
+    for (const button of label.closest('.drive').querySelectorAll('[data-drive-media]')) {
+        button.disabled = !running || !name;
+    }
+    const mounted = [...root.querySelectorAll('[data-mounted][data-media-index]')];
+    for (const card of root.querySelectorAll('.software-mount')) {
+        const status = card.querySelector('[aria-live]');
+        const options = card.querySelector('[data-software-image]').options;
+        const matching = mounted.filter(slot => slot.dataset.mediaIndex !== ''
+            && [...options].some(option => option.value === slot.dataset.mediaIndex));
+        if (matching.length) {
+            const locations = matching.map(slot => {
+                const bay = slot.closest('.drive');
+                return `${slot.textContent} in ${bay.querySelector('[data-drive-label]').textContent}`;
+            });
+            status.dataset.mountState = 'mounted';
+            status.textContent = `Mounted ${locations.join(', ')}`;
+        } else if (status.dataset.mountState === 'mounted') {
+            delete status.dataset.mountState;
+            status.textContent = '';
+        }
+        const open = card.querySelector('[data-open-drive]');
+        if (open) {
+            open.hidden = !matching.length;
+            open.dataset.openDrive = matching[0]?.dataset.mounted || '';
+        }
+    }
+}
+
 export async function mountSoftwareDisk(button, entries, mount) {
     const controls = button.closest('.software-mount');
     const disks = controls.querySelector('[data-software-image]');
@@ -65,7 +99,6 @@ export async function mountSoftwareDisk(button, entries, mount) {
     if (!option) return;
     const entry = entries[Number(option.value)];
     const drive = entry.drive === 'cdrom' ? 'cdrom' : advance ? controls.dataset.mountedDrive : floppy?.value || 'fda';
-    const driveName = { fda: 'A:', fdb: 'B:', cdrom: 'CD-ROM' }[drive];
     status.dataset.mountState = 'loading';
     status.textContent = `Mounting ${entry.name}…`;
     try {
@@ -75,8 +108,6 @@ export async function mountSoftwareDisk(button, entries, mount) {
         controls.dataset.mountedDrive = drive;
         if (next) next.hidden = index + 1 === disks.length;
         if (drive !== 'cdrom' && floppy) floppy.value = drive;
-        status.dataset.mountState = 'mounted';
-        status.textContent = `Mounted ${entry.name} in ${driveName}`;
     } catch (error) {
         status.dataset.mountState = 'error';
         status.textContent = error.message;
