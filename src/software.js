@@ -56,6 +56,8 @@ export function softwareFor(exhibit, titles = software, network) {
 export function showMountedDisk(root, entries, drive, name, entry, running) {
     const label = root.querySelector(`[data-mounted="${drive}"]`);
     if (!label) return;
+    const notice = root.querySelector('[data-mount-notice]');
+    if (notice?.dataset.drive === drive) notice.hidden = true;
     label.textContent = name || 'Empty';
     const index = entries.indexOf(entry);
     label.dataset.mediaIndex = index === -1 ? '' : String(index);
@@ -108,6 +110,12 @@ export async function mountSoftwareDisk(button, entries, mount) {
         controls.dataset.mountedDrive = drive;
         if (next) next.hidden = index + 1 === disks.length;
         if (drive !== 'cdrom' && floppy) floppy.value = drive;
+        const bay = controls.closest('#player').querySelector(`[data-mounted="${drive}"]`)?.closest('.drive');
+        const destination = bay?.querySelector('[data-drive-label]').textContent;
+        if (destination) controls.dispatchEvent(new CustomEvent('software-mounted', {
+            bubbles: true,
+            detail: { drive, text: `Mounted in ${destination} · ${entry.name}` },
+        }));
     } catch (error) {
         status.dataset.mountState = 'error';
         status.textContent = error.message;

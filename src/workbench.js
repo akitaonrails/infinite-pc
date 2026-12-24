@@ -10,6 +10,8 @@ export function onCatalogReturn(root, isRunning, save) {
 
 export function attachDrawerDock(root) {
     const dock = root.querySelector('.player-drawers');
+    const notice = root.querySelector('[data-mount-notice]');
+    let noticeTimer;
     const openDrawer = () => dock.querySelector('.drawer[open]');
     function closeDrawer(restoreFocus) {
         const drawer = openDrawer();
@@ -24,6 +26,13 @@ export function attachDrawerDock(root) {
     measure();
     new ResizeObserver(measure).observe(dock);
 
+    dock.addEventListener('software-mounted', event => {
+        clearTimeout(noticeTimer);
+        notice.dataset.drive = event.detail.drive;
+        notice.textContent = event.detail.text;
+        notice.hidden = false;
+        noticeTimer = setTimeout(() => { notice.hidden = true; }, 5000);
+    });
     dock.addEventListener('click', event => {
         if (event.target.closest('[data-close-drawer]')) closeDrawer(true);
         const mounted = event.target.closest('[data-open-drive]');

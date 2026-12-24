@@ -587,6 +587,7 @@ async function player(exhibit) {
         <section id="player">
             ${showMonitor ? '' : '<p><a href="/">← Catalog</a></p>'}
             ${screen}
+            <p class="mount-notice" aria-hidden="true" data-mount-notice hidden></p>
             <div class="player-drawers" role="group" aria-label="Workbench drawers">${diskDrives}${programs}${myFloppies}${storage}${bootOptions}${alternate.drawers || ''}${about}${network}</div>
         </section></main>`;
     const root = document.querySelector('#player');
