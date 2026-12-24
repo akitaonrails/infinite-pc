@@ -447,6 +447,10 @@ def external_entry(media, exhibit, spec, base, cache):
         entry = add_media(media, source, spec["name"], spec["drive"])
         if spec.get("dosDevices") is True and spec["drive"] == "hda":
             entry["dosDevices"] = True
+        if "network" in spec:
+            if spec["drive"] != "hda" or spec["network"] not in {"dhcp", "mtcp"}:
+                raise ValueError("A guest network configuration requires an IDE disk and a supported mode")
+            entry["network"] = spec["network"]
         if "readChunkSize" in spec:
             chunk = spec["readChunkSize"]
             if (type(chunk) is not int or chunk not in {8192, 262144}
@@ -700,7 +704,9 @@ def main():
             staged = collection.setdefault(exhibit, [])
             for entry in entries:
                 item = external_entry(args.media, exhibit, entry, manifest.parent, args.cache)
-                if "growFatMiB" in entry:
+                if "default" in entry and (type(entry["default"]) is not bool or item["drive"] != "hda"):
+                    parser.error("default requires a hard disk entry and a Boolean value")
+                if entry.get("default") or "growFatMiB" in entry:
                     staged[:] = [item, *(disk for disk in staged if disk["sha256"] != item["sha256"])]
                 elif item not in staged:
                     staged.append(item)

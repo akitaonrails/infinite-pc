@@ -312,3 +312,36 @@ Boot the Device Configuration Assistant floppy, scan for devices, and select the
 On the first boot from disk, bypass the VGA configuration and finish system identification. For the console profile, boot again with `b -s`, run `/usr/dt/bin/dtconfig -d`, and move `/etc/rc2.d/S80kdmconfig` to `/etc/kdmconfig-startup`. Use `init 0` to flush the filesystems before exporting the master. The exhibit reaches the text login with both removable drives empty.
 
 Save the export as `masters/solaris-26.img` and stage it through the Unix manifest. Keep a separate manifest entry for the original boot floppy and CD. Regenerate the PCem profiles with `scripts/pcem.py`. The installed exhibit starts from the IDE disk with the floppy and CD ejected.
+
+
+## Prepare network-enabled masters
+
+Keep the old disk selectable when publishing a new network-enabled master. Put the new disk first by setting `"default": true` in its hard-disk manifest entry. Add `"network": "dhcp"` for an installed guest with DHCP configured, or `"network": "mtcp"` for a DOS disk prepared with mTCP. Keep existing drive options, such as `"dosDevices": true` for the prepared MS-DOS disks. These fields describe the guest image and select the matching hardware for Windows Me.
+
+### DOS
+
+Run the following with Python and mtools installed. Start from the corresponding prepared mouse and CD-ROM disk for MS-DOS. The script retrieves the pinned FreeDOS packet driver and mTCP packages, then adds `C:\NET` and calls `NETON.BAT` at startup.
+
+```sh
+python3 scripts/dos-network.py /path/to/dos622.img /path/to/dos622-network.img
+python3 scripts/dos-network.py --freedos /path/to/freedos.img /path/to/freedos-network.img
+```
+
+Boot each disk and run `TYPE C:\NET\MTCP.CFG`. Open a second guest and ping its address. A DOS guest runs its TCP/IP stack while an mTCP program is active. Run `NC -listen 5000` on a DOS guest that should answer a ping.
+
+### Windows Me
+
+Boot a copy of the prepared Windows Me disk using `winme-pci.json`. The matching inbox adapter is **Realtek RTL8029(AS) PCI Ethernet Adapter**. Let Plug and Play finish and restart when prompted. If asked for installation files, use the original Windows Me `WIN9X` media. Run `WINIPCFG` to check the Realtek adapter and confirm it obtained a browser LAN address. Shut down from the Start menu, export the disk, and verify that it starts without a hardware wizard. The previous disk uses `winme.json` with the original ISA configuration.
+
+### Linux
+
+Use the prepared installations and the Mandrake 6.1 CD. The script requires GNU coreutils and `debugfs` from e2fsprogs. Mandrake also requires `7z` and `cpio` to extract its original DHCP client.
+
+```sh
+python3 scripts/linux-network.py redhat-42 /path/to/redhat.img /path/to/redhat-network.img
+python3 scripts/linux-network.py mandrake-61 /path/to/mandrake.img /path/to/mandrake-network.img --cd /path/to/mandrake61.iso
+```
+
+Red Hat 4.2 uses its existing `ne` driver at I/O `0x300` and IRQ 10 with `dhcpcd`. Mandrake uses the `ne2k-pci` kernel module with `pump` from the original CD. Boot each image and check `/sbin/ifconfig eth0`.
+
+Run `node --test scripts/test-dhcp.mjs` after changing the browser DHCP service. For an end-to-end check, boot Windows Me and MS-DOS 6.22 in separate tabs of the same browser profile and ping the Windows Me address from DOS.

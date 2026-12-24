@@ -52,7 +52,11 @@ See [media provisioning](docs/media.md) for archive imports, direct downloads, 8
 
 ## Guest networking
 
-v86 machines and PCem OS/2 exhibits with an NE2000 share a virtual Ethernet segment within the same browser profile and site origin. Use the adapter and static IPv4 settings shown under **Network** in each exhibit. The browser segment has no DHCP server, DNS, gateway, or connection to the homelab network.
+Open two network-enabled exhibits in tabs in the same browser profile. The **Network** drawer shows the emulated adapter and whether the default disk is set up for DHCP. Use `WINIPCFG` in Windows 9x and Me, `IPCONFIG` on Windows 2000, or `TYPE C:\NET\MTCP.CFG` on the prepared DOS disks to find the address.
+
+DHCP serves `192.168.77.100` through `192.168.77.254`. For older guests with static addressing, choose a different address in `192.168.77.10` through `192.168.77.99` for each tab and use subnet mask `255.255.255.0`. The LAN stays inside the browser. Leave the gateway and DNS blank.
+
+Default disk updates may use a new personal disk. To reopen changes made with a previous disk, choose it under **Boot options** in v86 or **PCem tools** in PCem. [Prepare guest networking](docs/media.md#prepare-network-enabled-masters).
 
 ## Sources
 

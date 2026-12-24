@@ -2,6 +2,7 @@ import catalog from './catalog.json';
 import { software, softwareFor } from './software.js';
 import { attachDrawerDock, attachPowerSwitch } from './workbench.js';
 import { floppyDrawer, savedFloppyPicker } from './my-floppies.js';
+import { serveBrowserLan } from './network.js';
 import './style.css';
 
 const app = document.querySelector('#app');
@@ -307,7 +308,8 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const installCD = owned.find(item => item.drive === 'cdrom');
     const optical = boot && exhibit.id !== 'chicago-58s' ? (exhibit.id === 'os2-warp3' ? workbench.libraryCD : undefined)
         : installCD;
-    const profile = refresh ? 'os2-1302' : exhibit.id;
+    const pciNetwork = exhibit.id === 'winme' && boot?.network === 'dhcp';
+    const profile = refresh ? 'os2-1302' : pciNetwork ? 'winme-pci' : exhibit.id;
     const params = new URLSearchParams({ system: `${runtime}profiles/${profile}.json` });
     const disk = boot || media.blank?.[refresh ? 504 : exhibit.disk];
     for (const [name, item] of [['disk', disk], ['fd', floppy], ['cd', optical]]) {
@@ -364,7 +366,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const hardware = refresh ? { machine: 'AMI 486DX2', ram: 32, disk: 504 }
         : exhibit.id === 'winme' && boot ? { machine: 'Pentium 166 · S3 ViRGE', ram: 128, video: 4, disk: boot.size / (1024 * 1024) }
         : exhibit.id === 'chicago-58s' && boot ? { disk: boot.size / (1024 * 1024) } : {};
-    return { html, drawers, drives: diskDrives.map(([drive]) => drive), url, hardware, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
+    return { html, drawers, pciNetwork, network: boot?.network, drives: diskDrives.map(([drive]) => drive), url, hardware, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
 }
 
 async function player(exhibit) {
@@ -435,9 +437,15 @@ async function player(exhibit) {
         ${dosCDDrive && libraryCD ? `<p>The prepared DOS disk loads a PS/2 mouse driver. The Library CD starts in ${dosCDDrive} when using the default disk configuration.</p>` : ''}
         ${exhibit.source || exhibit.url ? `<a href="${escape(archiveSource(exhibit))}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
     const pcemNetwork = Boolean(alternate.url) && ['os2-13', 'os2-warp3', 'os2-warp4', 'winme'].includes(exhibit.id);
+    const defaultNetwork = canBoot ? !installer && systemDisks[0]?.network : alternate.network;
+    const adapter = pcemNetwork && !alternate.pciNetwork ? 'NE2000 (I/O 300h, IRQ 10)'
+        : 'Realtek RTL8029 (NE2000-compatible PCI)';
     const network = canBoot || pcemNetwork ? drawer('Network', `
-        <p>The ${pcemNetwork ? 'NE2000 (I/O 300h, IRQ 10)' : 'Realtek RTL8029 (NE2000-compatible PCI)'} connects to other Infinite PC tabs in this browser.</p>
-        <p>In the guest, install the adapter driver and TCP/IP if needed. Give each PC a different static address, such as <code>192.168.77.10</code> and <code>192.168.77.11</code>, with subnet mask <code>255.255.255.0</code>. Leave the gateway and DNS blank.</p>`) : '';
+        <p>The ${adapter} connects guests in Infinite PC tabs in this browser. The LAN stays inside the browser.</p>
+        ${defaultNetwork === 'mtcp' ? '<p>The default disk loads the packet driver and obtains an address at startup. Use <code>TYPE C:\\NET\\MTCP.CFG</code> to see the address and <code>PING</code>, <code>FTP</code>, or <code>TELNET</code> to reach another guest.</p>'
+        : defaultNetwork === 'dhcp' ? '<p>The default disk has the Ethernet driver installed and is set to get an address automatically.</p>'
+        : '<p>Use automatic addressing in guests with an Ethernet driver and DHCP client installed. Older guests may need the adapter driver and TCP/IP added first.</p>'}
+        <p>For manual setup, choose a unique address from <code>192.168.77.10</code> to <code>192.168.77.99</code> with subnet mask <code>255.255.255.0</code>. Leave the gateway and DNS blank.</p>`, { id: 'network' }) : '';
     const programs = suggested.length ? drawer('Software library',
         `<label class="drawer-search"><span class="sr-only">Search software</span>
             <input type="search" placeholder="Search software…" autocomplete="off" aria-controls="drawer-software-results">
@@ -488,6 +496,7 @@ async function player(exhibit) {
     }
     showSoftware();
     addEventListener('hashchange', showSoftware);
+    if (network) serveBrowserLan();
     if (alternate.url) {
         const { attachPCem } = await import('./pcem-player.js');
         attachPCem(root, exhibit, alternate, entries);

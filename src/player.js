@@ -401,8 +401,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                         else return original.call(this, value);
                     };
                 }
-                await emulator.run();
                 disconnectLan = connectBrowserLan(emulator.bus);
+                await emulator.run();
                 attachInput();
                 displayMounted('fda', selected.fda?.size ? selected.fda.name : floppy && bootFloppy?.name);
                 displayMounted('cdrom', selected.cdrom?.size ? selected.cdrom.name : bundledCD?.name);
