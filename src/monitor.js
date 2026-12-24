@@ -5,7 +5,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
     const menu = root.querySelector('.crt-menu');
     const trigger = menu.querySelector('summary');
     const settings = crt.querySelector('.monitor-settings');
-    const { scaling, muted, mouseSpeed, diskSound } = settings.querySelector('form').elements;
+    const { scaling, muted, mouseSpeed, diskSound, crtCurvature, crtScanlines } = settings.querySelector('form').elements;
     const status = root.querySelector('[role=status]');
     const preferenceKey = 'infinite-pc-monitor';
     try {
@@ -13,6 +13,8 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
         scaling.value = ['sharp', 'integer', 'smooth'].includes(preferences?.scaling) ? preferences.scaling : 'auto';
         muted.checked = preferences?.muted === true;
         diskSound.checked = preferences?.diskSound === true;
+        crtCurvature.checked = preferences?.crtCurvature === true;
+        crtScanlines.checked = preferences?.crtScanlines === true;
         if ([...mouseSpeed.options].some(option => option.value === preferences?.mouseSpeed)) {
             mouseSpeed.value = preferences.mouseSpeed;
         }
@@ -22,6 +24,8 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
 
     function applySettings() {
         crt.dataset.scaling = scaling.value;
+        crt.toggleAttribute('data-crt-curvature', crtCurvature.checked);
+        crt.toggleAttribute('data-crt-scanlines', crtScanlines.checked);
         const frameRoot = guestDocument?.()?.documentElement;
         if (frameRoot) frameRoot.dataset.scaling = scaling.value;
         applyAudio(muted.checked);
@@ -36,6 +40,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
         try {
             localStorage.setItem(preferenceKey, JSON.stringify({
                 scaling: scaling.value, muted: muted.checked, mouseSpeed: mouseSpeed.value, diskSound: diskSound.checked,
+                crtCurvature: crtCurvature.checked, crtScanlines: crtScanlines.checked,
             }));
         } catch {
             // Keep the current page settings when storage is unavailable.

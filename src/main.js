@@ -244,6 +244,8 @@ function monitor(exhibit, contents, power, hasSoftware) {
                 </select>
                 <label class="monitor-check"><input type="checkbox" name="muted"> Mute guest audio</label>
                 <label class="monitor-check"><input type="checkbox" name="diskSound"> Mechanical hard drive sound</label>
+                <label class="monitor-check"><input type="checkbox" name="crtCurvature"> Trinitron-style curved glass</label>
+                <label class="monitor-check"><input type="checkbox" name="crtScanlines"> CRT scanlines</label>
                 <div class="monitor-settings-actions">
                     <button type="button" class="button" data-monitor="drawer" data-drawer="${exhibit.engine === 'pcem' ? 'pcem-tools' : 'boot-settings'}">${exhibit.engine === 'pcem' ? 'PCem tools…' : 'Boot options…'}</button>
                     <button class="button primary">Done</button>
