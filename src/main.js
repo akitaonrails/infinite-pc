@@ -81,11 +81,12 @@ function exhibitCard(exhibit, previews) {
     const [label, kind] = state(exhibit);
     const path = exhibitPath(exhibit);
     const family = exhibit.family.toLowerCase().replace(/\W/g, '');
+    const preview = exhibit.preview || (previews.has(exhibit.id) ? `/runtime/previews/${exhibit.id}.webp` : '');
     return `<article class="card">
         <a href="${path}" class="crt catalog-crt" aria-label="Open ${escape(exhibit.name)}">
             <div class="bezel"><div class="catalog-screen ${family}" aria-hidden="true">
-                ${previews.has(exhibit.id)
-                    ? `<img src="/runtime/previews/${exhibit.id}.webp" alt="" width="480" height="360" loading="lazy" decoding="async">`
+                ${preview
+                    ? `<img src="${escape(preview)}" alt="" width="480" height="360" loading="lazy" decoding="async">`
                     : `<span>${familyInitials[exhibit.family]}</span>`}
             </div></div>
             <div class="catalog-bezel" aria-hidden="true"><span>${escape(exhibit.family)}</span><i class="power lit"></i></div>

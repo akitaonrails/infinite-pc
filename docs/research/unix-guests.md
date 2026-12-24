@@ -14,6 +14,8 @@ On December 23, 2026, v86 0.5.494 loaded the secondary boot program and stalled 
 
 A separate browser trial with the Cirrus Logic GD5434 and the Kelvin 64 PCI ROM also reached the console. Its 800 × 600, 256-color test switched video modes and produced a black raster. The exhibit continues to start at the console. [Solaris 2.6 display compatibility list](https://docs.oracle.com/cd/E19504-01/802-5739/802-5739.pdf#page=115)
 
+The catalog preview shows the Solaris 2.6 x86 CDE desktop captured by Aptivi on an MSI MS-5146 with an ISA GD5434 in 86Box. The asset is cropped to the guest display. [Aptivi’s Solaris 2.6 walkthrough and capture](https://officialaptivi.wordpress.com/2026/02/28/solaris-2-6-x86-on-86box-with-socket-7-1996/)
+
 ## FreeBSD 3.5.1
 
 The July 2000 i386 installation CD boots with a 2.88 MB floppy-emulation image. A native QEMU i440FX trial on December 23, 2026 reached the installer kernel, which stalled during the IDE probe. A native ISA PC profile with the secondary IDE probe disabled completed the base installation, and the installed disk reached the v86 console with the CD detached. The staged archive also contains the split `kern.flp` and `mfsroot.flp`; these provide a second way to boot the installer on a period hardware profile. [FreeBSD release archive](https://archive.freebsd.org/old-releases/).
