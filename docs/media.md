@@ -123,6 +123,8 @@ Regenerate the snapshot after changing the default disk, firmware, emulator vers
 
 For guests that should boot and negotiate their network address normally, capture a read trace instead. Give `capture-v86-state.mjs` a `.json` output path, then pass that file to `win98-clean-media.py --boot-trace` with the same exhibit and input catalog. Publish the resulting `.boot.gz` object before the versioned index. The browser loads it into v86’s read cache before a cold boot and continues with regular range requests as needed.
 
+For Windows 95, pass `--desktop` after the index filename to capture disk reads through the desktop. The capture dismisses the network-password prompt when present. Use `--disk=SHA256` to capture a non-default installed disk and import each resulting trace into the catalog in turn.
+
 For NT 3.1, capture the reads from the sign-in prompt to Program Manager using the prepared snapshot.
 
 ```sh

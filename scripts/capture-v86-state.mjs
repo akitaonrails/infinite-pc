@@ -13,12 +13,16 @@ const output = process.argv[3];
 const id = process.argv[4] || 'win98se';
 const index = process.argv[5] || 'index-win98-clean-v1.json';
 const trace = output?.endsWith('.json');
-const traceSignIn = process.argv[6] === '--sign-in';
+const flags = process.argv.slice(6);
+const traceSignIn = flags.includes('--sign-in');
+const traceDesktop = flags.includes('--desktop');
+const diskHash = flags.find(flag => flag.startsWith('--disk='))?.split('=')[1];
 if (!base || !output || existsSync(output)) {
     throw new Error('Pass a prepared media root and a new output .gz or .json path.');
 }
 const exhibit = JSON.parse(readFileSync('src/catalog.json')).find(item => item.id === id);
-const master = JSON.parse(readFileSync(join(base, 'media', index)))[id]?.find(item => item.drive === 'hda');
+const master = JSON.parse(readFileSync(join(base, 'media', index)))[id]?.find(item =>
+    item.drive === 'hda' && (!diskHash || item.sha256 === diskHash));
 const desktop = /[FR]ecycle Bin|[MH]y Documents|My Computer/i;
 const ready = {
     'win-203': /MS.DOS Executive/i,
@@ -36,6 +40,7 @@ if (exhibit?.engine !== 'v86' || !master || !ready) throw new Error(`No supporte
 if (traceSignIn && (!trace || id !== 'winnt-31' || !master.startupState)) {
     throw new Error('The sign-in trace requires a Windows NT 3.1 startup snapshot and a JSON output path.');
 }
+if (traceDesktop && (!trace || id !== 'win95')) throw new Error('Desktop tracing requires Windows 95 and a JSON output path.');
 
 function recognize(image, mode) {
     return spawnSync('tesseract', ['stdin', 'stdout', '--psm', mode], {
@@ -123,7 +128,7 @@ try {
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     const canvas = page.locator('#crt canvas');
     let submitted = false;
-    for (let attempt = 0; attempt < (trace ? 25 : 65); attempt++) {
+    for (let attempt = 0; attempt < (trace && !traceDesktop ? 25 : 65); attempt++) {
         await new Promise(resolve => setTimeout(resolve, 1500));
         if (!await canvas.isVisible()) {
             const text = await page.locator('#crt > div').innerText();
@@ -135,8 +140,8 @@ try {
         const data = await canvas.evaluate(element => element.toDataURL().split(',')[1]);
         const image = Buffer.from(data, 'base64');
         let stdout = recognize(image, '11');
-        const cropArea = submitted ? '88%x22%+0+48' : promptCrop;
-        const match = submitted ? /Program Manager/i : ready;
+        const cropArea = submitted && traceSignIn ? '88%x22%+0+48' : promptCrop;
+        const match = submitted && traceSignIn ? /Program Manager/i : ready;
         if (cropArea && !match.test(stdout)) {
             const { stdout: crop, error } = spawnSync('magick', [
                 'png:-', '-gravity', 'north', '-crop', cropArea, '+repage', '-filter', 'point', '-resize', '200%', 'png:-',
@@ -155,7 +160,17 @@ try {
             submitted = true;
             continue;
         }
-        if ((traceSignIn && !submitted) || !match.test(stdout)) continue;
+        if (traceDesktop) {
+            if (!submitted && /Network Password|Microsoft Networking/i.test(stdout)) {
+                await page.keyboard.press('Escape', { delay: 120 });
+                submitted = true;
+                continue;
+            }
+            const { stdout: icon } = spawnSync('magick', [
+                'png:-', '-gravity', 'northwest', '-crop', '69x16+2+36', '+repage', '-filter', 'point', '-resize', '600%', 'png:-',
+            ], { input: image });
+            if (!desktop.test(stdout) && !desktop.test(recognize(icon, '7'))) continue;
+        } else if ((traceSignIn && !submitted) || !match.test(stdout)) continue;
         if (trace) {
             writeFileSync(output, JSON.stringify({
                 sha256: master.sha256, ready: true, includesSignIn: traceSignIn, ranges: [...ranges],
@@ -174,7 +189,7 @@ try {
         console.log({ exhibit: id, master: master.sha256, originalBytes: bytes, gzipBytes: statSync(output).size });
         break;
     }
-    if (trace && !traceSignIn && !existsSync(output) && ranges.size) {
+    if (trace && !traceSignIn && !traceDesktop && !existsSync(output) && ranges.size) {
         writeFileSync(output, JSON.stringify({ sha256: master.sha256, ready: false, ranges: [...ranges] }), { flag: 'wx' });
         console.log({ exhibit: id, master: master.sha256, earlyRanges: ranges.size });
     }

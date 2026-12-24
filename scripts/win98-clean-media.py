@@ -131,7 +131,11 @@ def main():
     if args.boot_trace:
         if args.desktop_state or len(exhibits) != 1:
             parser.error("Import a trace for one exhibit at a time.")
-        stage_boot_cache(args.media, disks[0], json.loads(args.boot_trace.read_text()))
+        trace = json.loads(args.boot_trace.read_text())
+        disk = next((entry for entry in disks if entry["sha256"] == trace["sha256"]), None)
+        if disk is None:
+            parser.error("The trace must match an installed disk for this exhibit.")
+        stage_boot_cache(args.media, disk, trace)
     elif args.desktop_state:
         if len(exhibits) != 1:
             parser.error("Import a desktop snapshot for one exhibit at a time.")
