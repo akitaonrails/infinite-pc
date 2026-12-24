@@ -5,6 +5,7 @@ import { floppyDrawer, savedFloppyPicker } from './my-floppies.js';
 import { serveBrowserLan } from './network.js';
 import { mediaIndexPaths } from './media-catalog.js';
 import { mediaUrl } from './media-url.js';
+import { drawerIcon } from './icons.js';
 import { driveArt, mediaBin, mediaBinMarkup, mediaBins, mediaFace, mediaFormat } from './media-drawer.js';
 import './style.css';
 import './media-drawer.css';
@@ -124,7 +125,7 @@ function home(previews) {
             const matches = catalog.filter(exhibit => exhibit.year >= period.start && exhibit.year <= period.end
                 && [exhibit.name, exhibit.family, exhibit.machine, exhibit.year].join(' ').toLowerCase().includes(query));
             count += matches.length;
-            return matches.length ? `<section class="era"><div class="era-heading"><span>${period.label}</span><h2>${period.title}</h2></div>
+            return matches.length ? `<section class="era era-${period.id}"><div class="era-heading"><span>${period.label}</span><h2>${period.title}</h2></div>
                 <div class="grid">${matches.map(exhibit => exhibitCard(exhibit, previews)).join('')}</div></section>` : '';
         }).join('');
         exhibits.innerHTML = groups || '<p class="notice">No operating systems match your search.</p>';
@@ -335,7 +336,7 @@ function monitor(exhibit, contents, power, hasSoftware, cleanBoot = false) {
 
 function drawer(label, contents, { id = '', open = false } = {}) {
     return `<details class="drawer" name="pc-drawers"${id ? ` id="${id}"` : ''}${open ? ' open' : ''}>
-        <summary>${label}</summary><section class="drawer-tray" aria-label="${label}">
+        <summary>${drawerIcon(label)}${label}</summary><section class="drawer-tray" aria-label="${label}">
             <header class="drawer-heading"><h2>${label}</h2><button type="button" data-close-drawer aria-label="Close ${label.toLowerCase()}">×</button></header>
             <div class="drawer-content">${contents}</div>
         </section></details>`;
@@ -375,13 +376,13 @@ function showMachineGuide(root) {
         <h2 id="machine-guide-title">Using your virtual PC</h2>
         <div class="machine-guide-steps">
             <section><h3>Monitor settings</h3>
-                <img src="/assets/guide-settings.webp" alt="" width="548" height="154">
+                <img src="/assets/guide-settings.webp" alt="" width="640" height="256">
                 <p>Open <strong>Infinite PC → Settings</strong> at the bottom left of the monitor to turn off hard drive sound, curved glass, or scanlines.</p></section>
             <section><h3>My Floppies</h3>
-                <img src="/assets/guide-floppies.webp" alt="" width="836" height="194">
+                <img src="/assets/guide-floppies.webp" alt="" width="640" height="256">
                 <p>Create a writable floppy for your files. Mount it in <strong>B:</strong>, then use <strong>Save &amp; eject</strong> to keep it for your next visit.</p></section>
             <section><h3>Software library</h3>
-                <img src="/assets/guide-library.webp" alt="" width="642" height="286">
+                <img src="/assets/guide-library.webp" alt="" width="640" height="256">
                 <p>Search for a title and mount its disk. For multi-disk sets, choose <strong>Mount next disk</strong> when the guest asks.</p></section>
         </div>
         <div class="monitor-settings-actions">
@@ -558,7 +559,7 @@ async function player(exhibit) {
         ${savedHD ? '<label class="check-label"><input type="checkbox" name="savedHD"> Attach Saved HD</label>' : ''}
         ${!installer && systemDisks.length > 1 ? `<label>System disk <select name="systemDisk">${systemDisks.map(item =>
             `<option value="${escape(item.sha256)}">${escape(item.name)}</option>`).join('')}</select></label>` : ''}
-        ${isCustom ? `<label>RAM <select name="ram">${[8,16,32,64,128,256,512].map(value => `<option ${value === 64 ? 'selected' : ''}>${value}</option>`).join('')}</select> MiB</label>
+        ${isCustom ? `<label>RAM <select name="ram">${[8,16,32,64,128,256,512].map(value => `<option value="${value}" ${value === 64 ? 'selected' : ''}>${value} MiB</option>`).join('')}</select></label>
         <label>Blank disk <select name="disk"><option value="0">None</option>${[64,128,256,512,1024,2048,4096].map(value => `<option value="${value}" ${value === 128 ? 'selected' : ''}>${value} MiB</option>`).join('')}</select></label>` : ''}
         <label>Hard disk image <input type="file" name="hda" accept=".img,.raw"></label>
         <label>Boot floppy <input type="file" name="fda" accept=".img,.ima,.dsk"></label>
@@ -678,7 +679,8 @@ async function player(exhibit) {
 function libraryCard(item) {
     const images = library.filter(entry => entry.software === item.source && libraryLink(entry));
     const exhibits = catalog.filter(exhibit => softwareFor(exhibit, [item], exhibitNetwork(exhibit)).length && state(exhibit)[1] === 'ready');
-    return `<article class="software-card">
+    const stripe = item.gameYear ? 'is-game' : item.kind === 'CD' ? 'on-cd' : '';
+    return `<article class="software-card ${stripe}">
         <div>
             <span class="card-year">${escape(softwareLabel(item))} / ${escape(item.families.join(', '))}</span>
             <h3>${escape(item.name)}</h3>
