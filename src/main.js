@@ -521,10 +521,11 @@ async function player(exhibit) {
     const adapter = pcemNetwork && !alternate.pciNetwork ? 'NE2000 (I/O 300h, IRQ 10)'
         : 'Realtek RTL8029 (NE2000-compatible PCI)';
     const network = canBoot || pcemNetwork ? drawer('Network', `
-        <p>The ${adapter} connects guests in Infinite PC tabs in this browser. The LAN stays inside the browser.</p>
+        <p>The ${adapter} connects guests open on this site in the same browser profile. This LAN has no internet gateway or DNS, so guest browsers can only reach services on the LAN by IP address.</p>
         ${defaultNetwork === 'mtcp' ? '<p>The default disk loads the packet driver and obtains an address at startup. Use <code>TYPE C:\\NET\\MTCP.CFG</code> to see the address and <code>PING</code>, <code>FTP</code>, or <code>TELNET</code> to reach another guest.</p>'
         : defaultNetwork === 'dhcp' ? '<p>The default disk has the Ethernet driver installed and is set to get an address automatically.</p>'
         : '<p>Use automatic addressing in guests with an Ethernet driver and DHCP client installed. Older guests may need the adapter driver and TCP/IP added first.</p>'}
+        ${exhibit.id === 'win95' ? '<p>In Windows 95, open <strong>Start → Run</strong>, enter <code>winipcfg</code>, and select the Ethernet adapter. An address in <code>192.168.77.x</code> means it is connected to the browser LAN.</p>' : ''}
         <p>For manual setup, choose a unique address from <code>192.168.77.10</code> to <code>192.168.77.99</code> with subnet mask <code>255.255.255.0</code>. Leave the gateway and DNS blank.</p>`, { id: 'network' }) : '';
     const programs = suggested.length ? drawer('Software library',
         `<label class="drawer-search"><span class="sr-only">Search software</span>
