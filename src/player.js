@@ -204,7 +204,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     return bytes ? new Uint8Array(bytes) : undefined;
                 };
                 checkpoint = {
-                    state: await emulator.save_state(),
+                    // IndexedDB stores Blobs separately from the serialized record.
+                    state: new Blob([await emulator.save_state()]),
                     settings: sessionSettings,
                     fda: floppy('fda'),
                     fdb: floppy('fdb'),
@@ -370,7 +371,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 if (saved && persistentDisk?.set_state) persistentDisk.set_state(saved);
                 savedDrive = hdb ? ideDisk(emulator, 'slave') : undefined;
                 if (sharedOverlay && savedDrive?.set_state) savedDrive.set_state(sharedOverlay);
-                if (checkpoint) await emulator.restore_state(checkpoint.state);
+                if (checkpoint) {
+                    const state = checkpoint.state instanceof Blob ? await checkpoint.state.arrayBuffer() : checkpoint.state;
+                    await emulator.restore_state(state);
+                }
                 emulator.keyboard_set_enabled(false);
                 emulator.mouse_set_enabled(false);
                 for (const event of ['ide-read-end', 'ide-write-end']) {

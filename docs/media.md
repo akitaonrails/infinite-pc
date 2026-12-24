@@ -363,3 +363,17 @@ On NetBSD 4.0.1, add `dhclient=YES` and `dhclient_flags=ne1` to `/etc/rc.conf`. 
 Use `solaris-26-ne2000.json` to boot a copy of the Solaris disk. Add `name="nei" parent="isa" reg=1,768,31 interrupts=10;` to `/kernel/drv/nei.conf` to bind the existing driver to the PCem NE2000 card. Run `drvconfig -i nei`, `devlinks`, `ifconfig nei0 plumb`, and `ifconfig nei0 dhcp start`. Create empty `/etc/hostname.nei0` and `/etc/dhcp.nei0` files, shut down with `init 0`, and boot the exported disk again. Check `ifconfig nei0` for the assigned address. [Solaris DHCP documentation](https://docs.oracle.com/cd/E19504-01/802-5753/6i9g71m72/index.html).
 
 Run `node --test scripts/test-dhcp.mjs` after changing the browser DHCP service. For an end-to-end check, boot Windows Me and MS-DOS 6.22 in separate tabs of the same browser profile and ping the Windows Me address from DOS.
+
+## Refresh the in-guest quick-start guides
+
+Run [guest-guides.py](../scripts/guest-guides.py) after preparing the default guest images and before publishing the media index. It stages a new collection on the same filesystem, keeps the previous images selectable, and reads back the written files. The staged collection shares untouched objects through hard links. Mount its media read-only when testing.
+
+```sh
+python3 scripts/guest-guides.py /path/to/private/media /path/to/private/media-with-guides
+```
+
+Install GNU coreutils and mtools. The Windows 2000 image also needs `ntfscp` and `ntfscat` from ntfsprogs. Red Hat and Mandrake need `debugfs` and `sfdisk`. Pass exhibit IDs after the output path to prepare a subset. The script writes its index only after the selected guests finish.
+
+The DOS guests display a quick-start screen from `README.TXT` after startup. Windows 95, 98 SE, Me, 2000, and NT 4.0 use a desktop file, as do Chicago, Warp 3, Warp 4, and Mandrake. For older shells without a file-backed desktop, use the boot drive or the Windows directory. On Red Hat, open `/root/README.TXT` in the file manager. See the placement table in the script for exact paths.
+
+When changing guest drives, boot defaults, software paths, network instructions, or save controls, update the guide in the same change. Keep DOS text below 80 columns and at most 22 content lines so the final guest prompt fits on a 24-line screen. Rebuild the affected images and boot a clean Chromium context to confirm the startup screen or desktop placement before switching indexes. A new master hash opens a new personal disk. The previous image remains selectable for existing saves.

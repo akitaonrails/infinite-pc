@@ -2,7 +2,7 @@
 
 An "Infinite Mac for IBM PCs": a website with WebAssembly PC emulators, pre-configured machines organized by era (1981 IBM PC to about 2000), pre-installed operating systems, a mountable software library, and easy file transfer in and out of the emulated machines.
 
-**Status:** feasibility study done, nothing implemented. No decisions taken yet (see "Open decisions" in feasibility.md).
+The runnable archive uses v86 and PCem. See the [catalog audit](compatibility-audit.md) for the current compatibility checks and [media provisioning](media.md) for guest image preparation.
 
 ## Read in this order
 

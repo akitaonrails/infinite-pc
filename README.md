@@ -48,7 +48,7 @@ Display scaling, mouse sensitivity, and guest audio preferences are shared acros
 
 The catalog includes DOS, Windows, Windows NT, OS/2, and GeoWorks. Availability is shown per entry. The private collection provisions DOS and Windows IDE masters, PCem exhibits for the early IBM PCs and OS/2, and complete floppy sets for selected applications. PCem requires the operator’s ROMs and uses a session overlay with disk export. The software library also identifies editions such as VisiCalc and Lotus 1-2-3 that need additional media.
 
-See [media provisioning](docs/media.md) for archive imports, direct downloads, 86Box-Enhanced images, requirements by OS family, and the steps for making a title available on the site. [The implementation plan](docs/implementation.md) records remaining compatibility and library work.
+See [media provisioning](docs/media.md) for archive imports, direct downloads, 86Box-Enhanced images, requirements by OS family, and the steps for making a title available on the site. [The catalog audit](docs/compatibility-audit.md) records boot, media, sign-in, and persistence checks.
 
 ## Guest networking
 
