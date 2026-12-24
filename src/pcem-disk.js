@@ -2,9 +2,10 @@ import { diskStore } from './storage.js';
 
 const blockSize = 128 * 1024;
 
-export async function openPCemDisk(url) {
+export async function openPCemDisk(url, catalogPath) {
     const disk = new URL(new URL(url, location.href).searchParams.get('disk'), location.href).href;
-    let key = `pcem-1a3c3de7:${disk}`;
+    const identity = catalogPath ? new URL(catalogPath, location.href).href : disk;
+    let key = `pcem-1a3c3de7:${identity}`;
     let release = () => {};
     if (navigator.locks) {
         await new Promise((resolve, reject) => {

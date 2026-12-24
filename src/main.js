@@ -3,6 +3,7 @@ import { software, softwareFor } from './software.js';
 import { attachDrawerDock, attachPowerSwitch } from './workbench.js';
 import { floppyDrawer, savedFloppyPicker } from './my-floppies.js';
 import { serveBrowserLan } from './network.js';
+import { mediaUrl } from './media-url.js';
 import './style.css';
 
 const app = document.querySelector('#app');
@@ -23,7 +24,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 
 async function loadMedia() {
     try {
-        const response = await fetch('/media/index.json');
+        const response = await fetch(mediaUrl('/media/index.json'));
         return response.ok ? await response.json() : {};
     } catch { return {}; }
 }
@@ -41,7 +42,7 @@ function archiveSource(item) {
 }
 
 function libraryLink(entry) {
-    return /^\/media\/objects\/[a-z0-9.-]+$/.test(entry?.url ?? '') ? entry.url : '';
+    return entry?.url?.startsWith('/media/objects/') ? mediaUrl(entry.url) : '';
 }
 
 const exhibitPath = exhibit => `/${exhibit.year}/${exhibit.id}`;
@@ -315,7 +316,8 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const params = new URLSearchParams({ system: `${runtime}profiles/${profile}.json` });
     const disk = boot || media.blank?.[refresh ? 504 : exhibit.disk];
     for (const [name, item] of [['disk', disk], ['fd', floppy], ['cd', optical]]) {
-        if (libraryLink(item)) params.set(name, item.url);
+        const asset = libraryLink(item);
+        if (asset) params.set(name, asset);
     }
     if (exhibit.id === 'os2-13' && !refresh && !libraryLink(boot)) params.set('disk', runtime + 'profiles/at-type-2.img');
     const url = runtime + 'index.html?' + params;
@@ -368,7 +370,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const hardware = refresh ? { machine: 'AMI 486DX2', ram: 32, disk: 504 }
         : exhibit.id === 'winme' && boot ? { machine: 'Pentium 166 · S3 ViRGE', ram: 128, video: 4, disk: boot.size / (1024 * 1024) }
         : exhibit.id === 'chicago-58s' && boot ? { disk: boot.size / (1024 * 1024) } : {};
-    return { html, drawers, pciNetwork, network: boot?.network, drives: diskDrives.map(([drive]) => drive), url, hardware, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
+    return { html, drawers, pciNetwork, network: boot?.network, drives: diskDrives.map(([drive]) => drive), url, hardware, diskPath: boot?.url, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
 }
 
 async function player(exhibit) {
@@ -526,7 +528,7 @@ function libraryCard(item) {
             <span class="status ${images.length ? 'ready' : 'byo'}">${images.length
                 ? `${images.length} local ${images.length === 1 ? 'image' : 'images'}` : 'Media pending'}</span>
             ${images.length ? `<details><summary>Disk images</summary><ul>${images.map(entry => `<li>
-                <a href="${libraryLink(entry)}" download>${escape(entry.name)}</a></li>`).join('')}</ul></details>` : ''}
+                <a href="${escape(libraryLink(entry))}" download>${escape(entry.name)}</a></li>`).join('')}</ul></details>` : ''}
             ${images.length && exhibits.length ? `<div class="library-exhibits">${exhibits.slice(0, 3).map(exhibit =>
                 `<a class="button small" href="${exhibitPath(exhibit)}#software">${escape(exhibit.name)} →</a>`).join('')}</div>` : ''}
             <a href="${escape(archiveSource(item))}" target="_blank" rel="noreferrer">Release information ↗</a>

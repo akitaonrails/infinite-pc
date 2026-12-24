@@ -1,0 +1,57 @@
+# Netlify and S3
+
+The Hugo site in `~/Projects/akitaonrails-hugo` uses a Git-connected Netlify site with the build and publish directory in `netlify.toml`. Its older images are loaded directly from S3, including a bucket in `us-east-2`. Infinite PC uses the same division. Netlify serves the Vite app and its routes. CloudFront can stream disk byte ranges from an approved release in S3.
+
+## Back up the NAS
+
+Keep `infinitepc` in `us-east-2` with S3 Block Public Access enabled. In AWS IAM, open **Users → YOUR_IAM_USER → Permissions → Add permissions → Create inline policy**. Paste [the scoped policy](../deploy/infinitepc-s3-iam.json) into the JSON tab and save it as `InfinitePCStorage`. Use the existing AWS credentials in the workspace or set `AWS_PROFILE` to the intended profile. [AWS IAM instructions](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_manage-attach-detach.html)
+
+Use the AWS CLI and rclone. From the repository run:
+
+```sh
+scripts/upload-s3.sh plan
+scripts/upload-s3.sh archive
+scripts/upload-s3.sh verify
+```
+
+The archive stores every file under `/mnt/infinite-pc-storage/infinite-pc` at the same relative path under `s3://infinitepc/nas/`. S3 receives raw file bytes. NAS sparse files and hard links come to about 350 GiB when expanded to individual objects. The copy only creates or updates objects, checks their contents, and keeps extra remote objects. Pause any writers creating or changing disk images before taking a consistent backup.
+
+For a long run, start the same command in an existing terminal multiplexer or detach it:
+
+```sh
+nohup scripts/upload-s3.sh archive > /tmp/infinitepc-s3-upload.out 2>&1 </dev/null &
+tail -f "${XDG_STATE_HOME:-$HOME/.local/state}/infinite-pc-s3/infinitepc.log"
+```
+
+Rerun the command after a disconnect or restart. The local lock prevents simultaneous runs on this machine. Checksums skip completed objects. A process crash can leave the current object's multipart upload unfinished. The next run retries that object. Configure a bucket lifecycle rule to abort incomplete multipart uploads after seven days, without an object-expiration action. [AWS multipart cleanup](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html)
+
+## Prepare a website release
+
+The archive contains private masters, installer images, and ROMs. Use a separate reviewed directory with `media/index.json`, `media/objects/`, and `runtime/` for each browser release. Include only files approved for the release audience. For a public release, include only media you can distribute publicly. A site login alone does not protect assets served by an open CDN.
+
+```sh
+scripts/upload-s3.sh release /path/to/reviewed-release 2026-12-24-demo
+```
+
+Configure CloudFront with an S3 REST origin and Origin Access Control. Grant `s3:GetObject` to the CloudFront service principal only for `arn:aws:s3:::infinitepc/site/*`, conditioned on the specific distribution ARN. Block all viewer paths outside `/site/`. Keep the NAS prefix private. Use a unique release ID for each release so its paths are immutable. [CloudFront origin access control](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)
+
+The distribution must serve disk requests as normal `206 Partial Content` responses and serve the index from the same release. Apply [the S3 CORS example](../deploy/infinitepc-s3-cors.example.json) after replacing the Netlify hostname. Allow `GET`, `HEAD`, and `OPTIONS` on the CloudFront behavior. Forward `Origin`, `Access-Control-Request-Method`, and `Access-Control-Request-Headers` to S3. Keep `OPTIONS` uncached unless the cache key includes those three headers. v86 sends `X-Accept-Encoding` with its range requests, which requires a CORS preflight. Keep binary responses uncompressed. Supply `Cross-Origin-Embedder-Policy: require-corp` and `Cross-Origin-Resource-Policy: same-origin` on runtime responses so Netlify’s same-origin proxy can serve the PCem iframe and keep it cross-origin isolated. Preserve MIME types for JavaScript and WebAssembly. [CloudFront byte ranges](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RangeGETs.html) · [Netlify proxy rewrites](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/)
+
+Check the CDN using a real object from the release index:
+
+```sh
+curl -fsS -D - -o /dev/null -H 'Origin: https://infinitepc.io' \
+  -H 'Range: bytes=0-511' \
+  'https://YOUR-DISTRIBUTION.cloudfront.net/site/YOUR-RELEASE/media/objects/OBJECT.img'
+```
+
+Expect status `206`, a 512-byte response, and the appropriate CORS header. Test the preflight on the same URL with `curl -X OPTIONS` and the headers `Origin: https://infinitepc.io`, `Access-Control-Request-Method: GET`, and `Access-Control-Request-Headers: range,x-accept-encoding`.
+
+## Connect Netlify and Cloudflare
+
+1. Create an empty GitHub repository for Infinite PC and push the application code. This workspace currently has no Git remote. In Netlify, choose **Import an existing project → GitHub** and select that repository. If GitHub omits it from the list, grant the Netlify GitHub app access to that repository. Use `main` and leave the base directory blank. The checked-in [Netlify configuration](../netlify.toml) sets the build command and publish directory. A locally built `dist/` also works for a manual deploy. [Netlify deployment setup](https://docs.netlify.com/start/overview/)
+2. Set `INFINITE_PC_ASSET_BASE_URL` on Netlify to the reviewed release base, for example `https://YOUR-DISTRIBUTION.cloudfront.net/site/2026-12-24-demo/`. The setting is a URL. Netlify needs no AWS credentials for the build. With the setting unset, the build uses only the open FreeDOS and MS-DOS beta demo and their browser firmware. Its small publish directory excludes private media and sparse blank disks.
+3. Add `infinitepc.io` and `www.infinitepc.io` to the Netlify project. Keep DNS at Cloudflare. Copy the exact DNS targets Netlify shows under **Pending DNS verification**. Use DNS-only records while Netlify provisions HTTPS. With external DNS, Netlify recommends `www` as the primary host and the apex as a redirect. Keep existing unrelated DNS records. [Netlify external DNS](https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/) · [Netlify HTTPS troubleshooting](https://docs.netlify.com/manage/domains/troubleshooting-tips/)
+4. On the Netlify URL and custom domain, check HTTPS, `crossOriginIsolated`, a deep exhibit URL, the media request’s `206` response, and at least one v86 and one PCem guest for releases that include both backends. Check the signed-in asset path separately if the collection requires access control.
+
+Build locally with `npm ci` and `python3 scripts/build-netlify.py`. With a configured release, the generated Netlify rules proxy `/runtime/*` on the site origin so the PCem iframe is accessible to the page. The browser retrieves `/media/*` directly from the release origin, which bypasses Netlify for hard-drive and CD ranges.

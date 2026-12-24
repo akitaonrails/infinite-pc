@@ -46,3 +46,5 @@ Keep the domain and its browser origin unchanged to preserve personal disk state
 For rollback, set `INFINITE_PC_IMAGE` in the stack's `.env` to a previous local revision tag and run `docker compose up -d --no-build --wait web`. To stop this deployment, use Compose `stop` with the same Compose files. The other homelab services and the existing shared tunnel run separately.
 
 [Cloudflare documentation for published applications](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/).
+
+For the S3 archive and Netlify-hosted app, see [Netlify and S3](netlify.md).

@@ -7,6 +7,7 @@ import { mountSoftwareDisk } from './software.js';
 import { connectBrowserLan } from './network.js';
 import { attachMonitorMenu, diskActivity, fitDisplay, returnToCatalog, scaleMouseMotion } from './monitor.js';
 import { onCatalogReturn } from './workbench.js';
+import { mediaUrl } from './media-url.js';
 
 const MIB = 1024 * 1024;
 const bootOrders = { fda: 0x231, cdrom: 0x213, hda: 0x132 };
@@ -28,8 +29,9 @@ function localImage(file, drive) {
 
 function foundImage(entry) {
     if (!entry) return undefined;
-    if (!/^\/media\/objects\/[a-z0-9.-]+$/.test(entry.url)) throw new Error('Invalid media catalog path.');
-    const image = { url: entry.url, size: entry.size, async: ['hda', 'cdrom'].includes(entry.drive) };
+    const url = entry.url?.startsWith('/media/objects/') && mediaUrl(entry.url);
+    if (!url) throw new Error('Invalid media catalog path.');
+    const image = { url, size: entry.size, async: ['hda', 'cdrom'].includes(entry.drive) };
     if (entry.drive === 'hda' && entry.readChunkSize && entry.size % entry.readChunkSize === 0) {
         image.fixed_chunk_size = entry.readChunkSize;
     }

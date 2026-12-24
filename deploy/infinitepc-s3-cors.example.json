@@ -1,0 +1,15 @@
+{
+  "CORSRules": [
+    {
+      "AllowedOrigins": [
+        "https://infinitepc.io",
+        "https://www.infinitepc.io",
+        "https://YOUR-NETLIFY-PROJECT.netlify.app"
+      ],
+      "AllowedMethods": ["GET", "HEAD"],
+      "AllowedHeaders": ["Range", "X-Accept-Encoding"],
+      "ExposeHeaders": ["Accept-Ranges", "Content-Range", "ETag"],
+      "MaxAgeSeconds": 3600
+    }
+  ]
+}

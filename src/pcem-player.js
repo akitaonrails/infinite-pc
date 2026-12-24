@@ -4,6 +4,7 @@ import { attachMonitorMenu, diskActivity, fitDisplay, os2ShutdownScreen, returnT
 import { openPCemDisk } from './pcem-disk.js';
 import { mountSoftwareDisk } from './software.js';
 import { onCatalogReturn } from './workbench.js';
+import { mediaUrl } from './media-url.js';
 
 // The standalone PCem UI stays available. In an exhibit, its engine runs
 // in a same-origin frame and the exhibit owns the visible controls.
@@ -100,7 +101,7 @@ export function attachPCem(root, exhibit, config, entries) {
         power.disabled = true;
         say('Starting virtual PC…');
         try {
-            if (config.installed) personalDisk = await openPCemDisk(config.url);
+            if (config.installed) personalDisk = await openPCemDisk(config.url, config.diskPath);
         } catch (error) {
             off(error.message);
             return;
@@ -244,7 +245,7 @@ export function attachPCem(root, exhibit, config, entries) {
         const previous = name.textContent;
         try {
             if (entry && drive === 'cdrom') {
-                const token = emu.registerDiskUrl(new URL(entry.url, location.href).href, entry.size);
+                const token = emu.registerDiskUrl(new URL(mediaUrl(entry.url), location.href).href, entry.size);
                 try {
                     await emu.preloadDiskHeader(token);
                     ui.setCd(token);
@@ -258,7 +259,7 @@ export function attachPCem(root, exhibit, config, entries) {
             } else {
                 const slot = drive === 'fdb' ? 1 : 0;
                 if (entry) {
-                    const response = await fetch(entry.url);
+                    const response = await fetch(mediaUrl(entry.url));
                     if (!response.ok) throw new Error(`Disk image is unavailable (HTTP ${response.status}).`);
                     files = [new File([await response.blob()], entry.name + '.img')];
                 }

@@ -139,7 +139,7 @@ def copy_sparse(source, output):
     output.truncate()
 
 
-def defaults(media, runtime, cache):
+def defaults(media, runtime, cache, *, include_blank=True):
     paths = {name: download(name, *spec, cache=cache) for name, spec in SOURCES.items()}
     for name in ("seabios.bin", "vgabios.bin"):
         atomic_write(runtime / name, lambda handle: handle.write(paths[name].read_bytes()))
@@ -154,7 +154,8 @@ def defaults(media, runtime, cache):
             label = "FreeDOS boot floppy" if "BOOT" in path.name else f"FreeDOS setup disk {int(path.stem[-2:])}"
             entries.append(add_media(media, path, label, "fda"))
     blank = {}
-    for size in {item["disk"] for item in CATALOG.values()} | {64, 128, 256, 512, 1024, 2048, 4096}:
+    sizes = {item["disk"] for item in CATALOG.values()} | {64, 128, 256, 512, 1024, 2048, 4096}
+    for size in sizes if include_blank else ():
         if not size:
             continue
         length = (size * 1024 * 1024 // (16 * 63 * 512)) * (16 * 63 * 512)

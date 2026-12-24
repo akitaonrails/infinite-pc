@@ -21,7 +21,7 @@ docker compose up -d --build --wait
 curl -fsS http://127.0.0.1:3128/healthz
 ```
 
-Docker serves disk ranges over a read-only media mount. Use [the homelab runbook](docs/deployment.md) for the NAS layout, remote deployment, HTTPS, and switching to a private collection.
+Docker serves disk ranges over a read-only media mount. Use [the homelab runbook](docs/deployment.md) for the NAS layout, remote deployment, HTTPS, and switching to a private collection. For hosted deployment and resumable S3 archiving, see [Netlify and S3](docs/netlify.md).
 
 ## CRT controls
 
