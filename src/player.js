@@ -12,6 +12,7 @@ import { mediaUrl } from './media-url.js';
 const MIB = 1024 * 1024;
 const bootOrders = { fda: 0x231, cdrom: 0x213, hda: 0x132 };
 const floppySizes = new Set([160, 180, 320, 360, 720, 1200, 1440, 2880].map(kb => kb * 1024));
+const diskReadSizes = [128, 64, 32, 16, 8, 4].map(kb => kb * 1024);
 
 function hasLegacyPixelAspect(canvas) {
     // CGA, EGA and VGA rasters with non-square pixels filled a 4:3 monitor.
@@ -32,8 +33,10 @@ function foundImage(entry) {
     const url = entry.url?.startsWith('/media/objects/') && mediaUrl(entry.url);
     if (!url) throw new Error('Invalid media catalog path.');
     const image = { url, size: entry.size, async: ['hda', 'cdrom'].includes(entry.drive) };
-    if (entry.drive === 'hda' && entry.readChunkSize && entry.size % entry.readChunkSize === 0) {
-        image.fixed_chunk_size = entry.readChunkSize;
+    if (entry.drive === 'hda' && entry.size > 0) {
+        // Cache aligned reads so guests do not make an HTTP request for every sector.
+        image.fixed_chunk_size = entry.readChunkSize && entry.size % entry.readChunkSize === 0
+            ? entry.readChunkSize : diskReadSizes.find(size => entry.size % size === 0);
     }
     return image;
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare clean FAT16 startup blocks for the archived Windows 98 SE disks."""
+"""Prepare verified FAT startup blocks for the archived Windows disks."""
 
 import argparse
 import json
@@ -23,13 +23,13 @@ def partition_region(disk):
     partitions = [entry for offset in range(446, 510, 16)
                   if (entry := mbr[offset:offset + 16])[4]]
     if mbr[510:512] != b"\x55\xaa" or len(partitions) != 1:
-        raise ValueError("Expected one primary Windows 98 partition.")
+        raise ValueError("Expected one primary Windows partition.")
     partition = partitions[0]
-    if partition[0] != 128 or partition[4] not in {6, 14}:
-        raise ValueError("Expected an active FAT16 partition.")
+    if partition[0] != 128 or partition[4] not in {4, 6, 11, 12, 14}:
+        raise ValueError("Expected an active FAT16 or FAT32 partition.")
     start, count = struct.unpack_from("<II", partition, 8)
     if not start or not count or (start + count) * SECTOR > disk.seek(0, 2):
-        raise ValueError("The FAT16 partition is outside the disk image.")
+        raise ValueError("The FAT partition is outside the disk image.")
     return start * SECTOR, count * SECTOR
 
 
@@ -69,12 +69,17 @@ def main():
     parser.add_argument("--media", type=Path, required=True)
     parser.add_argument("--index", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--exhibit", action="append", choices=("win95", "win98se", "winme"),
+                        help="Windows exhibit to check (repeatable, defaults to win98se)")
     parser.add_argument("--desktop-state", type=Path, help="Gzip snapshot captured from this catalog's default disk")
     parser.add_argument("--disk-sha256", help="Default disk hash reported when capturing the snapshot")
     args = parser.parse_args()
     catalog = json.loads(args.index.read_text())
-    disks = [entry for entry in catalog["win98se"] if entry["drive"] == "hda"]
+    exhibits = args.exhibit or ["win98se"]
+    disks = [entry for exhibit in exhibits for entry in catalog[exhibit] if entry["drive"] == "hda"]
     if args.desktop_state:
+        if exhibits != ["win98se"]:
+            parser.error("Desktop snapshot import currently supports Windows 98 SE.")
         master = disks[0]
         if master["sha256"] != args.disk_sha256 or not master.get("startupDiskBlocks"):
             parser.error("The snapshot must match the default disk in a clean catalog.")

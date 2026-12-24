@@ -103,9 +103,11 @@ python3 scripts/media.py --cache "$root/downloads" --media "$root/private/media"
 
 The catalog also accepts `media/index-dos-office-v1.json` for an existing deployment that uses immutable releases. Publish its referenced objects before adding the versioned index. Use a fresh release prefix when changing an existing published index again.
 
-### Check Windows 98 startup disks
+### Check Windows startup disks
 
 Run `scripts/win98-clean-media.py` against a prepared catalog to check its Windows 98 FAT16 partitions with `fsck.fat` and publish `index-win98-clean-v1.json`. Pass `--media` for the directory containing `objects/`, `--index` for the existing catalog, and `--output` for the new index. The script stores the small repair as startup blocks for fresh sessions and sets 256 KiB reads on aligned disks. Use Windows **Start → Shut Down** for a clean shutdown, or **Infinite PC → Home** to suspend a running v86 session.
+
+Use `--exhibit win95` or `--exhibit winme` to check FAT32 masters. For Windows 95, publish the verified blocks in `index-windows-clean-v1.json`. The browser applies those blocks only to a fresh session. Windows can still check a personal disk if it was shut down abruptly.
 
 To start fresh Windows 98 sessions on the desktop, use Chromium, Tesseract, and the Playwright setup from the [compatibility audit](compatibility-audit.md#reproduce). Capture the snapshot from the prepared media root and pass the reported master hash to the provisioner:
 

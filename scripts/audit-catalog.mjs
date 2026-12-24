@@ -157,6 +157,7 @@ async function mountAndEject(page, pcem, id, file, bytes) {
 
 async function boot(browser, exhibit) {
     const context = await browser.newContext({ viewport: { width: 1360, height: 960 } });
+    await context.addInitScript(() => localStorage.setItem('infinite-pc-machine-guide', '1'));
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
