@@ -32,6 +32,15 @@ p { line-height: 1.58; }
 .topbar nav { align-self: stretch; gap: 6px; }
 .topbar nav a { display: grid; place-items: center; padding: 0 14px; font-size: .87rem; text-decoration: none; border-bottom: 3px solid transparent; }
 .topbar nav a:hover, .topbar nav a[aria-current] { background: #254942; border-bottom-color: var(--accent); }
+.site-notice {
+    padding: 6px 0;
+    border-top: 1px solid #b8b994;
+    background: #e9ead4;
+    color: var(--ink);
+    font-size: .8rem;
+}
+.site-notice a { font-weight: 700; }
+.site-notice span { display: inline-block; margin-left: .7em; }
 .mark { display: grid; grid-template-columns: repeat(2, 6px); gap: 2px; padding: 4px; border: 1px solid #89a69a; }
 .mark b { height: 6px; background: #d7dc9a; }
 .mark b:nth-child(2) { background: #bbcfba; }
@@ -551,6 +560,7 @@ input[type=file] { font-size: .75rem; width: 100%; max-width: 260px; }
     .topbar { flex-wrap: wrap; gap: 6px; padding-top: 11px; }
     .topbar nav { width: 100%; }
     .topbar nav a { min-height: 38px; padding: 0 9px; }
+    .site-notice span { display: block; margin-left: 0; }
     .crt-bottom { gap: 5px; }
     .crt-home { font-size: .59rem; letter-spacing: 0; }
     .crt-emblem { font-size: .75rem; }

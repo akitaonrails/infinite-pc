@@ -55,7 +55,11 @@ function layout(content, current = '') {
         <header class="site-header"><div class="shell topbar">
             <a class="brand" href="/">${mark}<span>Infinite PC</span></a>
             <nav aria-label="Main navigation">${nav('/', 'Catalog')}${nav('/library', 'Software')}${nav('/run', 'Custom PC')}${nav('/about', 'About')}</nav>
-        </div></header>
+        </div>
+        <div class="site-notice"><p class="shell">Work in progress.
+            <a href="https://github.com/akitaonrails/infinite-pc/issues">Share feedback or report a bug on GitHub</a>
+            <span><a href="https://github.com/akitaonrails/infinite-pc">View the source</a> or <a href="https://github.com/akitaonrails/infinite-pc/blob/main/docs/asset-hosting.md#docker">self-host with Docker</a>.</span>
+        </p></div></header>
         <main id="main" class="shell">${content}</main>
         <footer class="site-footer"><div class="shell"><a href="/">Infinite PC</a><span>A browser archive of the IBM-compatible era.</span><a href="/about">About the archive</a></div></footer>`;
 }

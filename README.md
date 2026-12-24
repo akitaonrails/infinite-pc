@@ -26,7 +26,28 @@ npm run dev
 
 Open [localhost:5173](http://localhost:5173/). The media command verifies and stages browser firmware, the FreeDOS setup floppies, Microsoft’s Multitasking MS-DOS beta, and sparse blank disks. Try the MS-DOS beta at `/1984/msdos-4-beta`, or open **Custom PC** and attach your own floppy, ISO, or raw IDE disk.
 
-The screenshots use the prepared exhibit collection. Its operating-system images, software installers, and operator-provided ROMs live outside Git. The [media provisioning guide](docs/media.md) covers importing prepared images, building workbench disks, and regenerating the in-guest quick-start guides.
+## Build your own catalog
+
+**This GitHub repository does not contain operating-system images, software installers, or machine ROMs.** It contains the app, exhibit definitions, and provisioning scripts. The screenshots show our prepared collection, which has **266 disk and CD images totaling 49.3 GiB** before the download cache and temporary installations. Some disk images are sparse on local storage. Budget the full size for an object-store upload.
+
+1. Install the tools used by the media you want to prepare. The archived collection uses mtools, dosfstools, xorriso, and archive utilities. See [media provisioning](docs/media.md) for format-specific dependencies.
+2. Stage the pinned downloads and generate the media index, blank disks, Saved HD, and Library CD. From the repository root, run the commands below.
+
+   ```sh
+   media_root="$HOME/infinite-pc-media"
+   python3 scripts/media.py --cache "$media_root/downloads" \
+     --media "$media_root/media" --runtime "$media_root/runtime" \
+     --manifest deploy/archival-media.json --workbench
+   ```
+
+3. For releases that require a manual download, obtain the installer and add its local path to [a media manifest](deploy/examples/private-media.json). Use `scripts/v86-disk.py` for supported upstream v86 disks, import finished 86Box-Enhanced images, or install a guest and export its disk. Import the installed image as an `hda` entry to boot straight into the OS. The [guest-specific instructions](docs/media.md#publish-a-preinstalled-os2-disk) cover these workflows.
+4. To enable PCem exhibits, supply the ROMs in the 86Box directory layout and run `python3 scripts/pcem.py --roms /path/to/roms --runtime "$media_root/runtime"`. Follow the [media guide](docs/media.md) to add the optional games, tools CDs, and startup guides.
+5. Serve the generated directories with Docker:
+
+   ```sh
+   INFINITE_PC_MEDIA="$media_root/media" INFINITE_PC_RUNTIME="$media_root/runtime" \
+     docker compose up -d --build --wait
+   ```
 
 ## Development and deployment
 
