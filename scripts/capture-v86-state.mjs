@@ -13,6 +13,7 @@ const output = process.argv[3];
 const id = process.argv[4] || 'win98se';
 const index = process.argv[5] || 'index-win98-clean-v1.json';
 const trace = output?.endsWith('.json');
+const traceSignIn = process.argv[6] === '--sign-in';
 if (!base || !output || existsSync(output)) {
     throw new Error('Pass a prepared media root and a new output .gz or .json path.');
 }
@@ -32,6 +33,9 @@ const ready = {
 }[id];
 const promptCrop = { 'winnt-31': '54%x29%+0+100', win95: '55%x27%+0+160' }[id];
 if (exhibit?.engine !== 'v86' || !master || !ready) throw new Error(`No supported installed disk for ${id}.`);
+if (traceSignIn && (!trace || id !== 'winnt-31' || !master.startupState)) {
+    throw new Error('The sign-in trace requires a Windows NT 3.1 startup snapshot and a JSON output path.');
+}
 
 function recognize(image, mode) {
     return spawnSync('tesseract', ['stdin', 'stdout', '--psm', mode], {
@@ -47,12 +51,16 @@ const mapping = new Map([
     ['/runtime/vgabios.bin', [join(base, 'runtime/vgabios.bin'), 'application/octet-stream']],
     [master.url, [join(base, master.url), 'application/octet-stream']],
 ]);
+if (traceSignIn) mapping.set(master.startupState, [join(base, master.startupState), 'application/octet-stream']);
 const html = `<div id="crt"><div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas hidden></canvas></div>
 <script src="/capture.js" type="module"></script>`;
 const script = `
 import { V86 } from './libv86.mjs';
 import { connectBrowserLan, serveBrowserLan } from './network.js';
 const master = ${JSON.stringify(master)};
+const restore = ${traceSignIn};
+const state = restore && await new Response((await fetch(master.startupState)).body
+    .pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 serveBrowserLan();
 const vm = window.vm = new V86({
     wasm_path: '/v86.wasm',
@@ -60,6 +68,7 @@ const vm = window.vm = new V86({
     vga_bios: { url: '/runtime/vgabios.bin' },
     hda: { url: master.url, size: master.size, async: true,
         fixed_chunk_size: master.readChunkSize || [131072, 65536, 32768, 16384, 8192, 4096].find(size => master.size % size === 0) },
+    initial_state: state && { buffer: state },
     memory_size: ${exhibit.ram} * 1024 * 1024,
     vga_memory_size: ${exhibit.video} * 1024 * 1024,
     cpuid_level: ${exhibit.cpuid},
@@ -73,7 +82,7 @@ vm.add_listener('emulator-ready', () => {
     const disk = vm.v86.cpu.devices.ide.primary.master.buffer;
     const blocks = (master.startupDiskBlocks || []).map(([index, hex]) =>
         [index, Uint8Array.from(hex.match(/../g), byte => Number.parseInt(byte, 16))]);
-    disk.set_state([blocks]);
+    if (!restore) disk.set_state([blocks]);
     connectBrowserLan(vm.bus);
     vm.run();
 });
@@ -113,6 +122,7 @@ try {
     page.on('pageerror', error => console.error(error.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     const canvas = page.locator('#crt canvas');
+    let submitted = false;
     for (let attempt = 0; attempt < (trace ? 25 : 65); attempt++) {
         await new Promise(resolve => setTimeout(resolve, 1500));
         if (!await canvas.isVisible()) {
@@ -125,9 +135,11 @@ try {
         const data = await canvas.evaluate(element => element.toDataURL().split(',')[1]);
         const image = Buffer.from(data, 'base64');
         let stdout = recognize(image, '11');
-        if (promptCrop && !ready.test(stdout)) {
+        const cropArea = submitted ? '88%x22%+0+48' : promptCrop;
+        const match = submitted ? /Program Manager/i : ready;
+        if (cropArea && !match.test(stdout)) {
             const { stdout: crop, error } = spawnSync('magick', [
-                'png:-', '-gravity', 'north', '-crop', promptCrop, '+repage', '-filter', 'point', '-resize', '200%', 'png:-',
+                'png:-', '-gravity', 'north', '-crop', cropArea, '+repage', '-filter', 'point', '-resize', '200%', 'png:-',
             ], { input: image });
             if (error) throw error;
             stdout += '\n' + recognize(crop, '6');
@@ -135,9 +147,19 @@ try {
         if (/Microsoft ScanDisk|not properly shut down|Checking disks for errors|CHKDSK is verifying/i.test(stdout)) {
             throw new Error(`${id} presents a disk check during startup.`);
         }
-        if (!ready.test(stdout)) continue;
+        if (traceSignIn && !submitted && ready.test(stdout)) {
+            await page.evaluate(() => window.vm.keyboard_send_scancodes([0x1d, 0x38, 0xe0, 0x53, 0xe0, 0xd3, 0xb8, 0x9d]));
+            await page.waitForTimeout(1500);
+            await page.keyboard.type('infinitepc', { delay: 110 });
+            await page.keyboard.press('Enter');
+            submitted = true;
+            continue;
+        }
+        if ((traceSignIn && !submitted) || !match.test(stdout)) continue;
         if (trace) {
-            writeFileSync(output, JSON.stringify({ sha256: master.sha256, ready: true, ranges: [...ranges] }), { flag: 'wx' });
+            writeFileSync(output, JSON.stringify({
+                sha256: master.sha256, ready: true, includesSignIn: traceSignIn, ranges: [...ranges],
+            }), { flag: 'wx' });
             console.log({ exhibit: id, master: master.sha256, ranges: ranges.size });
             break;
         }
@@ -152,7 +174,7 @@ try {
         console.log({ exhibit: id, master: master.sha256, originalBytes: bytes, gzipBytes: statSync(output).size });
         break;
     }
-    if (trace && !existsSync(output) && ranges.size) {
+    if (trace && !traceSignIn && !existsSync(output) && ranges.size) {
         writeFileSync(output, JSON.stringify({ sha256: master.sha256, ready: false, ranges: [...ranges] }), { flag: 'wx' });
         console.log({ exhibit: id, master: master.sha256, earlyRanges: ranges.size });
     }

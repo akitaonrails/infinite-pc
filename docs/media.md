@@ -123,6 +123,15 @@ Regenerate the snapshot after changing the default disk, firmware, emulator vers
 
 For guests that should boot and negotiate their network address normally, capture a read trace instead. Give `capture-v86-state.mjs` a `.json` output path, then pass that file to `win98-clean-media.py --boot-trace` with the same exhibit and input catalog. Publish the resulting `.boot.gz` object before the versioned index. The browser loads it into v86’s read cache before a cold boot and continues with regular range requests as needed.
 
+For NT 3.1, capture the reads from the sign-in prompt to Program Manager using the prepared snapshot.
+
+```sh
+node scripts/capture-v86-state.mjs "$root/private" /tmp/winnt31-sign-in.json winnt-31 index-windows-fast-v2.json --sign-in
+python3 scripts/win98-clean-media.py --media "$root/private/media" \
+  --exhibit winnt-31 --index "$root/private/media/index-windows-fast-v2.json" \
+  --output "$root/private/media/index-windows-fast-v3.json" --boot-trace /tmp/winnt31-sign-in.json
+```
+
 The OS/2 debugger exhibit uses a 4 MiB IBM AT. Its prepared floppy runs without a swap file and opens the original Program Selector. The archive retains the original disk with its hard-disk swap path. [PCjs release notes](https://www.pcjs.org/software/pcx86/sys/os2/misc/88286/)
 
 PCem starts from the staged disk. On supported installed exhibits, a guest shutdown saves the personal disk overlay in the browser and returns to the catalog. The next power-on restores those changes. In an installer session, select **Export session** under **PCem tools** after shutting down. The export writes the machine profile, CMOS, and merged disk images to a folder using a browser that supports directory selection.

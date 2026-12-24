@@ -69,9 +69,14 @@ def clean_blocks(source):
 def stage_boot_cache(media, master, trace):
     if trace["sha256"] != master["sha256"]:
         raise ValueError("The trace must match the default disk.")
+    ranges = trace["ranges"]
+    if trace.get("includesSignIn"):
+        if not trace.get("ready") or not master.get("startupState"):
+            raise ValueError("Sign-in reads require a verified trace and a startup snapshot.")
+        ranges = [*ranges, *master.get("bootCache", {}).get("ranges", [])]
     spans = []
     remaining = MAX_BOOT_CACHE
-    for start, length in trace["ranges"]:
+    for start, length in ranges:
         if start < 0 or length <= 0 or start % V86_BLOCK or length % V86_BLOCK or start + length > master["size"]:
             raise ValueError("The trace contains an invalid disk range.")
         length = min(remaining, length)
@@ -105,6 +110,8 @@ def stage_boot_cache(media, master, trace):
         with packed.open("rb") as prepared:
             atomic_write(media / "objects" / filename, lambda output: shutil.copyfileobj(prepared, output))
     master["bootCache"] = {"url": f"/media/objects/{filename}", "ranges": merged}
+    if trace.get("includesSignIn"):
+        master["bootCache"]["includesSignIn"] = True
     print(f'{master["name"]}: {len(merged)} startup ranges')
 
 

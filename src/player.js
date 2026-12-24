@@ -399,9 +399,11 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 const ram = Number(sessionSettings?.ram || selected.ram || exhibit.ram);
                 const freshDefault = !saved && !checkpoint && !hdb && !floppy && !cd
                     && !selected.hda?.size && selected.boot === 'auto' && ram === exhibit.ram;
-                const startupState = freshDefault ? await readCompressedMedia(master?.startupState) : undefined;
-                const bootCache = !startupState && !checkpoint && originDisk?.bootCache;
-                const bootBytes = bootCache && readCompressedMedia(bootCache.url);
+                const stateBytes = freshDefault && readCompressedMedia(master?.startupState);
+                const bootCache = !checkpoint && originDisk?.bootCache;
+                const signInBytes = bootCache?.includesSignIn && readCompressedMedia(bootCache.url);
+                const startupState = await stateBytes || undefined;
+                const bootBytes = signInBytes || (!startupState && bootCache && readCompressedMedia(bootCache.url));
                 emulator = new V86({
                     wasm_path: wasm,
                     bios: { url: '/runtime/seabios.bin' },
