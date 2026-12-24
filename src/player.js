@@ -111,7 +111,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     const status = root.querySelector('[role=status]');
     const disk = diskActivity(root);
     const mediaCache = machineMediaCache(exhibit.id);
-    const drives = attachDriveControls(root, entries);
+    const drives = attachDriveControls(root, entries, disk.mediaMovement);
     const resolveMedia = path => mediaCache.url(mediaUrl(path));
     const hostedImage = entry => foundImage(entry, resolveMedia);
     const defaultMaster = !installer && !cleanBoot && entries.find(item => item.drive === 'hda');
@@ -305,8 +305,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         }
     }
 
-    function displayMounted(drive, name, entry) {
-        drives.show(drive, { name, entry, running: Boolean(emulator) });
+    function displayMounted(drive, name, entry, movement) {
+        drives.show(drive, { name, entry, movement, running: Boolean(emulator) });
     }
 
     function fit() {
@@ -585,23 +585,31 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         });
     });
 
-    async function mount(drive, image, name, entry) {
-        await floppies.detach(drive);
+    async function insertDisk(drive, image, name, entry) {
+        await floppies.detach(drive, { movement: true });
         await emulator[`set_${drive}`](image);
         if (drive === 'cdrom') mountedCD = image;
-        displayMounted(drive, name, entry);
+        displayMounted(drive, name, entry, true);
         if (drive === 'fdb') root.querySelector('.transfer-files').replaceChildren();
         text(`${name} mounted.`);
     }
 
-    async function mountCatalogDisk(drive, entry) {
+    async function mount(drive, image, name) {
+        if (drives.approveMount(drive, name) === 'insert') await insertDisk(drive, image, name);
+    }
+
+    async function mountCatalogDisk(drive, entry, { nextFrom, onInsert } = {}) {
+        const decision = drives.approveMount(drive, entry.name, { entry, nextFrom });
+        if (decision !== 'insert') return decision;
+        onInsert?.();
         const hosted = hostedImage(entry);
         const image = drive === 'cdrom' ? hosted : { buffer: await readDiskImage(hosted.url, entry) };
-        await mount(drive, image, entry.name, entry);
+        await insertDisk(drive, image, entry.name, entry);
     }
 
     const floppies = attachMyFloppies(root, exhibit, {
-        insert: (drive, id, bytes, name) => mount(drive, { buffer: bytes.buffer }, name),
+        approveMount: drives.approveMount,
+        insert: (drive, id, bytes, name) => insertDisk(drive, { buffer: bytes.buffer }, name),
         read: drive => emulator[`get_disk_${drive}`]().slice(),
         eject(drive) {
             const bytes = emulator[`get_disk_${drive}`]().slice();
@@ -651,10 +659,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             } else if (command === 'mount-software' || command === 'mount-software-next') {
                 await mountSoftwareDisk(action, entries, mountCatalogDisk);
             } else if (command === 'eject') {
-                await floppies.detach(drive);
+                await floppies.detach(drive, { movement: true });
                 emulator[`eject_${drive}`]();
                 if (drive === 'cdrom') mountedCD = undefined;
-                displayMounted(drive);
+                displayMounted(drive, undefined, undefined, true);
                 if (drive === 'fdb') root.querySelector('.transfer-files').replaceChildren();
                 text('Media ejected.');
             } else if (command === 'restart') {

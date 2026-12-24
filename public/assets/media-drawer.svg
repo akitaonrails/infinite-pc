@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="shell" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#625e54"/><stop offset=".18" stop-color="#45443d"/><stop offset="1" stop-color="#252824"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="1" y2="1">
+      <stop stop-color="#dddcd0"/><stop offset=".5" stop-color="#a9aba4"/><stop offset=".72" stop-color="#e8e4d5"/><stop offset="1" stop-color="#9b9e96"/>
+    </linearGradient>
+    <linearGradient id="disc" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#94998f"/><stop offset=".25" stop-color="#e3e9dc"/><stop offset=".49" stop-color="#d9c4d0"/><stop offset=".61" stop-color="#e9e6c1"/><stop offset=".77" stop-color="#bdd6d4"/><stop offset="1" stop-color="#f2eada"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1" y2="1">
+      <stop stop-color="#eee9d8" stop-opacity=".44"/><stop offset=".56" stop-color="#999d8c" stop-opacity=".17"/><stop offset=".57" stop-color="#f1f0dd" stop-opacity=".4"/><stop offset="1" stop-color="#717866" stop-opacity=".3"/>
+    </linearGradient>
+  </defs>
+  <symbol id="floppy-525" viewBox="0 0 208 184">
+    <rect x="5" y="4" width="198" height="174" rx="9" fill="url(#shell)" stroke="#242521" stroke-width="3"/>
+    <rect x="10" y="9" width="188" height="164" rx="6" fill="none" stroke="#777466"/>
+    <path d="M202 72h-8v13h8M12 160h183" fill="#292a25" stroke="#1e201c"/>
+    <circle cx="104" cy="99" r="24" fill="#171915" stroke="#8f8876" stroke-width="4"/>
+    <circle cx="104" cy="99" r="17" fill="#262a24" stroke="#4d5349"/>
+    <rect x="96" y="131" width="16" height="32" rx="8" fill="#151714" stroke="#56584b"/>
+  </symbol>
+  <symbol id="floppy-35" viewBox="0 0 208 184">
+    <path d="M25 5h151l15 15v152q0 6-6 6H25q-8 0-8-7V13q0-8 8-8Z" fill="url(#shell)" stroke="#242521" stroke-width="3"/>
+    <path d="M24 166h160v-9M24 166v-9" fill="none" stroke="#696a5b"/>
+    <rect x="59" y="91" width="91" height="86" rx="4" fill="url(#steel)" stroke="#777c75" stroke-width="2"/>
+    <rect x="114" y="108" width="19" height="48" rx="2" fill="#2b2e29"/>
+    <path d="M65 169h79" stroke="#f1efdf"/>
+    <rect x="29" y="148" width="11" height="12" rx="2" fill="#151713"/>
+  </symbol>
+  <symbol id="floppy-sleeve" viewBox="0 0 208 184">
+    <rect x="8" y="5" width="192" height="174" rx="5" fill="#ccb88e" stroke="#826e49" stroke-width="2" stroke-dasharray="5 3"/>
+    <path d="M10 73h61a37 26 0 0 0 66 0h61v104H10Z" fill="#e6d5b0" stroke="#ad966d" stroke-width="2"/>
+    <path d="M22 164h164" stroke="#f9ebd0" stroke-width="2"/>
+  </symbol>
+  <symbol id="cd-case" viewBox="0 0 208 184">
+    <rect x="5" y="5" width="198" height="174" rx="5" fill="#bcbaaa" stroke="#716c60" stroke-width="2"/>
+    <rect x="22" y="11" width="174" height="162" rx="3" fill="#c9cab7" stroke="#ece7d6" stroke-width="2"/>
+    <circle cx="108" cy="101" r="70" fill="url(#disc)" stroke="#858a80" stroke-width="2"/>
+    <circle cx="108" cy="101" r="14" fill="#b4b8ad" stroke="#f0eadb" stroke-width="2"/>
+    <circle cx="108" cy="101" r="7" fill="#686f61"/>
+    <path d="M7 6h15v171H7Z" fill="#5e6157"/><path d="M23 13h172v155H23Z" fill="url(#glass)" stroke="#fff8e1" stroke-opacity=".65" stroke-width="2"/>
+  </symbol>
+  <symbol id="cd-sleeve" viewBox="0 0 208 184">
+    <rect x="5" y="5" width="198" height="174" rx="5" fill="url(#glass)" stroke="#837c69" stroke-width="2"/>
+    <rect x="10" y="10" width="15" height="164" fill="#ada68d" stroke="#7e7765"/>
+    <circle cx="109" cy="102" r="65" fill="none" stroke="#a39a7e" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle cx="109" cy="102" r="12" fill="#c4b894" stroke="#91815a" stroke-width="2"/>
+    <path d="M100 102h18m-9-9v18" stroke="#eee0b8" stroke-width="2"/>
+  </symbol>
+  <symbol id="drive-slot" viewBox="0 0 224 64">
+    <rect x="2" y="3" width="220" height="58" rx="6" fill="#d1c2a4" stroke="#8d7d61" stroke-width="2"/>
+    <path d="M7 9h210" stroke="#fff1d4" stroke-width="2"/>
+    <rect x="19" y="19" width="186" height="18" rx="2" fill="#302d27" stroke="#8b7e66" stroke-width="3"/>
+    <path d="M19 40h186" stroke="#f5e8cc" stroke-width="2"/>
+    <rect x="188" y="45" width="18" height="8" rx="1" fill="#b4a487" stroke="#857350"/>
+  </symbol>
+  <symbol id="drive-disc" viewBox="0 0 224 64">
+    <rect x="2" y="3" width="220" height="58" rx="6" fill="#d1c2a4" stroke="#8d7d61" stroke-width="2"/>
+    <rect x="15" y="12" width="194" height="37" rx="4" fill="#353426" stroke="#837657" stroke-width="3"/>
+    <path d="M33 19h158l11 26H21Z" fill="#8f8268" stroke="#645a4a" stroke-width="2"/>
+    <ellipse cx="112" cy="30" rx="69" ry="13" fill="url(#disc)" stroke="#eee5d1" stroke-width="1.5"/>
+    <ellipse cx="112" cy="30" rx="8" ry="3" fill="#77766e"/>
+    <path d="M16 52h192" stroke="#f9eed8" stroke-width="2"/>
+  </symbol>
+  <symbol id="drive-floppy" viewBox="0 0 224 64">
+    <use href="#drive-slot"/>
+    <path d="M29 20h166v20H29Z" fill="url(#shell)" stroke="#242621" stroke-width="2"/>
+    <rect x="70" y="24" width="84" height="13" rx="2" fill="#e6dbbc" stroke="#bcae8b"/>
+    <path d="M33 41h157" stroke="#aaa38c"/>
+  </symbol>
+</svg>

@@ -1,12 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkpointMedia, softwareMountSelection } from '../src/drive-controls.js';
+import { checkpointMedia, mountDecision, softwareMountSelection } from '../src/drive-controls.js';
 
 const first = { name: 'Installer', drive: 'fda', url: '/media/objects/first.img' };
 const second = { name: 'Installer', drive: 'fda', url: '/media/objects/second.img' };
 const optical = { name: 'Library CD', drive: 'cdrom', url: '/media/objects/library.iso' };
 const entries = [first, second, optical];
 const options = entries.map((_, index) => ({ value: String(index) }));
+
+test('An empty bay and an already mounted catalog disk require no replacement prompt', () => {
+    assert.equal(mountDecision(undefined, { entry: first }), 'insert');
+    assert.equal(mountDecision({ entry: first }, { entry: first }), 'already-mounted');
+});
+
+test('A different image or a local disk requires confirmation for an occupied bay', () => {
+    assert.equal(mountDecision({ entry: first }, { entry: second }), 'confirm');
+    assert.equal(mountDecision({ entry: first }), 'confirm');
+    assert.equal(mountDecision({ name: first.name }, { entry: first }), 'confirm');
+});
+
+test('Next swaps the previous volume but asks before ejecting any intervening disk', () => {
+    const next = { entry: second, nextFrom: first };
+    assert.equal(mountDecision({ entry: first }, next), 'insert');
+    assert.equal(mountDecision({ entry: optical }, next), 'confirm');
+    assert.equal(mountDecision({ name: first.name }, next), 'confirm');
+});
 
 test('Mount next retains the mounted floppy bay after the picker changes', () => {
     const selection = softwareMountSelection({

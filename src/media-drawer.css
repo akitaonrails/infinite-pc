@@ -1,0 +1,166 @@
+.software-bins {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+    align-items: start;
+    gap: 12px;
+    margin-top: 13px;
+}
+
+.media-bin {
+    min-width: 0;
+    padding: 8px 8px 12px;
+    border: 1px solid #8b795c;
+    border-radius: 5px;
+    background: linear-gradient(103deg, #d5c3a1, #ede0c4 10%, #e3d4b7 90%, #c9b38e);
+    box-shadow: inset 0 1px #fffae7, 0 3px #b29d79, 0 4px 4px #54442950;
+}
+
+.media-bin[hidden], .media-indicator[hidden] { display: none; }
+
+.media-bin h3 {
+    margin: 0 0 7px;
+    color: #44382a;
+    font-size: .81rem;
+    text-align: center;
+}
+
+.media-bin-slots {
+    padding: 8px 6px 0;
+    border: 1px solid #7d6c52;
+    border-bottom: 7px solid #b29b73;
+    border-radius: 3px;
+    background: repeating-linear-gradient(0deg, #907957 0 1px, #a28c68 1px 4px);
+    box-shadow: inset 0 4px 9px #3a2a1f80, 0 1px #fff4da;
+}
+
+.software-card.media-card {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.media-tab {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 3px;
+    min-height: 65px;
+    padding: 8px 10px 8px;
+    overflow: hidden;
+    list-style: none;
+    cursor: pointer;
+    border-bottom: 3px solid #ae9771;
+    box-shadow: 0 1px #6f593d;
+    transition: min-height 210ms ease;
+}
+
+.media-tab::-webkit-details-marker { display: none; }
+.media-tab:focus-visible { z-index: 1; outline-offset: -3px; }
+
+.media-art {
+    position: absolute;
+    inset: 7px 1px auto;
+    height: 144px;
+    pointer-events: none;
+    transform: perspective(290px) rotateX(16deg);
+    transform-origin: center bottom;
+    filter: drop-shadow(0 3px 3px #382d22a0);
+    transition: transform 200ms ease, filter 200ms ease;
+}
+
+.media-art svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 170ms ease;
+}
+
+.media-art .media-empty, .media-art.is-empty .media-full { opacity: 0; }
+.media-art.is-empty .media-empty { opacity: 1; }
+
+.media-label, .media-indicator {
+    position: relative;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.media-label {
+    padding: 3px 7px;
+    border: 1px solid #ad9e83;
+    border-radius: 2px;
+    background: repeating-linear-gradient(#faf2dd 0 13px, #e6d8bd 13px 14px);
+    box-shadow: 0 1px 2px #24211b55;
+    color: #2d291e;
+    font-size: .81rem;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.media-indicator {
+    padding: 2px 6px;
+    border: 1px solid #708369;
+    border-radius: 2px;
+    background: #e7efdd;
+    color: #244723;
+    font-size: .69rem;
+    font-weight: 700;
+}
+
+@media (hover: hover) {
+    .media-card:not([open]) .media-tab:hover .media-art { transform: translateY(-5px) perspective(290px) rotateX(12deg); }
+}
+
+.media-card[open] .media-tab { min-height: 134px; }
+.media-card[open] .media-art { transform: translateY(-4px) perspective(290px) rotateX(3deg); }
+.media-card:last-child:not([open]) .media-tab { min-height: 103px; }
+
+.media-controls {
+    padding: 9px;
+    margin: 0 0 5px;
+    border: 1px solid #a99673;
+    border-radius: 0 0 3px 3px;
+    background: #f4ebd7;
+    color: #463b2b;
+}
+
+.media-card[open] .media-controls { animation: media-controls-in 180ms ease-out both; }
+.media-controls select { width: 100%; }
+.media-controls p:first-child { margin-top: 0; }
+
+@keyframes media-controls-in {
+    from { opacity: 0; transform: translateY(-5px); }
+}
+
+.drive > .drive-face:first-child {
+    display: grid;
+    grid-template-columns: minmax(116px, 172px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 0;
+}
+
+.drive-face strong { grid-column: 1 / -1; }
+.drive-art { display: grid; position: relative; padding: 2px 0; }
+.drive-art svg { grid-area: 1 / 1; width: 100%; aspect-ratio: 224 / 64; }
+.drive-art-loaded { opacity: 0; transform: translateY(3px); transition: opacity 170ms, transform 170ms; }
+.drive-art[data-loaded="true"] .drive-art-loaded { opacity: 1; transform: none; }
+.drive-lamp {
+    position: absolute;
+    inset: auto 16% 20% auto;
+    width: 6px;
+    height: 5px;
+    border-radius: 1px;
+    background: #555a39;
+}
+.drive-art[data-loaded="true"] .drive-lamp { background: #8eaa5e; box-shadow: 0 0 4px #9fba69; }
+
+@media (prefers-reduced-motion: reduce) {
+    .media-tab, .media-art, .media-art svg, .drive-art-loaded { transition: none; }
+    .media-card[open] .media-controls { animation: none; }
+}

@@ -37,7 +37,7 @@ export function savedFloppyPicker(drive) {
     </select>`;
 }
 
-export function attachMyFloppies(root, exhibit, { insert, read, eject, show, running, run }) {
+export function attachMyFloppies(root, exhibit, { approveMount, insert, read, eject, show, running, run }) {
     const drawer = root.querySelector('#my-floppies');
     const form = drawer.querySelector('form');
     const list = drawer.querySelector('[data-floppy-list]');
@@ -90,7 +90,7 @@ export function attachMyFloppies(root, exhibit, { insert, read, eject, show, run
             title.append(label, detail);
             const controls = document.createElement('div');
             controls.className = 'media-buttons';
-            if (drive) controls.append(button('Save & eject', () => run(() => detach(drive, true))));
+            if (drive) controls.append(button('Save & eject', () => run(() => detach(drive, { notify: true }))));
             else {
                 const disabled = !running() || !supported.includes(size);
                 controls.append(button('Mount in B:', () => run(() => mount('fdb', id)), disabled),
@@ -146,13 +146,13 @@ export function attachMyFloppies(root, exhibit, { insert, read, eject, show, run
         active.bytes = bytes;
     }
 
-    async function detach(drive, notify = false) {
+    async function detach(drive, { notify = false, movement = notify } = {}) {
         const active = mounted.get(drive);
         if (!active) return;
         // PCem closes the image on eject and flushes its stdio buffers.
         if (!active.ejected) {
             active.ejected = eject(drive, active.id);
-            show(drive);
+            show(drive, undefined, undefined, movement);
         }
         await save(drive);
         active.release();
@@ -172,8 +172,12 @@ export function attachMyFloppies(root, exhibit, { insert, read, eject, show, run
         try {
             const record = await floppyStore(id);
             if (!record || !supported.includes(record.size)) throw new Error('This floppy is unavailable for this PC.');
+            if (approveMount(drive, record.name) !== 'insert') {
+                release();
+                return;
+            }
             const bytes = new Uint8Array(await record.image.arrayBuffer());
-            await detach(drive);
+            await detach(drive, { movement: true });
             await insert(drive, id, bytes.slice(), record.name);
             mounted.set(drive, { id, bytes, release });
         } catch (error) {

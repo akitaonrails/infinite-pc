@@ -2,6 +2,10 @@ const recordings = {
     hard: { file: 'hdd-seagate.wav', volume: 0.21, interval: 0.15, takes: 3 },
     floppy: { file: 'floppy-seek.wav', volume: 0.58, interval: 0.8, takes: 1 },
     optical: { file: 'cdrom-spin.wav', volume: 0.62, interval: 2.5, takes: 1 },
+    'floppy-insert': { file: 'floppy-insert.wav', volume: 0.8, takes: 1, setting: 'floppy' },
+    'floppy-eject': { file: 'floppy-eject.wav', volume: 0.8, takes: 1, setting: 'floppy' },
+    'optical-insert': { file: 'cdrom-insert.wav', volume: 0.8, takes: 1, setting: 'optical' },
+    'optical-eject': { file: 'cdrom-eject.wav', volume: 0.8, takes: 1, setting: 'optical' },
 };
 
 export function diskActivity(root) {
@@ -18,10 +22,30 @@ export function diskActivity(root) {
         track.lastPlayed = -Infinity;
     }
 
+    function play(kind, delay = 0) {
+        const track = tracks[kind];
+        const recording = recordings[kind];
+        if (!track.enabled || !track.buffer || audio.state !== 'running'
+            || audio.currentTime - track.lastPlayed < (recording.interval || 0)) return 0;
+        track.lastPlayed = audio.currentTime;
+        const source = audio.createBufferSource();
+        source.buffer = track.buffer;
+        source.connect(track.gain);
+        track.sources.add(source);
+        source.onended = () => {
+            track.sources.delete(source);
+            source.disconnect();
+        };
+        const duration = track.buffer.duration / recording.takes;
+        source.start(audio.currentTime + delay, track.take * duration, duration);
+        track.take = (track.take + 1) % recording.takes;
+        return duration;
+    }
+
     return {
         setSound(enabled) {
             for (const [kind, track] of Object.entries(tracks)) {
-                track.enabled = enabled[kind];
+                track.enabled = enabled[recordings[kind].setting || kind];
                 if (!track.enabled) stopTrack(track);
             }
         },
@@ -55,22 +79,12 @@ export function diskActivity(root) {
                 lamp.classList.add('lit');
                 timer = setTimeout(() => lamp.classList.remove('lit'), 160);
             }
-            const track = tracks[kind];
-            const recording = recordings[kind];
-            if (!track.enabled || !track.buffer || audio.state !== 'running'
-                || audio.currentTime - track.lastPlayed < recording.interval) return;
-            track.lastPlayed = audio.currentTime;
-            const source = audio.createBufferSource();
-            source.buffer = track.buffer;
-            source.connect(track.gain);
-            track.sources.add(source);
-            source.onended = () => {
-                track.sources.delete(source);
-                source.disconnect();
-            };
-            const duration = track.buffer.duration / recording.takes;
-            source.start(0, track.take * duration, duration);
-            track.take = (track.take + 1) % recording.takes;
+            play(kind);
+        },
+        mediaMovement(drive, { ejected, inserted }) {
+            const kind = drive === 'cdrom' ? 'optical' : 'floppy';
+            const delay = ejected ? play(`${kind}-eject`) : 0;
+            if (inserted) play(`${kind}-insert`, delay);
         },
         stop() {
             clearTimeout(timer);

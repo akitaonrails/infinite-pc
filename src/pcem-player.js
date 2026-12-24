@@ -19,7 +19,7 @@ export function attachPCem(root, exhibit, config, entries) {
     const controls = [...root.querySelectorAll('[data-runtime]')];
     const disk = diskActivity(root);
     const mediaCache = machineMediaCache(exhibit.id);
-    const drives = attachDriveControls(root, entries);
+    const drives = attachDriveControls(root, entries, disk.mediaMovement);
     let frame;
     let pc;
     let personalDisk;
@@ -59,8 +59,8 @@ export function attachPCem(root, exhibit, config, entries) {
 
     const say = message => { status.textContent = message; };
     const enabled = value => controls.forEach(control => { control.disabled = !value; });
-    function showDisk(drive, name, entry) {
-        drives.show(drive, { name, entry, running: Boolean(pc) });
+    function showDisk(drive, name, entry, movement) {
+        drives.show(drive, { name, entry, movement, running: Boolean(pc) });
     }
 
     function off(message) {
@@ -260,8 +260,17 @@ export function attachPCem(root, exhibit, config, entries) {
         screen.append(session);
     });
 
-    async function mount(drive, entry, files) {
-        await floppies.detach(drive);
+    async function mount(drive, entry, files, { nextFrom, onInsert } = {}) {
+        const incoming = entry?.name || files[0]?.name;
+        if (incoming) {
+            const decision = drives.approveMount(drive, incoming, { entry, nextFrom });
+            if (decision !== 'insert') return decision;
+            onInsert?.();
+        }
+        if (entry && drive !== 'cdrom') {
+            const bytes = await readDiskImage(mediaCache.url(mediaUrl(entry.url)), entry);
+            files = [new File([bytes], entry.name + '.img')];
+        }
         const { ui, emu } = pc;
         const name = root.querySelector(`[data-mounted="${drive}"]`);
         const previous = name.textContent;
@@ -279,15 +288,12 @@ export function attachPCem(root, exhibit, config, entries) {
                 if (files.length) await ui._swapCdFiles(files, name);
                 else ui.setCd('');
             } else {
+                await floppies.detach(drive, { movement: true });
                 const slot = drive === 'fdb' ? 1 : 0;
-                if (entry) {
-                    const bytes = await readDiskImage(mediaCache.url(mediaUrl(entry.url)), entry);
-                    files = [new File([bytes], entry.name + '.img')];
-                }
                 if (files.length) await ui._swapFloppyFile(slot, files[0], name);
                 else ui.setFloppy(slot, '');
             }
-            showDisk(drive, entry?.name || files[0]?.name, entry);
+            showDisk(drive, incoming, entry, true);
         } catch (error) {
             name.textContent = previous;
             throw error;
@@ -305,10 +311,11 @@ export function attachPCem(root, exhibit, config, entries) {
     const floppyPath = id => `/pcem/media/user-${id}.img`;
     const floppySlot = drive => drive === 'fdb' ? 1 : 0;
     const floppies = attachMyFloppies(root, exhibit, {
+        approveMount: drives.approveMount,
         insert(drive, id, bytes, name) {
             pc.emu.FS.writeFile(floppyPath(id), bytes);
             pc.ui.setFloppy(floppySlot(drive), floppyPath(id));
-            showDisk(drive, name);
+            showDisk(drive, name, undefined, true);
         },
         read: (drive, id) => pc.emu.FS.readFile(floppyPath(id)),
         eject(drive, id) {
@@ -332,7 +339,7 @@ export function attachPCem(root, exhibit, config, entries) {
             const entry = entries[Number(button.dataset.index)];
             run(() => mount(entry.drive, entry, []));
         } else if (action === 'mount-software' || action === 'mount-software-next') {
-            run(() => mountSoftwareDisk(button, entries, (target, entry) => mount(target, entry, [])));
+            run(() => mountSoftwareDisk(button, entries, (target, entry, options) => mount(target, entry, [], options)));
         } else if (action === 'save-pcem') {
             run(async () => {
                 const diskId = pc.emu.diskPathId(pc.ui.runningProfile.hdd?.[0]?.file);

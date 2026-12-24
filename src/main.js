@@ -4,7 +4,9 @@ import { attachDrawerDock, attachPowerSwitch } from './workbench.js';
 import { floppyDrawer, savedFloppyPicker } from './my-floppies.js';
 import { serveBrowserLan } from './network.js';
 import { mediaUrl } from './media-url.js';
+import { driveArt, mediaBin, mediaBins, mediaFace, mediaFormat } from './media-drawer.js';
 import './style.css';
+import './media-drawer.css';
 
 const app = document.querySelector('#app');
 const hostname = 'https://winworldpc.com/product/';
@@ -160,25 +162,50 @@ function softwareLabel(item) {
     return item.gameYear ? `${item.gameYear} / Game / ${item.kind}` : item.kind;
 }
 
-function softwareCard(item, entries, drives, defaultFloppy = 'fda') {
-    const available = library.filter(media => media.software === item.source);
-    const disks = available.filter(media => drives.includes(media.drive) && entries.includes(media));
+function softwareCard(item, disks, available, entries, defaultFloppy, index) {
     const floppies = disks.some(media => media.drive === 'fda' || media.drive === 'fdb');
+    const preferred = disks[item.preferredDisk] || disks[0];
+    const format = preferred ? mediaFormat(preferred) : 'pending';
     const url = archiveSource(item);
-    return `<article class="software-card"><div><span class="card-year">${escape(softwareLabel(item))}</span><h3>${escape(item.name)}</h3>
-        <p>${escape(item.note)}</p></div>
-        <div>${disks.length ? `<div class="software-mount">
-            <label>Disk <select data-software-image data-runtime disabled>
-                ${disks.map((media, index) => `<option value="${entries.indexOf(media)}"${index === item.preferredDisk ? ' selected' : ''}>${escape(media.name)}</option>`).join('')}
-            </select></label>
-            ${floppies ? `<label>Floppy drive <select data-software-drive data-runtime disabled><option value="fda">A:</option><option value="fdb"${defaultFloppy === 'fdb' ? ' selected' : ''}>B:</option></select></label>` : ''}
-            <div class="media-buttons">
-                <button class="button small" type="button" data-runtime disabled data-action="mount-software">${floppies ? 'Mount disk' : 'Mount CD'}</button>
-                <button class="button small" type="button" data-open-drive hidden>Show in Disk drives</button>
-                ${disks.length > 1 ? '<button class="button small" type="button" data-runtime disabled data-action="mount-software-next" hidden>Mount next disk</button>' : ''}
-            </div><p class="software-mount-status" aria-live="polite"></p>
-        </div>` : available.length ? '<span class="status ready">In the media library</span>' : '<span class="status byo">Media pending</span>'}
-        <a href="${escape(url)}" target="_blank" rel="noreferrer">Release information <span aria-hidden="true">↗</span></a></div></article>`;
+    return `<details class="software-card media-card" name="software-media" data-media-disk="${index}">
+        <summary class="media-tab">
+            ${mediaFace(format)}
+            <span class="media-label">${escape(item.name)}</span>
+            <span class="media-indicator" data-media-indicator hidden></span>
+        </summary>
+        <div class="media-controls">
+            <p>${escape(item.note)}</p>
+            ${disks.length ? `<div class="software-mount">
+                <label>Disk <select data-software-image data-runtime disabled>
+                    ${disks.map(media => `<option data-media-format="${mediaFormat(media)}" value="${entries.indexOf(media)}"${media === preferred ? ' selected' : ''}>${escape(media.name)}</option>`).join('')}
+                </select></label>
+                ${floppies ? `<label>Floppy drive <select data-software-drive data-runtime disabled><option value="fda">A:</option><option value="fdb"${defaultFloppy === 'fdb' ? ' selected' : ''}>B:</option></select></label>` : ''}
+                <div class="media-buttons">
+                    <button class="button small" type="button" data-runtime disabled data-action="mount-software">${floppies ? 'Mount disk' : 'Mount CD'}</button>
+                    <button class="button small" type="button" data-open-drive hidden>Show in Disk drives</button>
+                    ${disks.length > 1 ? '<button class="button small" type="button" data-runtime disabled data-action="mount-software-next" hidden>Mount next disk</button>' : ''}
+                </div><p class="software-mount-status" aria-live="polite"></p>
+            </div>` : `<span class="status ${available.length ? 'ready' : 'byo'}">${available.length ? 'In the media library' : 'Media pending'}</span>`}
+            <a href="${escape(url)}" target="_blank" rel="noreferrer">Release information <span aria-hidden="true">↗</span></a>
+        </div>
+    </details>`;
+}
+
+function softwareBins(suggested, entries, drives, defaultFloppy) {
+    const bins = new Map(mediaBins.map(([format]) => [format, []]));
+    suggested.forEach((item, index) => {
+        const available = library.filter(media => media.software === item.source);
+        const disks = available.filter(media => drives.includes(media.drive) && entries.includes(media));
+        bins.get(mediaBin(disks)).push(softwareCard(item, disks, available, entries, defaultFloppy, index));
+    });
+    return mediaBins.map(([format, label]) => bins.get(format).length ? `<section class="media-bin" data-media-bin="${format}">
+        <h3>${label}</h3><div class="media-bin-slots">${bins.get(format).join('')}</div>
+    </section>` : '').join('');
+}
+
+function driveFace(drive, label, initial) {
+    return `<div class="drive-face"><strong data-drive-label>${label}</strong>${driveArt(drive, Boolean(initial))}
+        <span data-mounted="${drive}" aria-live="polite">${initial ? escape(initial.name) : 'Empty'}</span></div>`;
 }
 
 function softwareSearchText(item) {
@@ -204,7 +231,7 @@ function drives(cdLetter) {
         ['fda', 'Floppy A:', '.img,.ima,.dsk'],
         ['fdb', 'Floppy B:', '.img,.ima,.dsk'],
         ['cdrom', cdLetter ? `CD-ROM (${cdLetter})` : 'CD-ROM', '.iso'],
-    ].map(([drive, label, accept]) => `<div class="drive"><div><strong data-drive-label>${label}</strong><span data-mounted="${drive}" aria-live="polite">Empty</span></div>
+    ].map(([drive, label, accept]) => `<div class="drive">${driveFace(drive, label)}
         <div class="drive-actions">${savedFloppyPicker(drive)}<label class="file-label"><span class="sr-only">Mount local ${label} image</span><input type="file" accept="${accept}" data-mount="${drive}" data-runtime disabled></label>
         <button class="button small" type="button" data-drive-media disabled data-action="eject" data-drive="${drive}">Eject</button>
         ${drive !== 'cdrom' ? `<button class="button small" type="button" data-drive-media disabled data-action="export" data-drive="${drive}">Export image</button>` : ''}</div></div>`).join('');
@@ -279,7 +306,7 @@ function monitor(exhibit, contents, power, hasSoftware, cleanBoot = false) {
                 </select>
                 <label class="monitor-check"><input type="checkbox" name="muted"> Mute guest audio</label>
                 <label class="monitor-check"><input type="checkbox" name="diskSound" checked> Mechanical hard drive sound</label>
-                <label class="monitor-check"><input type="checkbox" name="removableSound" checked${exhibit.engine === 'pcem' ? ' disabled' : ''}> Floppy and CD-ROM sounds${exhibit.engine === 'pcem' ? ' (v86 only)' : ''}</label>
+                <label class="monitor-check"><input type="checkbox" name="removableSound" checked> Floppy and CD-ROM sounds</label>
                 <label class="monitor-check"><input type="checkbox" name="crtCurvature" checked> Trinitron-style curved glass</label>
                 <label class="monitor-check"><input type="checkbox" name="crtScanlines" checked> CRT scanlines</label>
                 ${exhibit.phosphor ? `<label for="monitor-phosphor">DOS monitor phosphor</label>
@@ -456,7 +483,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
             '<p>When the installer asks for Diskette 1, select it in Floppy A, then click the screen and press Enter.</p>' : ''}
         ${installer ? installerDisks(entries, setupDisks) : ''}
         ${diskDrives.map(([drive, label, initial]) => `<div class="drive" data-pcem-drive="${drive}">
-            <div><strong data-drive-label>${label}</strong><span data-mounted="${drive}" aria-live="polite">${initial ? escape(initial.name) : 'Empty'}</span></div>
+            ${driveFace(drive, label, initial)}
             <div class="drive-actions">
                 <label class="sr-only" for="pcem-${drive}">Choose image for ${label}</label>
                 <select id="pcem-${drive}" data-runtime disabled>
@@ -576,9 +603,9 @@ async function player(exhibit) {
             : '<p>Mount the first disk and run the installer inside the guest. When asked for another disk, use <strong>Mount next disk</strong> or choose the requested disk by name.</p>'}
         ${exhibit.id === 'pcdos-100' ? '<p>For Lotus 1-2-3 and its 320 KB disks, open <a href="/1983/pcdos-200#software">IBM PC DOS 2.00</a>.</p>' : ''}
         ${canBoot || alternate.installed ? '<p>Keep your installation by saving the personal disk under <strong>Personal storage</strong>.</p>' : ''}
-        <div class="grid" id="drawer-software-results">${suggested.map(item => softwareCard(item, entries,
+        <div class="software-bins" id="drawer-software-results">${softwareBins(suggested, entries,
             canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || [],
-            exhibit.family === 'DOS' && !exhibit.disk ? 'fdb' : 'fda')).join('')}</div>
+            exhibit.family === 'DOS' && !exhibit.disk ? 'fdb' : 'fda')}</div>
         <p aria-live="polite" data-software-empty></p>`,
         { id: 'software', open: location.hash === '#software' }) : '';
     const showMonitor = canBoot || alternate.url;
@@ -598,17 +625,21 @@ async function player(exhibit) {
     if (softwareDrawer) {
         const search = softwareDrawer.querySelector('input[type=search]');
         const games = softwareDrawer.querySelector('[data-games-only]');
-        const cards = [...softwareDrawer.querySelectorAll('.software-card')];
+        const cards = [...softwareDrawer.querySelectorAll('[data-media-disk]')];
+        const bins = [...softwareDrawer.querySelectorAll('[data-media-bin]')];
         const labels = suggested.map(softwareSearchText);
         const empty = softwareDrawer.querySelector('[data-software-empty]');
         function filter() {
             const words = search.value.toLowerCase().trim().split(/\s+/);
             let matches = 0;
-            cards.forEach((card, index) => {
+            for (const card of cards) {
+                const index = Number(card.dataset.mediaDisk);
                 card.hidden = (games?.checked && !suggested[index].gameYear)
                     || !words.every(word => labels[index].includes(word));
-                if (!card.hidden) matches++;
-            });
+                if (card.hidden) card.open = false;
+                else matches++;
+            }
+            for (const bin of bins) bin.hidden = !bin.querySelector('[data-media-disk]:not([hidden])');
             empty.textContent = matches ? '' : 'No software matches your search.';
         }
         search.addEventListener('input', filter);
