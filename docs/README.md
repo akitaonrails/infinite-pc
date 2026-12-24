@@ -11,6 +11,7 @@ The runnable archive uses v86 and PCem. See the [catalog audit](compatibility-au
 3. [research/v86-and-pcjs.md](research/v86-and-pcjs.md): code-level study of the two main candidate engines, with a comparison against 86Box.
 4. [research/pc-browser-emulators-and-legal.md](research/pc-browser-emulators-and-legal.md): survey of every browser x86 emulator (js-dos, em-dosbox, DOSBox-X, PCE.js, Halfix, Boxedwine, Bochs, QEMU wasm, and PCem/86Box ports), plus legal precedents, redistributable software and BIOS licensing.
 5. [benchmarks/](benchmarks/): measured 86Box interpreter speeds and the harness that produced them.
+6. [Installer performance](research/installer-performance.md) covers optical read-ahead benchmarks and storage driver checks for the running catalog.
 
 ## Background
 

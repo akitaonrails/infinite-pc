@@ -6,6 +6,7 @@ import { diskStore, download, ideDisk, machineStates } from './storage.js';
 import { transferFiles, transferFloppy } from './floppy.js';
 import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
 import { readDiskImage, readDiskRange } from './disk-reads.js';
+import { cacheHostedCd } from './optical-reads.js';
 import { connectBrowserLan } from './network.js';
 import { attachMonitorMenu, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { onCatalogReturn } from './workbench.js';
@@ -487,6 +488,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     await emulator.restore_state(state);
                     if (modem) emulator.serial_set_carrier_detect(modem.uart, false);
                 }
+                cacheHostedCd(emulator, cd);
                 emulator.keyboard_set_enabled(false);
                 emulator.mouse_set_enabled(false);
                 const devices = emulator.v86?.cpu?.devices;
@@ -588,7 +590,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     async function insertDisk(drive, image, name, entry) {
         await floppies.detach(drive, { movement: true });
         await emulator[`set_${drive}`](image);
-        if (drive === 'cdrom') mountedCD = image;
+        if (drive === 'cdrom') {
+            cacheHostedCd(emulator, image);
+            mountedCD = image;
+        }
         displayMounted(drive, name, entry, true);
         if (drive === 'fdb') root.querySelector('.transfer-files').replaceChildren();
         text(`${name} mounted.`);
