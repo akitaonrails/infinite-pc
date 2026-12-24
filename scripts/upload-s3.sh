@@ -6,7 +6,7 @@ usage() {
     cat <<'HELP'
 Usage:
   scripts/upload-s3.sh [archive|verify|plan] [--files-from FILE]
-  scripts/upload-s3.sh release DIRECTORY RELEASE_ID
+  scripts/upload-s3.sh release DIRECTORY RELEASE_ID [--files-from FILE]
 
 Environment:
   INFINITE_PC_BUCKET     Private S3 bucket (default: infinitepc)
@@ -17,7 +17,7 @@ Environment:
 
 The bucket must already exist in your AWS account and block all public access.
 A restart skips completed objects verified by rclone's checksum comparison.
-FILE contains one regular file path relative to the NAS project root per line.
+FILE contains one regular file path per line, relative to the NAS or release root.
 HELP
 }
 
@@ -40,26 +40,16 @@ case "$mode" in
         [[ -n "$source_dir" ]] || { echo 'Set INFINITE_PC_NAS to the local NAS project root.' >&2; exit 2; }
         [[ -f "$source_dir/wizard-catalog.json" && -d "$source_dir/web/private" ]] ||
             { echo "The NAS project tree is unavailable at $source_dir" >&2; exit 1; }
-        if [[ -n $file_list ]]; then
-            source_dir=$(realpath -e -- "$source_dir")
-            while IFS= read -r item || [[ -n $item ]]; do
-                [[ -n $item && $item != /* && $item != */ && /$item/ != */../* &&
-                    -f "$source_dir/$item" ]] || {
-                    echo 'The list must contain only existing files relative to the NAS project root.' >&2
-                    exit 2
-                }
-                expected=$(realpath -es -- "$source_dir/$item")
-                [[ $(realpath -e -- "$source_dir/$item") == "$expected" ]] || {
-                    echo 'A selected file or one of its parent paths is a symlink.' >&2
-                    exit 2
-                }
-            done < "$file_list"
-        fi
         ;;
     release)
-        [[ $# -eq 3 && $3 =~ ^[a-z0-9][a-z0-9-]*$ ]] || { usage >&2; exit 2; }
+        [[ ( $# -eq 3 || ( $# -eq 5 && $4 == --files-from ) ) && $3 =~ ^[a-z0-9][a-z0-9-]*$ ]] ||
+            { usage >&2; exit 2; }
         source_dir=$2
         prefix="site/$3"
+        if [[ $# -eq 5 ]]; then
+            file_list=$(realpath -- "$5")
+            [[ -s $file_list ]] || { echo 'Select a nonempty list of release files.' >&2; exit 2; }
+        fi
         [[ -f "$source_dir/media/index.json" && -d "$source_dir/media/objects" &&
             -f "$source_dir/runtime/seabios.bin" && -f "$source_dir/runtime/vgabios.bin" ]] ||
             { echo 'Select a reviewed release containing media/ and runtime/.' >&2; exit 1; }
@@ -68,6 +58,26 @@ case "$mode" in
         ;;
     *) usage >&2; exit 2 ;;
 esac
+
+if [[ -n $file_list ]]; then
+    source_dir=$(realpath -e -- "$source_dir")
+    while IFS= read -r item || [[ -n $item ]]; do
+        [[ -n $item && $item != /* && $item != */ && /$item/ != */../* &&
+            -f "$source_dir/$item" ]] || {
+            echo 'The list must contain only existing files relative to the source root.' >&2
+            exit 2
+        }
+        if [[ $mode == release && $item != media/* && $item != runtime/* ]]; then
+            echo 'A selected release file must be under media/ or runtime/.' >&2
+            exit 2
+        fi
+        expected=$(realpath -es -- "$source_dir/$item")
+        [[ $(realpath -e -- "$source_dir/$item") == "$expected" ]] || {
+            echo 'A selected file or one of its parent paths is a symlink.' >&2
+            exit 2
+        }
+    done < "$file_list"
+fi
 
 [[ $bucket =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ && $region =~ ^[a-z0-9-]+$ ]] ||
     { echo 'Invalid bucket or AWS region.' >&2; exit 2; }

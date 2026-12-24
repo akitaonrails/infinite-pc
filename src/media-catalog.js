@@ -1,4 +1,5 @@
 export const mediaIndexPaths = [
+    '/media/index-windows-2000-ready-v1.json',
     '/media/index-library-extensions-v1.json',
     '/media/index-dos-terminate-v1.json',
     '/media/index-os2-browser-v3.json',

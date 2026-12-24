@@ -45,10 +45,10 @@ function foundImage(entry, resolve = mediaUrl) {
     return image;
 }
 
-async function readCompressedMedia(url, resolve) {
+async function readCompressedMedia(url, resolve, timeout = 15000) {
     if (!url || !globalThis.DecompressionStream) return undefined;
     try {
-        const response = await fetch(resolve(url), { signal: AbortSignal.timeout(15000) });
+        const response = await fetch(resolve(url), { signal: AbortSignal.timeout(timeout) });
         if (!response.ok) return undefined;
         const body = response.body.pipeThrough(new DecompressionStream('gzip'));
         return await new Response(body).arrayBuffer();
@@ -433,7 +433,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 const ram = Number(sessionSettings?.ram || selected.ram || exhibit.ram);
                 const freshDefault = !saved && !checkpoint && !hdb && !floppy && !cd
                     && !selected.hda?.size && selected.boot === 'auto' && ram === exhibit.ram;
-                const stateBytes = freshDefault && readCompressedMedia(master?.startupState, resolveMedia);
+                const initialSnapshot = freshDefault && master?.startupState;
+                if (initialSnapshot && exhibit.id === 'win2000') text('Loading the Windows 2000 desktop…');
+                const stateBytes = initialSnapshot && readCompressedMedia(initialSnapshot, resolveMedia,
+                    exhibit.id === 'win2000' ? 60000 : 15000);
                 const bootCache = !checkpoint && originDisk?.bootCache;
                 const signInBytes = bootCache?.includesSignIn && readCompressedMedia(bootCache.url, resolveMedia);
                 const startupState = await stateBytes || undefined;
