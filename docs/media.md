@@ -335,7 +335,7 @@ Boot a copy of the prepared Windows Me disk using `winme-pci.json`. The matching
 
 ### Windows 95 OSR2
 
-Mount the original Windows 95 CD. Under **Control Panel → Network**, select **Add → Adapter → Novell/Anthem → NE2000 Compatible**. Open **Properties → Resources** and set IRQ 10 and I/O range `300–31F`. Keep the enhanced-mode driver and TCP/IP bound to the adapter. Use `D:\WIN95` if Windows asks for installation files. Restart and select the Ethernet adapter in `WINIPCFG` before exporting.
+Mount the original Windows 95 CD. Under **Control Panel → Network**, select **Add → Adapter → Novell/Anthem → NE2000 Compatible**. Open **Properties → Resources** and set IRQ 10 and I/O range `300–31F`. Keep the enhanced-mode driver and TCP/IP bound to the adapter. Use `D:\WIN95` if Windows asks for installation files. Restart and select the Ethernet adapter in `WINIPCFG` before exporting. Choose **Cancel** if the guest asks for a Microsoft Networking password at startup.
 
 ### Windows NT 4.0
 
