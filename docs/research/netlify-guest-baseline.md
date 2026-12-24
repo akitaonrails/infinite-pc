@@ -70,6 +70,10 @@ The `index-guest-performance-v4.json` candidate reached the Windows Me desktop i
 
 The hosted candidate exercised the versioned PCem launcher and downloaded its real CDN cache. The launcher makes ordinary range requests for misses and releases the temporary cache after startup.
 
+Production Netlify reached the desktop in 37.4 seconds with one hard-disk range request. It loaded the cache, received DHCP, mounted and ejected the test disks, and saved the personal disk.
+
+A local run of the paired Docker image reached the desktop in 31.8 seconds with four range requests and passed the same checks. The deployed Docker service was healthy and served the verified frontend, catalog, and launcher module. The final Netlify smoke also reached Windows 2000 in 7.3 seconds and confirmed its media controls and resume.
+
 ## Loopback follow-up
 
 The same installed disks and emulator profiles reached the desktop on a local Docker server. Each guest passed the removable-media controls and saved or resumed its session.
@@ -127,10 +131,18 @@ The source column identifies where the usable-screen check ran. The graphics col
 | Sun Solaris 2.6 | Loopback | 720 × 400 | pass / pass | disk save | Guest inspection pending | DHCP ACK |
 | Linux-Mandrake 6.1 | Loopback | 640 × 480 | pass / pass | resumed | README verified from disk | DHCP ACK |
 | Windows 98 Second Edition | Netlify | 640 × 480 | pass / pass | resumed | README found | DHCP ACK |
-| Windows Millennium Edition | Loopback | 1024 × 768 | pass / pass | disk save | README found | DHCP ACK |
+| Windows Millennium Edition | Netlify retest | 1024 × 768 | pass / pass | disk save | README found | DHCP ACK |
 | Windows 2000 Professional | Netlify retest | 1024 × 768 | pass / pass | resumed | README verified from disk | 7 frames |
 | FreeBSD 3.5.1 | Loopback | Text | pass / pass | resumed | Guest inspection pending | DHCP ACK |
-| NetBSD 4.0.1 | Loopback | Text | pass / pass | resumed | Guest inspection pending | DHCP ACK |
-| FreeDOS 1.4 | Loopback | Text | pass / pass | resumed | Startup banner and README | DHCP ACK |
+| NetBSD 4.0.1 | Netlify retest | Text | pass / pass | resumed | Guest inspection pending | DHCP ACK |
+| FreeDOS 1.4 | Netlify retest | Text | pass / pass | resumed | Startup banner and README | DHCP ACK |
 
 No frames observed means the passive startup test saw no traffic. It leaves network capability open. The [private compatibility audit](../compatibility-audit.md) records targeted guest network and removable-media checks. The profiling checklist covers the remaining driver, graphical mode, and guest-side checks.
+
+## Remaining verification
+
+- Public cold boots of Warp 3, Warp 4, and FreeBSD exceeded the baseline limit. Each reached a usable guest over loopback. FreeBSD reported an unclean root mount before its automatic check.
+- Mandrake reached KDE on loopback. The public KDE sign-in remains unverified. Solaris reached a console on loopback. Public CDE startup remains unverified.
+- Guest-side audio playback, display color depth, and end-to-end network reachability still need per-exhibit checks. The matrix records the browser raster and passive Ethernet observations.
+
+The release passed 38 JavaScript tests and five media-import tests. The NAS and S3 checks verified the published installer inventory and the added startup assets.
