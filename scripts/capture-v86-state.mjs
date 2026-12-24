@@ -1,26 +1,41 @@
 #!/usr/bin/env node
-// Capture the Windows 98 SE desktop from the prepared, clean catalog on a loopback server.
+// Capture a verified Windows desktop or sign-in screen on a loopback server.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
-import { createReadStream, createWriteStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { createGzip } from 'node:zlib';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const base = process.argv[2];
 const output = process.argv[3];
+const id = process.argv[4] || 'win98se';
+const index = process.argv[5] || 'index-win98-clean-v1.json';
+const trace = output?.endsWith('.json');
 if (!base || !output || existsSync(output)) {
-    throw new Error('Pass a prepared media root and a new output .gz path.');
+    throw new Error('Pass a prepared media root and a new output .gz or .json path.');
 }
-const master = JSON.parse(readFileSync(join(base, 'media/index-win98-clean-v1.json'))).win98se[0];
-if (master.drive !== 'hda' || !master.startupDiskBlocks) {
-    throw new Error('Prepare the clean Windows 98 catalog before capturing its desktop.');
-}
+const exhibit = JSON.parse(readFileSync('src/catalog.json')).find(item => item.id === id);
+const master = JSON.parse(readFileSync(join(base, 'media', index)))[id]?.find(item => item.drive === 'hda');
+const desktop = /[FR]ecycle Bin|[MH]y Documents|My Computer/i;
+const ready = {
+    'win-203': /MS.DOS Executive/i,
+    'win-30': /Program Manager/i,
+    'win-31': /Program Manager/i,
+    'winnt-31': /Logon Information|Log On|Ctrl.{0,6}Alt.{0,6}Del/i,
+    'winnt-40': /Logon Information|Log On|Ctrl.{0,6}Alt.{0,6}Del/i,
+    win95: /Network Password|Recycle Bin|My Computer/i,
+    win98se: desktop,
+    winme: desktop,
+    win2000: /Log On|Logon Information|Ctrl.{0,6}Alt.{0,6}Del|My Documents|Recycle Bin/i,
+}[id];
+if (exhibit?.engine !== 'v86' || !master || !ready) throw new Error(`No supported installed disk for ${id}.`);
 const mapping = new Map([
     ['/libv86.mjs', ['node_modules/v86/build/libv86.mjs', 'text/javascript']],
     ['/v86.wasm', ['node_modules/v86/build/v86.wasm', 'application/wasm']],
+    ['/network.js', ['src/network.js', 'text/javascript']],
+    ['/dhcp.js', ['src/dhcp.js', 'text/javascript']],
     ['/runtime/seabios.bin', [join(base, 'runtime/seabios.bin'), 'application/octet-stream']],
     ['/runtime/vgabios.bin', [join(base, 'runtime/vgabios.bin'), 'application/octet-stream']],
     [master.url, [join(base, master.url), 'application/octet-stream']],
@@ -29,14 +44,18 @@ const html = `<div id="crt"><div style="white-space:pre;font:14px monospace;line
 <script src="/capture.js" type="module"></script>`;
 const script = `
 import { V86 } from './libv86.mjs';
+import { connectBrowserLan, serveBrowserLan } from './network.js';
 const master = ${JSON.stringify(master)};
+serveBrowserLan();
 const vm = window.vm = new V86({
     wasm_path: '/v86.wasm',
     bios: { url: '/runtime/seabios.bin' },
     vga_bios: { url: '/runtime/vgabios.bin' },
-    hda: { url: master.url, size: master.size, async: true, fixed_chunk_size: master.readChunkSize },
-    memory_size: 128 * 1024 * 1024,
-    vga_memory_size: 8 * 1024 * 1024,
+    hda: { url: master.url, size: master.size, async: true,
+        fixed_chunk_size: master.readChunkSize || [131072, 65536, 32768, 16384, 8192, 4096].find(size => master.size % size === 0) },
+    memory_size: ${exhibit.ram} * 1024 * 1024,
+    vga_memory_size: ${exhibit.video} * 1024 * 1024,
+    cpuid_level: ${exhibit.cpuid},
     screen_container: document.getElementById('crt'),
     boot_order: 0x132,
     acpi: false,
@@ -45,12 +64,14 @@ const vm = window.vm = new V86({
 });
 vm.add_listener('emulator-ready', () => {
     const disk = vm.v86.cpu.devices.ide.primary.master.buffer;
-    const blocks = master.startupDiskBlocks.map(([index, hex]) =>
+    const blocks = (master.startupDiskBlocks || []).map(([index, hex]) =>
         [index, Uint8Array.from(hex.match(/../g), byte => Number.parseInt(byte, 16))]);
     disk.set_state([blocks]);
+    connectBrowserLan(vm.bus);
     vm.run();
 });
 `;
+const ranges = new Map();
 const server = createServer(async (req, res) => {
     const headers = {
         'Cross-Origin-Opener-Policy': 'same-origin',
@@ -61,7 +82,7 @@ const server = createServer(async (req, res) => {
     if (path === '/') return res.writeHead(200, { ...headers, 'Content-Type': 'text/html' }).end(html);
     if (path === '/capture.js') return res.writeHead(200, { ...headers, 'Content-Type': 'text/javascript' }).end(script);
     if (path === '/state' && req.method === 'POST') {
-        await pipeline(req, createGzip({ level: 6 }), createWriteStream(output, { flags: 'wx' }));
+        await pipeline(req, createWriteStream(output, { flags: 'wx' }));
         return res.writeHead(200).end('saved');
     }
     if (!mapping.has(path)) return res.writeHead(404).end();
@@ -71,6 +92,7 @@ const server = createServer(async (req, res) => {
     const from = Number(begin ?? 0);
     const to = Number(last ?? size - 1);
     if (from > to || to >= size) return res.writeHead(416).end();
+    if (trace && path === master.url && begin) ranges.set(from, Math.max(ranges.get(from) || 0, to - from + 1));
     res.writeHead(begin ? 206 : 200, {
         ...headers, 'Content-Type': type, 'Content-Length': to - from + 1, 'Accept-Ranges': 'bytes',
         ...(begin ? { 'Content-Range': `bytes ${from}-${to}/${size}` } : {}),
@@ -84,25 +106,47 @@ try {
     page.on('pageerror', error => console.error(error.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     const canvas = page.locator('#crt canvas');
-    for (let attempt = 0; attempt < 40; attempt++) {
+    for (let attempt = 0; attempt < (trace ? 25 : 65); attempt++) {
         await new Promise(resolve => setTimeout(resolve, 1500));
-        if (!await canvas.isVisible()) continue;
+        if (!await canvas.isVisible()) {
+            const text = await page.locator('#crt > div').innerText();
+            if (/not properly shut down|run ScanDisk|Checking disks for errors/i.test(text)) {
+                throw new Error(`${id} presents a disk check during startup.`);
+            }
+            continue;
+        }
         const data = await canvas.evaluate(element => element.toDataURL().split(',')[1]);
         const { stdout = '' } = spawnSync('tesseract', ['stdin', 'stdout', '--psm', '11'], {
             input: Buffer.from(data, 'base64'), encoding: 'utf8', env: { ...process.env, OMP_THREAD_LIMIT: '1' },
         });
-        if (!/[FR]ecycle Bin|[MH]y Documents/i.test(stdout)) continue;
+        if (/Microsoft ScanDisk|not properly shut down|Checking disks for errors|CHKDSK is verifying/i.test(stdout)) {
+            throw new Error(`${id} presents a disk check during startup.`);
+        }
+        if (!ready.test(stdout)) continue;
+        if (trace) {
+            writeFileSync(output, JSON.stringify({ sha256: master.sha256, ready: true, ranges: [...ranges] }), { flag: 'wx' });
+            console.log({ exhibit: id, master: master.sha256, ranges: ranges.size });
+            break;
+        }
         const bytes = await page.evaluate(async () => {
             await window.vm.stop();
             const state = await window.vm.save_state();
-            const response = await fetch('/state', { method: 'POST', body: state });
+            const compressed = new Blob([state]).stream().pipeThrough(new CompressionStream('gzip'));
+            const response = await fetch('/state', { method: 'POST', body: await new Response(compressed).blob() });
             if (!response.ok) throw new Error('Could not save state.');
             return state.byteLength;
         });
-        console.log({ master: master.sha256, originalBytes: bytes, gzipBytes: statSync(output).size });
+        console.log({ exhibit: id, master: master.sha256, originalBytes: bytes, gzipBytes: statSync(output).size });
         break;
     }
-    if (!existsSync(output) || !statSync(output).size) throw new Error('No desktop was captured.');
+    if (trace && !existsSync(output) && ranges.size) {
+        writeFileSync(output, JSON.stringify({ sha256: master.sha256, ready: false, ranges: [...ranges] }), { flag: 'wx' });
+        console.log({ exhibit: id, master: master.sha256, earlyRanges: ranges.size });
+    }
+    if (!existsSync(output) || !statSync(output).size) {
+        await page.locator('#crt').screenshot({ path: `${output}.png` });
+        throw new Error(`No desktop was captured for ${id}. See ${output}.png.`);
+    }
 } finally {
     await browser.close();
     server.close();

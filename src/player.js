@@ -8,6 +8,7 @@ import { connectBrowserLan } from './network.js';
 import { attachMonitorMenu, diskActivity, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { onCatalogReturn } from './workbench.js';
 import { mediaUrl } from './media-url.js';
+import { attachTouchMouse } from './touch-mouse.js';
 
 const MIB = 1024 * 1024;
 const bootOrders = { fda: 0x231, cdrom: 0x213, hda: 0x132 };
@@ -41,15 +42,32 @@ function foundImage(entry) {
     return image;
 }
 
-async function readStartupState(url) {
+async function readCompressedMedia(url) {
     if (!url || !globalThis.DecompressionStream) return undefined;
     try {
         const response = await fetch(mediaUrl(url), { signal: AbortSignal.timeout(15000) });
         if (!response.ok) return undefined;
-        const state = response.body.pipeThrough(new DecompressionStream('gzip'));
-        return { buffer: await new Response(state).arrayBuffer() };
+        const body = response.body.pipeThrough(new DecompressionStream('gzip'));
+        return await new Response(body).arrayBuffer();
     } catch {
         return undefined;
+    }
+}
+
+function warmDiskReads(disk, ranges, buffer) {
+    if (!buffer || !disk?.cache_reads || !disk.handle_read || !Array.isArray(ranges)) return;
+    let size = 0;
+    for (const [start, length] of ranges) {
+        if (!Number.isSafeInteger(start) || !Number.isSafeInteger(length) || start < 0 || length <= 0
+            || start % 256 || length % 256 || start + length > disk.byteLength) return;
+        size += length;
+    }
+    if (size !== buffer.byteLength) return;
+    let offset = 0;
+    for (const [start, length] of ranges) {
+        // v86 merges existing guest writes while populating its clean read cache.
+        disk.handle_read(start, length, new Uint8Array(buffer, offset, length));
+        offset += length;
     }
 }
 
@@ -159,11 +177,27 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         bus.send = (event, data, ...args) =>
             send(event, event === 'mouse-delta' ? motion.scale(...data) : data, ...args);
 
+        attachTouchMouse(screen, {
+            active: () => emulator?.is_running(),
+            move(dx, dy, touch) {
+                if (!mouse.absolute_mouse) {
+                    bus.send('mouse-delta', [dx, -dy]);
+                    return;
+                }
+                const display = [...screen.children].find(child => !child.classList.contains('crt-scanline-raster')
+                    && getComputedStyle(child).display !== 'none');
+                const box = (display || screen).getBoundingClientRect();
+                send('mouse-absolute', [touch.clientX - box.left, touch.clientY - box.top, box.width, box.height]);
+            },
+            buttons(mask) { send('mouse-click', [Boolean(mask & 1), false, Boolean(mask & 2)]); },
+        });
+
         let captured = false;
         screen.addEventListener('pointerdown', async event => {
+            if (event.pointerType === 'touch') return;
             screen.focus();
             if (document.pointerLockElement === screen || event.button !== 0) return;
-            if (mouse.absolute_mouse || event.pointerType === 'touch' || !screen.requestPointerLock) {
+            if (mouse.absolute_mouse || !screen.requestPointerLock) {
                 emulator.mouse_set_enabled(true);
                 return;
             }
@@ -365,7 +399,9 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 const ram = Number(sessionSettings?.ram || selected.ram || exhibit.ram);
                 const freshDefault = !saved && !checkpoint && !hdb && !floppy && !cd
                     && !selected.hda?.size && selected.boot === 'auto' && ram === exhibit.ram;
-                const startupState = freshDefault ? await readStartupState(master?.startupState) : undefined;
+                const startupState = freshDefault ? await readCompressedMedia(master?.startupState) : undefined;
+                const bootCache = !startupState && !checkpoint && originDisk?.bootCache;
+                const bootBytes = bootCache && readCompressedMedia(bootCache.url);
                 emulator = new V86({
                     wasm_path: wasm,
                     bios: { url: '/runtime/seabios.bin' },
@@ -375,7 +411,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     fda: floppy,
                     fdb: checkpoint?.fdb && { buffer: checkpoint.fdb.buffer },
                     cdrom: cd,
-                    initial_state: startupState,
+                    initial_state: startupState && { buffer: startupState },
                     memory_size: ram * MIB,
                     vga_memory_size: exhibit.video * MIB,
                     screen_container: screen,
@@ -402,6 +438,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                         [index, Uint8Array.from(hex.match(/../g), byte => Number.parseInt(byte, 16))]);
                     persistentDisk.set_state([blocks]);
                 }
+                if (bootCache) warmDiskReads(persistentDisk, bootCache.ranges, await bootBytes);
                 savedDrive = hdb ? ideDisk(emulator, 'slave') : undefined;
                 if (sharedOverlay && savedDrive?.set_state) savedDrive.set_state(sharedOverlay);
                 if (checkpoint) {
@@ -459,8 +496,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 if (savedStatus && savedDrive) {
                     savedStatus.textContent = sharedOverlay ? 'Saved HD restored and mounted.' : 'Saved HD mounted.';
                 }
-                text(checkpoint ? 'Session resumed. Click the screen to use the PC.'
-                    : saved ? 'Personal disk restored. Click the screen to use the PC.' : 'PC running. Click the screen to use the keyboard.');
+                const running = checkpoint ? 'Session resumed.' : saved ? 'Personal disk restored.' : 'PC running.';
+                const input = matchMedia('(pointer: coarse)').matches ? 'Swipe to move the mouse. Tap to click or hold for a right-click.'
+                    : 'Click the screen to use the keyboard.';
+                text(`${running} ${input}`);
                 fit();
             } catch (error) {
                 disconnectLan();

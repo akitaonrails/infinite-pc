@@ -5,6 +5,7 @@ import { openPCemDisk } from './pcem-disk.js';
 import { mountSoftwareDisk } from './software.js';
 import { onCatalogReturn } from './workbench.js';
 import { mediaUrl } from './media-url.js';
+import { attachTouchMouse } from './touch-mouse.js';
 
 // The standalone PCem UI stays available. In an exhibit, its engine runs
 // in a same-origin frame and the exhibit owns the visible controls.
@@ -173,12 +174,18 @@ export function attachPCem(root, exhibit, config, entries) {
                     lamp.classList.add('lit');
                     power.disabled = false;
                     power.setAttribute('aria-label', 'Power controls');
-                    say('Click the screen to use the PC. Ctrl+End releases the mouse.');
+                    say(matchMedia('(pointer: coarse)').matches ? 'Swipe to move the mouse. Tap to click or hold for a right-click.'
+                        : 'Click the screen to use the PC. Ctrl+End releases the mouse.');
                     const emu = api.emu;
                     const diskId = emu.diskPathId(api.ui.runningProfile.hdd?.[0]?.file);
                     const module = emu.Module;
                     const mouseEvent = module.mouseEvent.bind(module);
                     module.mouseEvent = (x, y, wheel, buttons) => mouseEvent(...motion.scale(x, y), wheel, buttons);
+                    if (canvas) attachTouchMouse(canvas, {
+                        active: () => emu.state() === 1,
+                        move(dx, dy) { module.mouseEvent(dx, dy, 0, 0); },
+                        buttons(mask) { module.mouseEvent(0, 0, 0, mask); },
+                    });
                     const requestedDisk = module._pcem_diskreq_disk;
                     module._pcem_diskreq_disk = () => {
                         const id = requestedDisk();

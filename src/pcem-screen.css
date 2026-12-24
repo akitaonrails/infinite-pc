@@ -2,6 +2,7 @@ html, body { background: #141b17; overflow: hidden; }
 #sidebar, #statusbar, #welcome, #capture-hint { display: none !important; }
 #display-wrap { background: #141b17; container-type: size; }
 #screen {
+    touch-action: none;
     width: min(100cqw, calc(100cqh * var(--pcem-display-aspect, 1.333333))) !important;
     aspect-ratio: var(--pcem-display-aspect, 1.333333) !important;
     height: auto !important;

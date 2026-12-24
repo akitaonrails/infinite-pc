@@ -2,6 +2,7 @@
 """Prepare verified FAT startup blocks for the archived Windows disks."""
 
 import argparse
+import gzip
 import json
 from pathlib import Path
 import shutil
@@ -16,6 +17,7 @@ V86_BLOCK = 256
 SECTOR = 512
 CHUNK = 2 * 1024 * 1024
 READ_CHUNK = 256 * 1024
+MAX_BOOT_CACHE = 48 * 1024 * 1024
 
 
 def partition_region(disk):
@@ -64,25 +66,71 @@ def clean_blocks(source):
         return blocks
 
 
+def stage_boot_cache(media, master, trace):
+    if trace["sha256"] != master["sha256"]:
+        raise ValueError("The trace must match the default disk.")
+    spans = []
+    remaining = MAX_BOOT_CACHE
+    for start, length in trace["ranges"]:
+        if start < 0 or length <= 0 or start % V86_BLOCK or length % V86_BLOCK or start + length > master["size"]:
+            raise ValueError("The trace contains an invalid disk range.")
+        length = min(remaining, length)
+        if not length:
+            break
+        spans.append((start, length))
+        remaining -= length
+    if not spans:
+        raise ValueError("The trace contains no startup reads.")
+
+    merged = []
+    for start, length in sorted(spans):
+        end = start + length
+        if merged and start <= merged[-1][0] + merged[-1][1]:
+            previous_start, previous_length = merged[-1]
+            merged[-1] = (previous_start, max(previous_start + previous_length, end) - previous_start)
+        else:
+            merged.append((start, length))
+    source = media / Path(master["url"]).relative_to("/media")
+    with TemporaryDirectory(prefix="infinitepc-v86-boot-") as temp:
+        packed = Path(temp) / "boot.gz"
+        with source.open("rb") as disk, packed.open("wb") as output:
+            with gzip.GzipFile(filename="", fileobj=output, mode="wb", mtime=0) as compressed:
+                for start, length in merged:
+                    disk.seek(start)
+                    data = disk.read(length)
+                    if len(data) != length:
+                        raise ValueError("The disk image is shorter than the trace.")
+                    compressed.write(data)
+        filename = f"{checksum(packed)}.boot.gz"
+        with packed.open("rb") as prepared:
+            atomic_write(media / "objects" / filename, lambda output: shutil.copyfileobj(prepared, output))
+    master["bootCache"] = {"url": f"/media/objects/{filename}", "ranges": merged}
+    print(f'{master["name"]}: {len(merged)} startup ranges')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--media", type=Path, required=True)
     parser.add_argument("--index", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--exhibit", action="append", choices=("win95", "win98se", "winme"),
-                        help="Windows exhibit to check (repeatable, defaults to win98se)")
+    parser.add_argument("--exhibit", action="append", help="Windows exhibit to prepare (defaults to win98se)")
     parser.add_argument("--desktop-state", type=Path, help="Gzip snapshot captured from this catalog's default disk")
+    parser.add_argument("--boot-trace", type=Path, help="JSON startup read trace from this catalog's default disk")
     parser.add_argument("--disk-sha256", help="Default disk hash reported when capturing the snapshot")
     args = parser.parse_args()
     catalog = json.loads(args.index.read_text())
     exhibits = args.exhibit or ["win98se"]
     disks = [entry for exhibit in exhibits for entry in catalog[exhibit] if entry["drive"] == "hda"]
-    if args.desktop_state:
-        if exhibits != ["win98se"]:
-            parser.error("Desktop snapshot import currently supports Windows 98 SE.")
+    if args.boot_trace:
+        if args.desktop_state or len(exhibits) != 1:
+            parser.error("Import a trace for one exhibit at a time.")
+        stage_boot_cache(args.media, disks[0], json.loads(args.boot_trace.read_text()))
+    elif args.desktop_state:
+        if len(exhibits) != 1:
+            parser.error("Import a desktop snapshot for one exhibit at a time.")
         master = disks[0]
-        if master["sha256"] != args.disk_sha256 or not master.get("startupDiskBlocks"):
-            parser.error("The snapshot must match the default disk in a clean catalog.")
+        if master["sha256"] != args.disk_sha256:
+            parser.error("The snapshot must match this exhibit's default disk.")
         filename = f"{checksum(args.desktop_state)}.state.gz"
         with args.desktop_state.open("rb") as source:
             if source.read(2) != b"\x1f\x8b":
@@ -91,6 +139,8 @@ def main():
             atomic_write(args.media / "objects" / filename, lambda output: shutil.copyfileobj(source, output))
         master["startupState"] = f"/media/objects/{filename}"
     else:
+        if any(exhibit not in {"win95", "win98se", "winme"} for exhibit in exhibits):
+            parser.error("Startup block repair supports Windows 95, 98 SE, and ME FAT masters.")
         for entry in disks:
             blocks = clean_blocks(args.media / Path(entry["url"]).relative_to("/media"))
             if blocks:

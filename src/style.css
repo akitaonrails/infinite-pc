@@ -186,6 +186,7 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
     box-shadow: 0 1px 1px #fff2d6, inset 2px 3px 4px #544b3d88;
 }
 .guest-screen {
+    touch-action: none;
     padding: var(--screen-edge);
     box-sizing: content-box;
     aspect-ratio: var(--guest-aspect);
