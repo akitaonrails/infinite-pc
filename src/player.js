@@ -378,6 +378,11 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 emulator.add_listener('screen-set-size', fit);
                 applyMonitorSettings();
                 if (saved && persistentDisk?.set_state) persistentDisk.set_state(saved);
+                else if (originDisk?.startupDiskBlocks && persistentDisk?.set_state) {
+                    const blocks = originDisk.startupDiskBlocks.map(([index, hex]) =>
+                        [index, Uint8Array.from(hex.match(/../g), byte => Number.parseInt(byte, 16))]);
+                    persistentDisk.set_state([blocks]);
+                }
                 savedDrive = hdb ? ideDisk(emulator, 'slave') : undefined;
                 if (sharedOverlay && savedDrive?.set_state) savedDrive.set_state(sharedOverlay);
                 if (checkpoint) {

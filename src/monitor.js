@@ -19,9 +19,9 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
         const preferences = JSON.parse(localStorage.getItem(preferenceKey));
         scaling.value = ['sharp', 'integer', 'smooth'].includes(preferences?.scaling) ? preferences.scaling : 'auto';
         muted.checked = preferences?.muted === true;
-        diskSound.checked = preferences?.diskSound === true;
-        crtCurvature.checked = preferences?.crtCurvature === true;
-        crtScanlines.checked = preferences?.crtScanlines === true;
+        diskSound.checked = preferences?.diskSound !== false;
+        crtCurvature.checked = preferences?.crtCurvature !== false;
+        crtScanlines.checked = preferences?.crtScanlines !== false;
         if ([...mouseSpeed.options].some(option => option.value === preferences?.mouseSpeed)) {
             mouseSpeed.value = preferences.mouseSpeed;
         }

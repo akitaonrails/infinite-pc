@@ -62,7 +62,7 @@ const graphical = {
     'redhat-42': ['root', 'infinitepc', /Control Panel|FVWM|Main|xterm/i],
     'mandrake-61': ['visitor', 'infinitepc', /Trash|Home Directory|KDE Control Center|MandrakeSoft|[Ll][oa]cation:.*home.*visitor|Desktop.*tm[pq]/i],
 };
-const forbidden = /Active Desktop Recovery|Add New Hardware Wizard|Checking disks for errors|Improper shutdown detected|CMOS.*checksum error|Keyboard error|SYS1201|Invalid system disk|Setup is starting Windows/i;
+const forbidden = /Active Desktop Recovery|Add New Hardware Wizard|Microsoft ScanDisk|not properly shut down|Checking disks for errors|Improper shutdown detected|CMOS.*checksum error|Keyboard error|SYS1201|Invalid system disk|Setup is starting Windows/i;
 
 await mkdir(reportDir, { recursive: true });
 const testMedia = await mkdtemp(join(tmpdir(), 'infinite-pc-audit-media-'));

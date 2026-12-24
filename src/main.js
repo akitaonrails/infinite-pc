@@ -23,8 +23,8 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 })[char]);
 
 async function loadMedia() {
-    // The DOS collection extends the published index without replacing it on the CDN.
-    for (const index of ['/media/index-dos-office-v1.json', '/media/index.json']) {
+    // Versioned catalogs extend an existing media release without replacing its index.
+    for (const index of ['/media/index-win98-clean-v1.json', '/media/index-dos-office-v1.json', '/media/index.json']) {
         const contents = await fetch(mediaUrl(index))
             .then(response => response.ok ? response.json() : null).catch(() => null);
         if (contents) return contents;
@@ -254,9 +254,9 @@ function monitor(exhibit, contents, power, hasSoftware) {
                     <option value="2">200%</option>
                 </select>
                 <label class="monitor-check"><input type="checkbox" name="muted"> Mute guest audio</label>
-                <label class="monitor-check"><input type="checkbox" name="diskSound"> Mechanical hard drive sound</label>
-                <label class="monitor-check"><input type="checkbox" name="crtCurvature"> Trinitron-style curved glass</label>
-                <label class="monitor-check"><input type="checkbox" name="crtScanlines"> CRT scanlines</label>
+                <label class="monitor-check"><input type="checkbox" name="diskSound" checked> Mechanical hard drive sound</label>
+                <label class="monitor-check"><input type="checkbox" name="crtCurvature" checked> Trinitron-style curved glass</label>
+                <label class="monitor-check"><input type="checkbox" name="crtScanlines" checked> CRT scanlines</label>
                 ${exhibit.phosphor ? `<label for="monitor-phosphor">DOS monitor phosphor</label>
                 <select id="monitor-phosphor" name="phosphor" data-default="${exhibit.phosphor}">
                     <option value="auto">Period default</option>
@@ -297,6 +297,45 @@ function powerControl(installerOnly) {
 
 function playerStatus(status = 'PC powered off.') {
     return `<p class="player-status" role="status">${status}</p>`;
+}
+
+function showMachineGuide(root) {
+    const key = 'infinite-pc-machine-guide';
+    try {
+        if (localStorage.getItem(key)) return;
+    } catch {
+        // The guide can still open when storage is restricted.
+    }
+
+    const guide = document.createElement('dialog');
+    guide.className = 'monitor-settings machine-guide';
+    guide.setAttribute('aria-labelledby', 'machine-guide-title');
+    guide.innerHTML = `<form method="dialog">
+        <h2 id="machine-guide-title">Using your virtual PC</h2>
+        <div class="machine-guide-steps">
+            <section><h3>Monitor settings</h3>
+                <img src="/assets/guide-settings.webp" alt="" width="548" height="154">
+                <p>Open <strong>Infinite PC → Settings</strong> at the bottom left of the monitor to turn off hard drive sound, curved glass, or scanlines.</p></section>
+            <section><h3>My Floppies</h3>
+                <img src="/assets/guide-floppies.webp" alt="" width="836" height="194">
+                <p>Create a writable floppy for your files. Mount it in <strong>B:</strong>, then use <strong>Save &amp; eject</strong> to keep it for your next visit.</p></section>
+            <section><h3>Software library</h3>
+                <img src="/assets/guide-library.webp" alt="" width="642" height="286">
+                <p>Search for a title and mount its disk. For multi-disk sets, choose <strong>Mount next disk</strong> when the guest asks.</p></section>
+        </div>
+        <div class="monitor-settings-actions">
+            <label class="monitor-check"><input type="checkbox" name="dismissGuide" checked> Do not show again</label>
+            <button class="button primary" autofocus>Got it</button>
+        </div>
+    </form>`;
+    root.append(guide);
+    guide.addEventListener('close', () => {
+        if (guide.querySelector('[name=dismissGuide]').checked) {
+            try { localStorage.setItem(key, '1'); } catch { /* Dismiss the current guide even if storage is blocked. */ }
+        }
+        guide.remove();
+    }, { once: true });
+    guide.showModal();
 }
 
 function signInHint(exhibit, bootingInstalledDisk) {
@@ -530,6 +569,7 @@ async function player(exhibit) {
     }
     showSoftware();
     addEventListener('hashchange', showSoftware);
+    if (showMonitor) showMachineGuide(root);
     if (network) serveBrowserLan();
     if (alternate.url) {
         const { attachPCem } = await import('./pcem-player.js');
