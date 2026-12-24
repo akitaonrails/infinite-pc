@@ -589,6 +589,13 @@
       "sha256": "2d38e21f6c876c1f45d9e000239d6a668844deda25a78643c9f00279d685478c"
     },
     {
+      "software": "coreldraw/3x",
+      "name": "CorelDRAW 3 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/corel_draw_3.0/corel_draw_3.0.iso",
+      "sha256": "8d7a6c270476300bf10dab990571947ea67a83762160c8189f45f307018dbd21"
+    },
+    {
       "software": "coreldraw/10x",
       "name": "CorelDRAW 10 program CD",
       "drive": "cdrom",
@@ -608,10 +615,13 @@
       "software": "microsoft-office/2000",
       "name": "Microsoft Office 2000 Professional installation CD",
       "drive": "cdrom",
-      "url": "https://archive.org/download/X05-00649/1999-08_X05-00649_X05-00649_SELO9CD01.7z",
       "sha256": "d166e10243e961dda585123096af1359ca11e5e81004b4298e22eb4a56fbe67b",
       "member": "1999-08_X05-00649_X05-00649_SELO9CD01/image/SELO9CD01.mdf",
-      "format": "mode1-cd"
+      "format": "mode1-cd",
+      "excludeCDPaths": [
+        "/PFILES/MSOFFICE/OFFICE/TESTSND.MID"
+      ],
+      "file": "owned-media/1999-08_X05-00649_X05-00649_SELO9CD01.7z"
     },
     {
       "software": "foxpro/26-dos",
@@ -808,6 +818,13 @@
       "sha256": "a23105ca097d22f07509be76f7fb8fe7e410146a70792849811c65150de4f8aa"
     },
     {
+      "software": "coreldraw/6x",
+      "name": "CorelDRAW 6 program CD",
+      "drive": "cdrom",
+      "sha256": "97b20b3c13efb10985956f235806f06f252b313ced9e349709c4f86a7fca411d",
+      "file": "owned-media/DRW6176EGC1.iso"
+    },
+    {
       "software": "arj/241a",
       "name": "ARJ 2.41a shareware floppy",
       "drive": "fda",
@@ -859,6 +876,15 @@
       "url": "https://archive.org/download/003493-NortonEditor20/003493_norton_editor.7z",
       "sha256": "cd34cde1683b7bc0bda1034f75c16952e706c8d9d11b9a80564af262bf15b5d7",
       "member": "003493_norton_editor/disk1.img"
+    },
+    {
+      "software": "microsoft-sql-server/2000-personal",
+      "name": "Microsoft SQL Server 2000 Personal Edition installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/X08-19638/2001-04_X08-19638_X06-05317_SQL2000_PER.7z",
+      "sha256": "72e09ee618bdfcfa111573b51d4c21a5501cc23eb2df2c6ccd1f13f983ba4be3",
+      "member": "2001-04_X08-19638_X06-05317_SQL2000_PER/image/SQL2000_PER.mdf",
+      "format": "mode1-cd"
     }
   ]
 }
