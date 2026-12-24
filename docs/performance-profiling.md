@@ -34,4 +34,13 @@ Repeat slow boots with the same image and settings. Compare CDN and local transf
 
 Set `AUDIT_DISK_TRACE=1` in profile mode to record successful disk ranges by image filename. For a supported v86 guest, run `node scripts/capture-v86-state.mjs RELEASE TRACE.json GUEST INDEX.json` to capture a startup trace on loopback. Require `ready: true` before building a cache from the trace. Test on the public site with the same guest disk and a fresh browser context, then verify that the new index preserves the full software library.
 
+For PCem, capture a loopback profile with `AUDIT_DISK_TRACE=1` through a usable guest screen. Build the cache from the report in a staged release.
+
+```sh
+python3 scripts/pcem-boot-cache.py RELEASE/media CURRENT-INDEX.json GUEST-PROFILE.json NEXT-INDEX.json
+python3 scripts/pcem.py --runtime RELEASE/runtime --cache-launcher-only
+```
+
+Publish the two content-addressed cache files under `media/objects/` and the versioned launcher and its modules under `runtime/pcem/` before publishing the new index. The cache loader bounds each archive to 96 MiB of disk data and discards it 90 seconds after launch. Regular range requests handle misses and failed cache downloads. Rebuild the trace and cache after changing the default disk or emulator hardware.
+
 Keep the fastest stable era-correct profile as the default. Consider a higher clock only after those checks. On PCem, compare the configured CPU clocks and verify that the guest stays responsive on a representative host. Disclose the original and configured clocks in **Machine details** before release. The period-reference label on a v86 exhibit does not set an emulated clock.

@@ -44,7 +44,7 @@ Guest disk inspection found the quick-start file on 22 default FAT images. All s
 
 The `index-guest-performance-v1.json` release adds a 329 KiB compressed cache of startup disk sectors for Digital Research GEM. With this cache, the candidate reached the desktop in 9.7 seconds using one disk range request. The baseline took 51.5 seconds and 72 requests. The candidate passed floppy, CD, and session resume checks. The disk image, emulator settings, and software library match the baseline.
 
-The deployed Netlify build reached GEM in 10.7 seconds with one range request. Windows 2000 reached the desktop in 8.1 seconds from its snapshot. Both passed floppy, CD, and resume checks. Strix Halo served the same frontend bundle and media index. The public Software Library showed expected titles on seven exhibits, and Windows 2000 mounted SQL Server 2000 Personal Edition and Sun Java 2 SDK 1.3.1.
+The deployed Netlify build reached GEM in 10.7 seconds with one range request. Windows 2000 reached the desktop in 8.1 seconds from its snapshot. Both passed floppy, CD, and resume checks. The paired Docker deployment served the same frontend bundle and media index. The public Software Library showed expected titles on seven exhibits, and Windows 2000 mounted SQL Server 2000 Personal Edition and Sun Java 2 SDK 1.3.1.
 
 ## Second performance release
 
@@ -54,11 +54,21 @@ The deployed Netlify build reached NT 4.0 in 24.2 seconds and Red Hat in 90.6 se
 
 The release also adds corrected MS-DOS 3.30 and 6.22 masters with `SET BLASTER=A220 I5 D1 H5 P330 T6` and corresponding quick-start lines. Select the previous master to open an existing personal disk session. Both corrected disks reached their DOS guides and passed floppy, CD, and resume checks on loopback.
 
+The live DOS guests returned the expected value from `SET`. Running `DIR E:` in each guest listed the Library CD's README.
+
 ## NetBSD and FreeDOS
 
 NetBSD's disk length is a multiple of 512 bytes. It falls between v86's larger fixed read boundaries. The new reader requests 128 KiB spans, clips the last span to the disk boundary, and reapplies guest writes after reading. The unit test covers a write made during a fetch and checks that both reads stop at the disk's final byte.
 
 The `index-guest-performance-v3.json` candidates reached the NetBSD console in 56.7 seconds with 26 range requests and the FreeDOS prompt in 11.0 seconds with one request. The baseline NetBSD loopback recorded 4,215 requests through sign-in. FreeDOS took 46.2 seconds on Netlify. Both candidates passed floppy, CD, and resume checks and received DHCP acknowledgments.
+
+On production Netlify, NetBSD reached the console in 62.3 seconds with 25 range requests. FreeDOS reached its prompt in 12.2 seconds with one request. Both passed the same media, networking, and resume checks.
+
+## Windows Me PCem startup
+
+The `index-guest-performance-v4.json` candidate reached the Windows Me desktop in 36.3 seconds, used one range request, and passed floppy, CD, personal disk save, and DHCP checks. The baseline was still on the splash screen at 97 seconds. The loopback profile reached the desktop in 30.6 seconds and supplied the trace for 119 cached spans. The compressed startup bundle is 38.4 MiB and uses the original disk and period hardware.
+
+The hosted candidate exercised the versioned PCem launcher and downloaded its real CDN cache. The launcher makes ordinary range requests for misses and releases the temporary cache after startup.
 
 ## Loopback follow-up
 

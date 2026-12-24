@@ -213,7 +213,7 @@ async function boot(browser, exhibit) {
     page.on('response', response => {
         if (!recording) return;
         const path = new URL(response.url()).pathname;
-        if (/\.(state|boot)\.gz$/.test(path)) {
+        if (/\.(state|boot|pcem-boot)\.gz$/.test(path)) {
             metrics.startupAssets.push({ kind: path.endsWith('.state.gz') ? 'snapshot' : 'read-cache', status: response.status() });
         }
         if (!path.includes('/media/objects/') || !response.request().headers().range) return;

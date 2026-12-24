@@ -431,6 +431,9 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const installer = query.get('install') === '1';
     const installerOnly = exhibit.desktopFirst && !installer && !master && owned.some(item => item.drive === 'fda' || item.drive === 'cdrom');
     const boot = installer ? null : master;
+    const startupCache = libraryLink({ url: boot?.pcemBootCache });
+    const cachedLauncher = startupCache && fetch(runtime + 'index-cache-v1.html', { method: 'HEAD' })
+        .then(response => response.ok).catch(() => false);
     const refreshDisks = exhibit.id === 'os2-13' ? owned.filter(item => item.installerSet === 'os2-1302') : [];
     const refresh = refreshDisks.length > 0 && profiles.includes('os2-1302') && (!boot || boot.size === media.blank?.[504]?.size);
     const setupDisks = refresh ? refreshDisks : owned;
@@ -452,7 +455,10 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
         if (asset) params.set(name, asset);
     }
     if (exhibit.id === 'os2-13' && !refresh && !libraryLink(boot)) params.set('disk', runtime + 'profiles/at-type-2.img');
-    const url = `${runtime}${await fastStart ? 'index-fast.html' : 'index.html'}?${params}`;
+    const useCache = await cachedLauncher;
+    if (useCache) params.set('disk-cache', startupCache);
+    const launcher = useCache ? 'index-cache-v1.html' : await fastStart ? 'index-fast.html' : 'index.html';
+    const url = `${runtime}${launcher}?${params}`;
     if (!params.has('fd') && !params.has('cd') && !libraryLink(boot)) {
         return { html: `<p class="notice">Add boot media to this exhibit in <a href="${escape(url + '&autostart=0')}">PCem setup</a>.</p>` };
     }

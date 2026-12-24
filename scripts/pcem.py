@@ -84,6 +84,24 @@ def prepare_fast_start(destination):
     # Publish the discoverable entry point after its modules are in place.
     launcher = html.replace(script, f"{import_map}\n{script}")
     atomic_write(destination / "index-fast.html", lambda handle: handle.write(launcher.encode()))
+    prepare_cache_launcher(destination)
+
+
+def prepare_cache_launcher(destination):
+    launcher = (destination / "index-fast.html").read_text(encoding="utf-8")
+    emulator = (destination / "js/emulator-fast.js").read_text(encoding="utf-8")
+    reference = "./js/emulator-fast.js"
+    fetch = "fetch(entry.url, { headers: { Range:"
+    if launcher.count(reference) != 1 or emulator.count(fetch) != 2:
+        raise ValueError("The pinned PCem range reader changed.")
+    module = ROOT / "deploy/pcem-startup-reads.js"
+    atomic_write(destination / "js/pcem-startup-reads-v1.js", lambda handle: handle.write(module.read_bytes()))
+    emulator = "import { fetchDiskRange } from './pcem-startup-reads-v1.js';\n" + emulator.replace(
+        fetch, "fetchDiskRange(entry.url, { headers: { Range:"
+    )
+    atomic_write(destination / "js/emulator-cache-v1.js", lambda handle: handle.write(emulator.encode()))
+    launcher = launcher.replace(reference, "./js/emulator-cache-v1.js")
+    atomic_write(destination / "index-cache-v1.html", lambda handle: handle.write(launcher.encode()))
 
 
 def git(*args, cwd):
@@ -268,11 +286,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--roms", type=Path, help="Operator-supplied 86Box ROM directory")
     parser.add_argument("--runtime", type=Path, required=True, help="Private runtime directory")
-    parser.add_argument("--era-profiles-only", action="store_true", help="Prepare era profiles from a staged PCem runtime")
+    update = parser.add_mutually_exclusive_group()
+    update.add_argument("--era-profiles-only", action="store_true", help="Prepare era profiles from a staged PCem runtime")
+    update.add_argument("--cache-launcher-only", action="store_true", help="Prepare the startup cache launcher")
     parser.add_argument("--checkout", type=Path, default=ROOT / ".infinite-pc" / "pcem")
     args = parser.parse_args()
     if args.era_profiles_only:
         prepare_era_profiles(args.runtime / "pcem")
+        return
+    if args.cache_launcher_only:
+        prepare_cache_launcher(args.runtime / "pcem")
         return
     if not args.roms:
         parser.error("--roms is required to prepare a full runtime")
