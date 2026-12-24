@@ -34,19 +34,20 @@ async function loadCache() {
     const response = await fetch(new URL(asset, descriptor), { signal });
     if (!response.ok) return;
     const data = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    if (data.byteLength === bytes) return { size, ranges, data };
+    if (data.byteLength === bytes) return { disk: source.href, size, ranges, data };
 }
 
 let startup = loadCache().catch(() => undefined);
 setTimeout(() => { startup = undefined; }, 90_000);
 
 export async function fetchDiskRange(url, options) {
-    const match = url === disk && /^bytes=(\d+)-(\d+)$/.exec(options?.headers?.Range);
+    const match = startup && /^bytes=(\d+)-(\d+)$/.exec(options?.headers?.Range);
     if (!match) return fetch(url, options);
     const cache = await startup;
+    if (url !== cache?.disk) return fetch(url, options);
     const start = Number(match[1]);
     const end = Number(match[2]) + 1;
-    const range = cache?.ranges.find(([first, last]) => first <= start && last >= end);
+    const range = cache.ranges.find(([first, last]) => first <= start && last >= end);
     if (!range) return fetch(url, options);
     const [first, , offset] = range;
     return new Response(new Uint8Array(cache.data, offset + start - first, end - start), {

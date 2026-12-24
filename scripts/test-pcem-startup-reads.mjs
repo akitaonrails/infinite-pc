@@ -3,13 +3,13 @@ import test from 'node:test';
 import { gzipSync } from 'node:zlib';
 
 test('PCem serves a covered startup range and fetches ranges outside the cache normally', async t => {
-    const base = 'https://media.example/site/media/objects/';
+    const base = 'https://site.example/media/objects/';
     const image = `${'a'.repeat(64)}.img`;
     const manifest = base + `${'b'.repeat(64)}.pcem-boot.json`;
     const asset = `${'c'.repeat(64)}.pcem-boot.gz`;
     const disk = base + image;
     const launcher = new URL('https://site.example/runtime/pcem/index-cache-v1.html');
-    launcher.search = new URLSearchParams({ disk, 'disk-cache': manifest });
+    launcher.search = new URLSearchParams({ disk: new URL(disk).pathname, 'disk-cache': new URL(manifest).pathname });
     Object.defineProperty(globalThis, 'location', { configurable: true, value: launcher });
     t.after(() => { delete globalThis.location; });
     t.mock.method(globalThis, 'setTimeout', () => 0);
