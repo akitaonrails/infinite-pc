@@ -21,3 +21,9 @@ For benchmark changes, run the affected machines and confirm `loop_running=True`
 ## Commits and Pull Requests
 
 This workspace has no Git history to establish a commit convention. Use a short, imperative subject. In the pull request, summarize the change, link any related issue, and list the checks you ran. Include benchmark output when changing the harness or results, and attach screenshots when they help verify guest behavior.
+
+## Media Updates and S3
+
+Whenever you add software or rebuild a hard drive image, update the NAS catalog and wait for image writers to finish. Load the private deployment configuration, then run `scripts/upload-s3.sh archive` and `scripts/upload-s3.sh verify`. Rerun interrupted uploads and report verification failures before calling the update complete. Publish an updated index and approved media through the separate website release process. See the [Netlify and S3 guide](docs/netlify.md).
+
+Keep homelab hostnames, IP addresses, NAS mounts, AWS credentials, and tunnel settings in ignored local configuration. Review staged files and run a secret scan before pushing deployment changes.
