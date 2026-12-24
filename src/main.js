@@ -308,8 +308,8 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const installCD = owned.find(item => item.drive === 'cdrom');
     const optical = boot && exhibit.id !== 'chicago-58s' ? (exhibit.id === 'os2-warp3' ? workbench.libraryCD : undefined)
         : installCD;
-    const pciNetwork = exhibit.id === 'winme' && boot?.network === 'dhcp';
-    const profile = refresh ? 'os2-1302' : pciNetwork ? 'winme-pci' : exhibit.id;
+    const pciNetwork = ['winme', 'os2-warp4'].includes(exhibit.id) && boot?.network === 'dhcp';
+    const profile = refresh ? 'os2-1302' : pciNetwork ? `${exhibit.id}-pci` : exhibit.id;
     const params = new URLSearchParams({ system: `${runtime}profiles/${profile}.json` });
     const disk = boot || media.blank?.[refresh ? 504 : exhibit.disk];
     for (const [name, item] of [['disk', disk], ['fd', floppy], ['cd', optical]]) {

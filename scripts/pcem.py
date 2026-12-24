@@ -187,9 +187,9 @@ def prepare(checkout, runtime, roms):
             profile["hdd"] = [{"cylinders": 128, "heads": 16, "sectors": 63}]
         atomic_write(destination / "profiles" / f"{exhibit}.json",
                      lambda handle: handle.write(json.dumps(profile, indent=2).encode()))
-        if exhibit == "winme":
+        if exhibit in {"os2-warp4", "winme"}:
             pci_profile = {**profile, "netcard": "rtl8029as"}
-            atomic_write(destination / "profiles" / "winme-pci.json",
+            atomic_write(destination / "profiles" / f"{exhibit}-pci.json",
                          lambda handle: handle.write(json.dumps(pci_profile, indent=2).encode()))
     atomic_write(destination / "index.json", lambda handle: handle.write(json.dumps(list(PROFILES)).encode()))
     print(f"Prepared PCem {REVISION[:8]} with {len(PROFILES)} profiles at {destination}")

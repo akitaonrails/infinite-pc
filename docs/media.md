@@ -344,4 +344,10 @@ python3 scripts/linux-network.py mandrake-61 /path/to/mandrake.img /path/to/mand
 
 Red Hat 4.2 uses its existing `ne` driver at I/O `0x300` and IRQ 10 with `dhcpcd`. Mandrake uses the `ne2k-pci` kernel module with `pump` from the original CD. Boot each image and check `/sbin/ifconfig eth0`.
 
+### OS/2 Warp 4 and BSD
+
+Prepare the Warp 4 FAT16 installation with `python3 scripts/os2-network.py /path/to/warp4.img /path/to/warp4-network.img`. The script downloads the pinned Realtek OS/2 driver, binds it to the installed IBM TCP/IP stack and starts the DHCP client on `lan0`. Boot the result with `os2-warp4-pci.json` and check `IFCONFIG lan0`.
+
+On NetBSD 4.0.1, add `dhclient=YES` and `dhclient_flags=ne1` to `/etc/rc.conf`. On FreeBSD 3.5.1, use `ifconfig_ed1=DHCP` in the same file. Boot each updated disk without installation media, check the DHCP address, then publish the master with the DHCP flag.
+
 Run `node --test scripts/test-dhcp.mjs` after changing the browser DHCP service. For an end-to-end check, boot Windows Me and MS-DOS 6.22 in separate tabs of the same browser profile and ping the Windows Me address from DOS.
