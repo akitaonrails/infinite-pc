@@ -19,3 +19,7 @@
   for = "/site-config.json"
   [headers.values]
     Cache-Control = "no-cache"
+
+[[edge_functions]]
+  function = "frogfind"
+  path = "/bridge/frogfind/*"

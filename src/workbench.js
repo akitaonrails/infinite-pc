@@ -43,8 +43,19 @@ export function attachPowerSwitch(root) {
     const housing = rocker.parentElement;
     const menu = housing.querySelector('.power-options');
     const lamp = root.querySelector('.power');
+    const switchSound = new Audio('/assets/at-power-switch.wav');
+    switchSound.preload = 'auto';
     let hoverTimer;
     const powered = () => lamp.classList.contains('lit');
+
+    function playSwitch(off = false) {
+        if (root.querySelector('input[name=muted]')?.checked) return;
+        switchSound.currentTime = 0;
+        switchSound.playbackRate = off ? 0.9 : 1;
+        switchSound.volume = 0.7;
+        switchSound.play().catch(() => {});
+    }
+    root.addEventListener('power-switch-off', () => playSwitch(true));
 
     function show(open, focus = false) {
         clearTimeout(hoverTimer);
@@ -56,7 +67,10 @@ export function attachPowerSwitch(root) {
     // The first click reaches the engine's existing power-on handler.
     // A live switch opens the controls instead of cutting power immediately.
     rocker.addEventListener('click', event => {
-        if (!powered()) return;
+        if (!powered()) {
+            if (!rocker.disabled) playSwitch();
+            return;
+        }
         event.stopImmediatePropagation();
         show(menu.hidden, event.detail === 0);
     }, { capture: true });

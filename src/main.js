@@ -24,7 +24,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 
 async function loadMedia() {
     // Versioned catalogs extend an existing media release without replacing its index.
-    for (const index of ['/media/index-windows-fast-v4.json', '/media/index-windows-fast-v3.json', '/media/index-windows-fast-v2.json', '/media/index-windows-fast-v1.json',
+    for (const index of ['/media/index-os2-browser-v2.json', '/media/index-windows-fast-v4.json', '/media/index-windows-fast-v3.json', '/media/index-windows-fast-v2.json', '/media/index-windows-fast-v1.json',
         '/media/index-windows-clean-v1.json', '/media/index-win98-desktop-v1.json',
         '/media/index-win98-clean-v1.json', '/media/index-dos-office-v1.json', '/media/index.json']) {
         const contents = await fetch(mediaUrl(index))
@@ -113,6 +113,9 @@ function home(previews) {
     let era = 'all';
     const search = document.querySelector('input[type=search]');
     const tabs = [...document.querySelectorAll('[data-era]')];
+    const exhibits = document.querySelector('#exhibits');
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let eraTransition;
     function filter() {
         let count = 0;
         const query = search.value.trim().toLowerCase();
@@ -123,15 +126,32 @@ function home(previews) {
             return matches.length ? `<section class="era"><div class="era-heading"><span>${period.label}</span><h2>${period.title}</h2></div>
                 <div class="grid">${matches.map(exhibit => exhibitCard(exhibit, previews)).join('')}</div></section>` : '';
         }).join('');
-        document.querySelector('#exhibits').innerHTML = groups || '<p class="notice">No operating systems match your search.</p>';
+        exhibits.innerHTML = groups || '<p class="notice">No operating systems match your search.</p>';
         document.querySelector('#result-count').textContent = `${count} ${count === 1 ? 'exhibit' : 'exhibits'}`;
     }
     tabs.forEach(tab => tab.addEventListener('click', () => {
+        if (era === tab.dataset.era) return;
         era = tab.dataset.era;
         tabs.forEach(button => button.setAttribute('aria-pressed', String(button === tab)));
-        filter();
+        eraTransition?.skipTransition();
+        if (!motion.matches || !document.startViewTransition) {
+            filter();
+            return;
+        }
+        document.documentElement.classList.add('switching-era');
+        const transition = document.startViewTransition(filter);
+        eraTransition = transition;
+        const clear = () => {
+            if (eraTransition !== transition) return;
+            document.documentElement.classList.remove('switching-era');
+            eraTransition = undefined;
+        };
+        transition.finished.then(clear, clear);
     }));
-    search.addEventListener('input', filter);
+    search.addEventListener('input', () => {
+        eraTransition?.skipTransition();
+        filter();
+    });
     filter();
 }
 
@@ -534,7 +554,12 @@ async function player(exhibit) {
     const adapter = pcemNetwork && !alternate.pciNetwork ? 'NE2000 (I/O 300h, IRQ 10)'
         : 'Realtek RTL8029 (NE2000-compatible PCI)';
     const network = canBoot || pcemNetwork ? drawer('Network', `
-        <p>The ${adapter} connects guests open on this site in the same browser profile. This LAN has no internet gateway or DNS, so guest browsers can only reach services on the LAN by IP address.</p>
+        <p>The ${adapter} connects guests open on this site in the same browser profile.</p>
+        <p data-frogfind-info>This LAN has no public internet gateway.</p>
+        <div data-frogfind-help hidden>
+            <p>In the guest browser, open <code>http://frogfind.com/</code>. The bridge handles FrogFind search and reader pages. Other websites stay outside the guest LAN.</p>
+            <p>If <code>frogfind.com</code> does not resolve, try <code>http://192.168.77.1/</code> or renew the guest’s DHCP lease. With a manually configured address, set DNS to <code>192.168.77.1</code>.</p>
+        </div>
         ${defaultNetwork === 'mtcp' ? '<p>The default disk loads the packet driver and obtains an address at startup. Use <code>TYPE C:\\NET\\MTCP.CFG</code> to see the address and <code>PING</code>, <code>FTP</code>, or <code>TELNET</code> to reach another guest.</p>'
         : defaultNetwork === 'dhcp' ? '<p>The default disk has the Ethernet driver installed and is set to get an address automatically.</p>'
         : '<p>Use automatic addressing in guests with an Ethernet driver and DHCP client installed. Older guests may need the adapter driver and TCP/IP added first.</p>'}
@@ -595,7 +620,9 @@ async function player(exhibit) {
     showSoftware();
     addEventListener('hashchange', showSoftware);
     if (showMonitor) showMachineGuide(root);
-    if (network) serveBrowserLan();
+    if (network) serveBrowserLan().then(available => {
+        if (available) root.querySelector('[data-frogfind-help]').hidden = false;
+    });
     if (alternate.url) {
         const { attachPCem } = await import('./pcem-player.js');
         attachPCem(root, exhibit, alternate, entries);

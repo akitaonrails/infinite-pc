@@ -13,3 +13,4 @@ COPY --chmod=755 scripts/configure-assets.sh /usr/local/bin/configure-assets.sh
 COPY --chmod=755 deploy/configure-container.sh /docker-entrypoint.d/40-infinite-pc-config.sh
 COPY --from=build /app/dist/ /usr/share/nginx/html/
 COPY --from=build /app/node_modules/v86/LICENSE /usr/share/nginx/html/licenses/v86.txt
+COPY src/vendor/v86/LICENSE /usr/share/nginx/html/licenses/v86-fake-network.txt

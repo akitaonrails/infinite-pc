@@ -648,7 +648,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 text('Restarting PC…');
             } else if (command === 'stop') {
                 if (needsGuestShutdown && !confirm('Use Start → Shut Down in Windows to avoid ScanDisk. Force power off now?')) return;
-                if (originDisk || !persistentDisk || confirm('Power off and discard changes to the local disk image?')) await finish();
+                if (originDisk || !persistentDisk || confirm('Power off and discard changes to the local disk image?')) {
+                    root.dispatchEvent(new Event('power-switch-off'));
+                    await finish();
+                }
             } else if (command === 'pause') {
                 if (emulator.is_running()) {
                     pausing = true;

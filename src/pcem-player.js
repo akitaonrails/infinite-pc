@@ -349,6 +349,7 @@ export function attachPCem(root, exhibit, config, entries) {
             });
         } else if (action === 'stop') {
             if (window.confirm('Power off this PC and discard unsaved hard disk changes?')) {
+                root.dispatchEvent(new Event('power-switch-off'));
                 run(async () => {
                     await floppies.flush();
                     finishing = true;

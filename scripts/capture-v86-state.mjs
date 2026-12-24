@@ -52,6 +52,8 @@ const mapping = new Map([
     ['/v86.wasm', ['node_modules/v86/build/v86.wasm', 'application/wasm']],
     ['/network.js', ['src/network.js', 'text/javascript']],
     ['/dhcp.js', ['src/dhcp.js', 'text/javascript']],
+    ['/frogfind-lan.js', ['src/frogfind-lan.js', 'text/javascript']],
+    ['/vendor/v86/fake-network.js', ['src/vendor/v86/fake-network.js', 'text/javascript']],
     ['/runtime/seabios.bin', [join(base, 'runtime/seabios.bin'), 'application/octet-stream']],
     ['/runtime/vgabios.bin', [join(base, 'runtime/vgabios.bin'), 'application/octet-stream']],
     [master.url, [join(base, master.url), 'application/octet-stream']],

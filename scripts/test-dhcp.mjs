@@ -46,6 +46,14 @@ test('Red Hat 4.2 can transmit from an ephemeral port and receive on port 68', (
     assert.equal(new DataView(answer.buffer).getUint16(36), 68);
 });
 
+test('the FrogFind bridge adds local DNS without advertising a gateway', () => {
+    const leases = {};
+    const offer = dhcpReply(packet(1, 1), leases, 1000, true);
+    const address = Array.from(offer.subarray(58, 62));
+    const ack = dhcpReply(packet(3, 1, { preferred: address }), leases, 1100, true);
+    assert.deepEqual(Array.from(ack.subarray(303, 310)), [6, 4, 192, 168, 77, 1, 255]);
+});
+
 test('requests for the old subnet are rejected and malformed frames are ignored', () => {
     const leases = {};
     const oldAddress = dhcpReply(packet(3, 1, { preferred: [10, 0, 0, 2] }), leases, 1000);

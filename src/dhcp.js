@@ -1,4 +1,4 @@
-// IPv4 configuration for the browser Ethernet segment. It has no router or DNS.
+// The browser Ethernet segment has no default router. The FrogFind bridge can supply local DNS.
 const server = [192, 168, 77, 1];
 const mask = [255, 255, 255, 0];
 const serverMac = [2, 0, 0, 77, 0, 1];
@@ -43,7 +43,7 @@ function checksum(data, sum = 0) {
     return ~sum & 0xffff;
 }
 
-function reply(request, type, host) {
+function reply(request, type, host, dns) {
     const frame = new Uint8Array(342);
     const header = new DataView(frame.buffer);
     const { data } = request;
@@ -72,6 +72,7 @@ function reply(request, type, host) {
     const options = [53, 1, type, 54, 4, ...server];
     if (host) {
         options.push(51, 4, 0, 0, leaseSeconds >> 8, leaseSeconds & 255, 1, 4, ...mask);
+        if (dns) options.push(6, 4, ...server);
         const name = request.options.get(12);
         if (name?.length && name.length <= 32 && /^[a-z0-9.-]+$/i.test(String.fromCharCode(...name))) {
             options.push(12, name.length, ...name);
@@ -84,7 +85,7 @@ function reply(request, type, host) {
     return frame;
 }
 
-export function dhcpReply(frame, leases, now) {
+export function dhcpReply(frame, leases, now, dns = false) {
     const request = readRequest(frame);
     if (!request) return;
     const { data, mac, options } = request;
@@ -114,7 +115,7 @@ export function dhcpReply(frame, leases, now) {
     }
     if (!host) return;
     leases[mac] = { host, expires: now + (type === 1 && !leases[mac] ? 60 : leaseSeconds) * 1000 };
-    return reply(request, type === 1 ? 2 : 5, host);
+    return reply(request, type === 1 ? 2 : 5, host, dns);
 }
 
 function arpReply(frame) {
@@ -135,12 +136,15 @@ function arpReply(frame) {
 }
 
 // One exhibit tab serves DHCP for all other tabs, including its own emulator.
-export function startBrowserDhcp(channelName) {
+export function startBrowserDhcp(channelName, getBridge) {
     if (!navigator.locks || !window.BroadcastChannel) return () => {};
     const controller = new AbortController();
     let stop;
     navigator.locks.request(leaseKey, { signal: controller.signal }, async () => {
+        const openBridge = await getBridge?.();
+        if (controller.signal.aborted) return;
         const channel = new BroadcastChannel(channelName);
+        const handleBridge = openBridge?.(channel, server, serverMac);
         let leases = {};
         try { leases = JSON.parse(localStorage.getItem(leaseKey)) || {}; } catch { /* storage disabled */ }
         channel.onmessage = ({ data }) => {
@@ -149,8 +153,11 @@ export function startBrowserDhcp(channelName) {
                 channel.postMessage(arp);
                 return;
             }
-            const response = dhcpReply(data, leases, Date.now());
-            if (!response) return;
+            const response = dhcpReply(data, leases, Date.now(), Boolean(handleBridge));
+            if (!response) {
+                handleBridge?.(data);
+                return;
+            }
             try { localStorage.setItem(leaseKey, JSON.stringify(leases)); } catch { /* keep current leases */ }
             channel.postMessage(response);
         };

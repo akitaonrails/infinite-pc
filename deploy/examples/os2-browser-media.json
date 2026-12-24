@@ -1,0 +1,23 @@
+{
+  "libraryTitles": [
+    {
+      "name": "Netscape Navigator 2.02 for OS/2",
+      "families": ["OS/2"],
+      "years": [1994, 1996],
+      "kind": "CD",
+      "source": "netscape-navigator/2x",
+      "note": "Mount the CD and open an OS/2 command prompt. Copy the installer to a writable directory on C: and run INSTALL.EXE from there. Choose Navigator in the installer. The CD includes IBM's READ.ME with the Warp and TCP/IP requirements."
+    }
+  ],
+  "library": [
+    {
+      "software": "netscape-navigator/2x",
+      "name": "Netscape Navigator 2.02 for OS/2 · Installer",
+      "drive": "cdrom",
+      "file": "os2-browsers/netscape-navigator-202-os2.7z",
+      "member": "Netscape Navigator 2.02 for OS2 (1997)/os2en202.exe",
+      "wrap": "iso-zip",
+      "sha256": "8a5ebcf85ea1763ac0d6aaa9514dd07aa8d75886926c3cf11993eb6d362e8d48"
+    }
+  ]
+}

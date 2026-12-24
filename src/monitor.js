@@ -261,7 +261,8 @@ export function returnToCatalog(root) {
     root.querySelector('.power')?.classList.remove('lit');
     root.querySelector('.crt')?.classList.add('shutting-down');
     root.querySelector('[role=status]').textContent = 'PC powered off.';
-    setTimeout(() => location.assign('/'), 260);
+    const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260;
+    setTimeout(() => location.assign('/'), delay);
 }
 
 // OS/2 can finish shutdown without dropping power on an AT. Match the

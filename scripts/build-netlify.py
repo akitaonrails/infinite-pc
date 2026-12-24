@@ -35,6 +35,8 @@ def main():
     if measurement_id:
         add_google_analytics(output / "index.html", measurement_id)
     shutil.copytree(ROOT / "public/assets", output / "assets", dirs_exist_ok=True)
+    (output / "licenses").mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "node_modules/v86/LICENSE", output / "licenses/v86.txt")
     (output / "site-config.json").write_bytes(config)
 
     rules = []

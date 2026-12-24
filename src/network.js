@@ -1,13 +1,17 @@
 import { startBrowserDhcp } from './dhcp.js';
+import { frogFindAvailable, openFrogFindLan } from './frogfind-lan.js';
 
 const channelName = 'pcem-web.lan.v1';
 
 export function serveBrowserLan() {
-    let stop = startBrowserDhcp(channelName);
+    const available = frogFindAvailable();
+    const bridge = async () => await available ? openFrogFindLan : undefined;
+    let stop = startBrowserDhcp(channelName, bridge);
     addEventListener('pagehide', () => stop());
     addEventListener('pageshow', event => {
-        if (event.persisted) stop = startBrowserDhcp(channelName);
+        if (event.persisted) stop = startBrowserDhcp(channelName, bridge);
     });
+    return available;
 }
 
 // PCem's local transport shares raw Ethernet frames with other tabs on this origin.

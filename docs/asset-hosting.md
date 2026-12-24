@@ -44,3 +44,11 @@ Netlify applies these settings at build time. Trigger a new deploy after changin
 Visit `/site-config.json` to confirm the selected media and runtime bases. An empty value uses the local mount on Docker or bundled assets on Netlify. In the browser, confirm `crossOriginIsolated` is true. Then boot a guest and verify a disk range returns `206 Partial Content` and the expected `Content-Range`.
 
 When media uses a cross-origin release, permit the frontend's origin through CORS. Include the Docker site's public origin if it uses the same release. The [Netlify and S3 guide](netlify.md#prepare-a-website-release) describes private bucket access, CloudFront configuration, and the CORS preflight. Keep public release data under the approved release prefix.
+
+## FrogFind in guest browsers
+
+Open `http://frogfind.com/` in a TCP/IP-enabled guest on v86 or PCem. The browser LAN advertises a local DNS server at `192.168.77.1` when the bridge is available. It resolves FrogFind and has no public default gateway. Existing LAN communication still uses the same Ethernet segment. If a guest restored from a snapshot keeps its previous lease, renew DHCP in the guest. You can also open `http://192.168.77.1/` directly. For manually configured guests, set DNS to that address.
+
+The browser bridge serves FrogFind over HTTP to the guest. It uses a same-origin HTTPS endpoint to retrieve pages from the fixed upstream `frogfind.com`. Netlify serves the endpoint with an Edge Function. Docker uses Nginx and verifies the upstream TLS certificate. The endpoint forwards GET requests to FrogFind without guest cookies or credentials. Search result pages rendered by FrogFind stay reachable through the bridge. External links still require separate access. [FrogFind documentation](https://frogfind.com/about)
+
+The virtual TCP service uses the BSD-licensed v86 networking implementation pinned in the source. The AT rocker sound is generated Foley. It plays when the switch powers the machine on or when you confirm power off.

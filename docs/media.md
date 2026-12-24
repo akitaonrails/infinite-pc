@@ -34,6 +34,19 @@ python3 scripts/media.py \
 
 Keep private objects outside the public collection. The HTTP origin can serve any object in its mounted media directory by URL, so the complete private mount must sit behind access control.
 
+### Add Netscape Navigator for OS/2
+
+Save the [WinWorld Navigator 2.02 archive](https://winworldpc.com/download/3f5db486-c8b3-11ec-b931-0200008a0da4) as `downloads/os2-browsers/netscape-navigator-202-os2.7z`. Copy the manifest to the download cache to resolve the archive path relative to it. The provisioner verifies the archive and packages its installer files into a mountable CD. Install 7-Zip and xorriso first.
+
+```sh
+root=/mnt/infinite-pc-storage/infinite-pc/web
+cp deploy/examples/os2-browser-media.json "$root/downloads/os2-browser-media.json"
+python3 scripts/media.py --cache "$root/downloads" --media "$root/private/media" \
+  --update-index --manifest "$root/downloads/os2-browser-media.json"
+```
+
+Run this against the active index for your deployment. If you serve a versioned index such as `index-os2-browser-v2.json`, merge into a staging copy and publish the new ISO before its index. On Warp 3 or Warp 4, mount the CD from the **Software library** drawer. Copy the installer to a writable directory on `C:` and run `INSTALL.EXE` there. The included `READ.ME` lists the TCP/IP versions required for browsing.
+
 ## Stage the classic games collection
 
 The [games manifest](../deploy/game-media.json) adds period floppy and CD images to an existing private index. It pins the source archives and includes the release year, supported operating-system families, and guest instructions for each edition. The collection includes original shareware, demos, and preserved releases.
