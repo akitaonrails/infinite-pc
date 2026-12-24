@@ -40,7 +40,8 @@ if [[ -n "$netlify_origin" || -n "$local_release" ]]; then
     catalog=$(node scripts/check-catalog-parity.mjs "$local_release" "$netlify_origin")
     read -r index digest <<< "$catalog"
     [[ "$index" =~ ^index(-[a-z0-9-]+)?\.json$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
-    ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" +        "printf '%s\n' '$digest  $assets/media/$index' | sha256sum -c -"
+    ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" \
+        "printf '%s\n' '$digest  $assets/media/$index' | sha256sum -c -"
 fi
 
 ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" "test -r '$assets/media/index.json' && test -r '$assets/runtime/seabios.bin' && mkdir -p '$stack'"
