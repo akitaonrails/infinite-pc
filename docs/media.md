@@ -45,7 +45,7 @@ python3 scripts/media.py --cache "$root/downloads" --media "$root/private/media"
   --update-index --manifest "$root/downloads/os2-browser-media.json"
 ```
 
-Run this against the active index for your deployment. If you serve a versioned index such as `index-os2-browser-v2.json`, merge into a staging copy and publish the new ISO before its index. On Warp 3 or Warp 4, mount the CD from the **Software library** drawer. Copy the installer to a writable directory on `C:` and run `INSTALL.EXE` there. The included `READ.ME` lists the TCP/IP versions required for browsing.
+Run this against the active index for your deployment. If you serve a versioned index such as `index-os2-browser-v3.json`, merge into a staging copy and publish the new ISO before its index. On Warp 3 or Warp 4, mount the CD from the **Software library** drawer. Copy the installer to a writable directory on `C:` and run `INSTALL.EXE` there. The included `READ.ME` lists the TCP/IP versions required for browsing.
 
 ## Stage the classic games collection
 
@@ -153,6 +153,8 @@ python3 scripts/win98-clean-media.py --media "$root/private/media" \
 Regenerate the snapshot after changing the default disk, firmware, emulator version, or machine profile. Upload the referenced snapshot object before the versioned index. Existing personal disks and suspended sessions use their own state.
 
 For guests that should boot and negotiate their network address normally, capture a read trace instead. Give `capture-v86-state.mjs` a `.json` output path, then pass that file to `win98-clean-media.py --boot-trace` with the same exhibit and input catalog. Publish the resulting `.boot.gz` object before the versioned index. The browser loads it into v86’s read cache before a cold boot and continues with regular range requests as needed.
+
+For Windows 98 SE, remove the default master's `startupState` field (for example, `jq 'del(.win98se[0].startupState)' prepared.json`). The guest then requests a fresh DHCP lease and uses the boot read cache on its first start. Personal save states still resume normally.
 
 For Windows 95, pass `--desktop` after the index filename to capture disk reads through the desktop. The capture dismisses the network-password prompt when present. Use `--disk=SHA256` to capture a non-default installed disk and import each resulting trace into the catalog in turn.
 
