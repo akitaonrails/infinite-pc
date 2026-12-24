@@ -60,8 +60,11 @@
       "software": "microsoft-visual-bas/30",
       "name": "Microsoft Visual Basic 3.0 Professional installation CD",
       "drive": "cdrom",
-      "url": "https://archive.org/download/ms-vbpro-30/VBPRO30.ISO",
-      "sha256": "575c74c448fd3af244ad9fd3f6c78392ba0dda6a58521c0be29703807509d520"
+      "sha256": "575c74c448fd3af244ad9fd3f6c78392ba0dda6a58521c0be29703807509d520",
+      "excludeCDPaths": [
+        "/VB/SAMPLES/MCI/MCITEST.MID"
+      ],
+      "file": "owned-media/VBPRO30.ISO"
     },
     {
       "software": "microsoft-office/4x",
@@ -74,8 +77,12 @@
       "software": "microsoft-office/95",
       "name": "Microsoft Office 95 Standard installation CD",
       "drive": "cdrom",
-      "url": "https://archive.org/download/MicrosoftOffice95StandardVersion7.01995EnglishOEM/OFFICE95.iso",
-      "sha256": "57da0d4103320b73a85d5d6ce17b2ab973fbe81c0d7b00cf4b334be3be6d2911"
+      "sha256": "57da0d4103320b73a85d5d6ce17b2ab973fbe81c0d7b00cf4b334be3be6d2911",
+      "excludeCDPaths": [
+        "/VALUPACK/OFCOMPAT/PROJECT/MUSTAG.AIF",
+        "/VALUPACK/OFCOMPAT/PROJECT/WATCHMUS.AIF"
+      ],
+      "file": "owned-media/OFFICE95.iso"
     },
     {
       "software": "delphi/1x",
@@ -83,6 +90,13 @@
       "drive": "cdrom",
       "url": "https://archive.org/download/Borland_Delphi_Windows_V1/Borland_Delphi_Windows_V1.iso",
       "sha256": "7fb41e3c44a126da76dee3f41a4e8e50c106ca668fdd69376b5eaacc377454c5"
+    },
+    {
+      "software": "microsoft-frontpage/97-v2",
+      "name": "Microsoft FrontPage 97 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/microsoft-frontpage-97/microsoft-frontpage-97.iso",
+      "sha256": "f1689fe7bc6be7447310d686b1d8e0b91da7ec6418942aad05f8aa90f3734500"
     },
     {
       "software": "ad-ps/5x",
@@ -498,6 +512,90 @@
       "sha256": "7b81ad08ea8701789c6df771b1f9800c281b61d12fe7063f5a17d669fe48b10f"
     },
     {
+      "software": "microsoft-visual-bas/40",
+      "name": "Visual Basic 4.0 Professional installation CD",
+      "drive": "cdrom",
+      "sha256": "e519b0175c97287bb5eaee05fe2bd4537e1a7f2d8aac9f741bad12c99cea985f",
+      "excludeCDPaths": [
+        "/vb/samples/mci/MCITEST.MID"
+      ],
+      "file": "owned-media/en_vb40A_pro.iso"
+    },
+    {
+      "software": "microsoft-visual-bas/60",
+      "name": "Visual Basic 6.0 Professional installation CD",
+      "drive": "cdrom",
+      "sha256": "8627bb3ba05b53369124517d741b8f719cc3023353cec047d51a28db0948c425",
+      "excludeCDPaths": [
+        "/COMMON/TOOLS/VB/UNSUPPRT/DANIM/MEDIA/MIDI/1-OPEN2.MID",
+        "/COMMON/TOOLS/VB/UNSUPPRT/DANIM/MEDIA/MIDI/BOXSPINS2.MID",
+        "/COMMON/TOOLS/VB/UNSUPPRT/DANIM/MEDIA/MIDI/CIRCUS.MID",
+        "/COMMON/TOOLS/VB/UNSUPPRT/DANIM/MEDIA/MIDI/FINDING2.MID",
+        "/COMMON/TOOLS/VB/UNSUPPRT/DANIM/MEDIA/MIDI/HIT.MID",
+        "/COMMON/TOOLS/VB/UNSUPPRT/DANIM/MEDIA/MIDI/ISLAND.MID",
+        "/COMMON/TOOLS/VB/UNSUPPRT/DANIM/MEDIA/MIDI/WSH2.MID"
+      ],
+      "file": "owned-media/Microsoft Visual Basic 6.0 Professional Edition 1998.iso"
+    },
+    {
+      "software": "flash/4x",
+      "name": "Macromedia Flash 4 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/macromedia_flash4_zflwin40cd/Macromedia%20Flash%204%20%28ZFLWIN40CD%29%28Macromedia%2C%20Inc.%29%281999%29.iso",
+      "sha256": "ed5e85c9b966fabeeb4df9352c5b236b9a7058f19cfc5c06d63b5f63d446ab84"
+    },
+    {
+      "software": "flash/5x",
+      "name": "Macromedia Flash 5 installation CD",
+      "drive": "cdrom",
+      "sha256": "f20da7ea0882afb5041e08e160bfbc8ed82e36eef2c192ad3b0df93a0756e816",
+      "excludeCDPaths": [
+        "/Goodies/Third Party/Killersound/Sounds/Mp3_Full_Length/E0210Mix.mp3",
+        "/Goodies/Third Party/Killersound/Sounds/Mp3_Full_Length/J0160Mix.mp3",
+        "/Goodies/Third Party/Killersound/Sounds/Mp3_Full_Length/K0168Mix.mp3",
+        "/Goodies/Third Party/Killersound/Sounds/Mp3_Full_Length/L0130Mix.mp3",
+        "/Goodies/Third Party/Killersound/Sounds/Mp3_Full_Length/M0047Mix.mp3",
+        "/Goodies/Third Party/Killersound/Sounds/Mp3_Full_Length/P0092mix.mp3",
+        "/Goodies/Third Party/Killersound/Sounds/Mp3_Full_Length/R0127Mix.mp3",
+        "/Goodies/Third Party/Killersound/Sounds/Mp3_Full_Length/T0208Mix.mp3",
+        "/Goodies/Third Party/Killersound/Sounds/Mp3_Full_Length/W0053mix.mp3"
+      ],
+      "file": "owned-media/Macromedia Flash 5.iso"
+    },
+    {
+      "software": "dreamweaver/2x",
+      "name": "Macromedia Dreamweaver 2 installation CD",
+      "drive": "cdrom",
+      "sha256": "43891e96f471b35925bd6719d3e97b5eeafcabed6959f81d69d752d3850b152a",
+      "excludeCDPaths": [
+        "/Internet Explorer 4.01/EN/CONTENT/DISNEY/POOH03.MID",
+        "/Internet Explorer 4.01/EN/CONTENT/MSN/IE4CHAN.MID",
+        "/Internet Explorer 4.01/EN/CONTENT/WBROS/MED/MIDI/LOONEYTO.MID",
+        "/Internet Explorer 4.01/EN/CONTENT/WBROS/PLAYDOM/MED/BTAS.MID",
+        "/Internet Explorer 4.01/EN/CONTENT/WBROS/PLAYDOM/MED/LOONEY.MID",
+        "/Internet Explorer 4.01/EN/CONTENT/WBROS/SCREENDM/MED/BATMAN.MID",
+        "/Internet Explorer 4.01/EN/CONTENT/WBROS/SCREENDM/MED/ER.MID",
+        "/Internet Explorer 4.01/EN/CONTENT/WBROS/TOONDOM/MED/ANIMANIA.MID",
+        "/Internet Explorer 4.01/EN/CONTENT/WBROS/TOONDOM/MED/BTAS.MID",
+        "/Internet Explorer 4.01/EN/CONTENT/WBROS/TOONDOM/MED/HUNTING.MID"
+      ],
+      "file": "owned-media/macromedia-dreamweaver-2.iso"
+    },
+    {
+      "software": "dreamweaver/4x",
+      "name": "Macromedia Dreamweaver 4 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/macromedia-dreamweaver-4/macromedia-dreamweaver-4.iso",
+      "sha256": "2d38e21f6c876c1f45d9e000239d6a668844deda25a78643c9f00279d685478c"
+    },
+    {
+      "software": "coreldraw/10x",
+      "name": "CorelDRAW 10 program CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/cd10_pgrm/cd10_pgrm.iso",
+      "sha256": "158d2a0e569154ad38c604360270ad4281bd7959edc8bcecec5e3edbf64d0222"
+    },
+    {
       "software": "director/8x",
       "name": "Macromedia Director 8 installer CD",
       "drive": "cdrom",
@@ -505,6 +603,262 @@
       "sha256": "6b4945827f2880dbc949f55a5f1053aa7b0ce38c0f498657fd0ad66f81c23f2b",
       "filename": "SETUP.EXE",
       "wrap": "iso"
+    },
+    {
+      "software": "microsoft-office/2000",
+      "name": "Microsoft Office 2000 Professional installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/X05-00649/1999-08_X05-00649_X05-00649_SELO9CD01.7z",
+      "sha256": "d166e10243e961dda585123096af1359ca11e5e81004b4298e22eb4a56fbe67b",
+      "member": "1999-08_X05-00649_X05-00649_SELO9CD01/image/SELO9CD01.mdf",
+      "format": "mode1-cd"
+    },
+    {
+      "software": "foxpro/26-dos",
+      "name": "Microsoft FoxPro 2.6 for DOS program CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/foxpro2.6_201910/Foxpro%202.6.rar",
+      "sha256": "ad6970608f529ae57010bd0723beae8da7d1fcf97a9ea6fb81e1f185a91bc8c0",
+      "wrap": "iso-members",
+      "members": [
+        "config.fp",
+        "FOXHELP.DBF",
+        "FOXPROL.EXE",
+        "FOXPROL.OVL",
+        "FOXUSER.DBF",
+        "FOXUSER.FPT"
+      ]
+    },
+    {
+      "software": "foxpro/26-windows",
+      "name": "FoxPro 2.6 for Windows \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/foxpro26win/foxpro26win-d1.IMA",
+      "sha256": "684cbf89ed0bdc1d2042fddf9fe27ee983ade3509a3173ac1511791cd7935a71"
+    },
+    {
+      "software": "foxpro/26-windows",
+      "name": "FoxPro 2.6 for Windows \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/foxpro26win/foxpro26win-d2.IMA",
+      "sha256": "197807a2aba6a65ebfa24e8bb9e008a13705876e2f5c5499e34110a65ccc1529"
+    },
+    {
+      "software": "foxpro/26-windows",
+      "name": "FoxPro 2.6 for Windows \u2014 Disk 3",
+      "drive": "fda",
+      "url": "https://archive.org/download/foxpro26win/foxpro26win-d3.IMA",
+      "sha256": "b33ba95bef9a0f0ef35d78a9bfa61beb1ccf27ff8a8d3be205ce08fcba6e1c3a"
+    },
+    {
+      "software": "foxpro/26-windows",
+      "name": "FoxPro 2.6 for Windows \u2014 Disk 4",
+      "drive": "fda",
+      "url": "https://archive.org/download/foxpro26win/foxpro26win-d4.IMA",
+      "sha256": "75e5053fd7b0f2f5fa4c20b31f81f108a05eaf44ed6442c1b372e5b1bfce3bf1"
+    },
+    {
+      "software": "foxpro/26-windows",
+      "name": "FoxPro 2.6 for Windows \u2014 Disk 5",
+      "drive": "fda",
+      "url": "https://archive.org/download/foxpro26win/foxpro26win-d5.IMA",
+      "sha256": "393270bf4b31a56609090b1adabed6333716b745eaa309f8640bbc65b9fb8cd8"
+    },
+    {
+      "software": "foxpro/26-windows",
+      "name": "FoxPro 2.6 for Windows \u2014 Disk 6",
+      "drive": "fda",
+      "url": "https://archive.org/download/foxpro26win/foxpro26win-d6.IMA",
+      "sha256": "f44bf6d0ea9786703cbb5cdf90f80ce0f8675276a8bb7d72c1d3194a1b45e17d"
+    },
+    {
+      "software": "foxpro/26-windows",
+      "name": "FoxPro 2.6 for Windows \u2014 Disk 7",
+      "drive": "fda",
+      "url": "https://archive.org/download/foxpro26win/foxpro26win-d7.IMA",
+      "sha256": "09fe6ec1a372d7ba2c935e55a8bfe516abc3fc9f5df1275607d05f8a5e45f397"
+    },
+    {
+      "software": "paradox/45-dos",
+      "name": "Paradox 4.5 for DOS \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/borland-paradox-45-dos/borland-paradox-45-dos.zip",
+      "sha256": "9ccb2863e10b72bdfdde926d154530fcda498743613c862c87675d4071f9f504",
+      "member": "disk01.img",
+      "archive": "zip"
+    },
+    {
+      "software": "paradox/45-dos",
+      "name": "Paradox 4.5 for DOS \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/borland-paradox-45-dos/borland-paradox-45-dos.zip",
+      "sha256": "9ccb2863e10b72bdfdde926d154530fcda498743613c862c87675d4071f9f504",
+      "member": "disk02.img",
+      "archive": "zip"
+    },
+    {
+      "software": "paradox/45-windows",
+      "name": "Paradox 4.5 for Windows \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/BorlandParadox45Windows/disk1.img",
+      "sha256": "18e6a91ef4d158f246c21bfc2b12b7a58c1bf03e99c9203cea63e999aaf5a2be"
+    },
+    {
+      "software": "paradox/45-windows",
+      "name": "Paradox 4.5 for Windows \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/BorlandParadox45Windows/disk2.img",
+      "sha256": "3c3d86a6533525cd2b62bae86968335f2c91648e1b59ba092c71b498dc5d65ce"
+    },
+    {
+      "software": "paradox/45-windows",
+      "name": "Paradox 4.5 for Windows \u2014 Disk 3",
+      "drive": "fda",
+      "url": "https://archive.org/download/BorlandParadox45Windows/disk3.img",
+      "sha256": "cfe6a0cb76fd930b7543ba061ead052a0c3e9cd2ac80ad61d614082178d5b66f"
+    },
+    {
+      "software": "paradox/45-windows",
+      "name": "Paradox 4.5 for Windows \u2014 Disk 4",
+      "drive": "fda",
+      "url": "https://archive.org/download/BorlandParadox45Windows/disk4.img",
+      "sha256": "b5b3c6f8f9404e3045c57ea93b44bba69f7d364f42cb6c5a35afb683c3122858"
+    },
+    {
+      "software": "paradox/45-windows",
+      "name": "Paradox 4.5 for Windows \u2014 Disk 5",
+      "drive": "fda",
+      "url": "https://archive.org/download/BorlandParadox45Windows/disk5.img",
+      "sha256": "f411fe98e17bccb1190c332aba53d55544633c9ae1cd5cb5df66616f2e1410b0"
+    },
+    {
+      "software": "foxpro/visual-3x",
+      "name": "Visual FoxPro 3.0 Professional installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/ms-vfp30/VFP30US%20%28Professional%29.ISO",
+      "sha256": "290f96d6ad1e82055f3b1042b35f0201b86a2950e351bf750e27099a9d5f7264"
+    },
+    {
+      "software": "paradox/7x",
+      "name": "Borland Paradox 7 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/borland-paradox-7/BorlandParadox7.bin",
+      "sha256": "b81e326070bf50e8838e4793f3aa34ade746d9a98f1d6d185e69a45b1f26dc6d",
+      "format": "mode1-cd"
+    },
+    {
+      "software": "paradox/9x",
+      "name": "Corel Paradox 9 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/paradox-9/PARADOX%209.iso",
+      "sha256": "4294dd63fd53fba0f2ee4a4c8df931f38e0a22fb9e82b2313cf28d4c69d3e814"
+    },
+    {
+      "software": "foxpro/visual-6x",
+      "name": "Visual FoxPro 6.0 Professional installation CD",
+      "drive": "cdrom",
+      "sha256": "81a20df0ef90fc384655f7bc268b36e525d2edab00ab9696527dbc556d784f04",
+      "member": "1999-04_X04-74092_X04-74092_VFP60CS_01/image/VFP60CS_01.mdf",
+      "format": "mode1-cd",
+      "excludeCDPaths": [
+        "/VFP98/GALLERY/MEDIA/BEETHOVN.RMI",
+        "/VFP98/GALLERY/MEDIA/SUGARPLM.RMI"
+      ],
+      "file": "owned-media/1999-04_X04-74092_X04-74092_VFP60CS_01.7z"
+    },
+    {
+      "software": "sun-jdk/102-win",
+      "name": "Sun JDK 1.0.2 for Windows CD",
+      "drive": "cdrom",
+      "sha256": "65063e2453418b4ee54ca48277d25db807988f3377919df502fc072895d88843",
+      "wrap": "iso-zip",
+      "joliet": true,
+      "file": "owned-media/jdk102.zip"
+    },
+    {
+      "software": "sun-jdk/131-win",
+      "name": "Sun Java 2 SDK 1.3.1 for Windows CD",
+      "drive": "cdrom",
+      "url": "https://www.cis.umassd.edu/~hxu/Projects/ADK/j2sdk-1_3_1-win.exe",
+      "sha256": "b822d63c49b6c23baab12ca0e3b5ee8b9b712fde4da3d1616f0064db169a1137",
+      "filename": "J2SDK131.EXE",
+      "wrap": "iso"
+    },
+    {
+      "software": "ibm-java/118-os2",
+      "name": "IBM Java 1.1.8 for OS/2 installation toolkit CD",
+      "drive": "cdrom",
+      "url": "https://hobbes.os-2.in/download/os2/system-6/java-4/Java_tk_1-1-8.zip",
+      "sha256": "5f273bef8c774ec0db634ea65cc16a9d1b6770de34baea5762121ca69b6ab32b",
+      "filename": "JAVA118.ZIP",
+      "wrap": "iso"
+    },
+    {
+      "software": "visual-cafe/2x",
+      "name": "Symantec Visual Caf\u00e9 for Java 2.0 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/vcafe-20/VCAFE20.iso",
+      "sha256": "93e35a9479df6db5a597d68169f72113a9a76edeb71ebbdbe84c07c154641f72"
+    },
+    {
+      "software": "jbuilder/2x",
+      "name": "Borland JBuilder 2 Standard installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/jbuilder-2-standard/JBuilder%202%20Standard.iso",
+      "sha256": "a23105ca097d22f07509be76f7fb8fe7e410146a70792849811c65150de4f8aa"
+    },
+    {
+      "software": "arj/241a",
+      "name": "ARJ 2.41a shareware floppy",
+      "drive": "fda",
+      "url": "https://ifarchive.org/if-archive/download-tools/pc/arj241a.exe",
+      "sha256": "5ba9d15b516dd5af92c5a46a7b7462aa60fb0626aaeb7c388e8277912280c7bb",
+      "filename": "ARJ241A.EXE",
+      "wrap": "floppy-360k"
+    },
+    {
+      "software": "rar/250",
+      "name": "RAR 2.50 for DOS shareware floppy",
+      "drive": "fda",
+      "url": "https://sta.c64.org/dosprg/rar250.zip",
+      "sha256": "ed604e04570123ad0feb2afb9146fda44b2c782a6f3ba3163875e9a674aff322",
+      "member": "RAR250.EXE",
+      "archive": "zip",
+      "filename": "RAR250.EXE",
+      "wrap": "floppy-360k"
+    },
+    {
+      "software": "pkzip/204g",
+      "name": "PKZIP 2.04g shareware floppy",
+      "drive": "fda",
+      "url": "https://sta.c64.org/dosprg/pkz204g.zip",
+      "sha256": "4e5cc7255a953f839e349acb6a55aa5bb66bcdbda484eba4c93f6c9fd1682fd6",
+      "member": "PKZ204G.EXE",
+      "archive": "zip",
+      "filename": "PKZ204G.EXE",
+      "wrap": "floppy-360k"
+    },
+    {
+      "software": "xtree-gold/301",
+      "name": "XTreeGold 3.01 \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/xtg301/Disk01.img",
+      "sha256": "d00845062bf73cadfe48a2c43eb6ef07051068a7c0be305e23bf473e95586bf9"
+    },
+    {
+      "software": "xtree-gold/301",
+      "name": "XTreeGold 3.01 \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/xtg301/Disk02.img",
+      "sha256": "70545ebc1987d9b27a55c1a2d4756ed0aa1a0681657f45a6ebebd3f59406a862"
+    },
+    {
+      "software": "norton-editor/20",
+      "name": "The Norton Editor 2.0 floppy",
+      "drive": "fda",
+      "url": "https://archive.org/download/003493-NortonEditor20/003493_norton_editor.7z",
+      "sha256": "cd34cde1683b7bc0bda1034f75c16952e706c8d9d11b9a80564af262bf15b5d7",
+      "member": "003493_norton_editor/disk1.img"
     }
   ]
 }

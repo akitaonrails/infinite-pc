@@ -341,18 +341,20 @@ def external_entry(media, exhibit, spec, base, cache):
                 else:
                     subprocess.run(["7z", "x", "-so", "-spd", "--", source, member], stdout=data, check=True)
             source = extracted
-        if spec.get("wrap") in {"iso", "iso-zip", "iso-fat"}:
+        if spec.get("wrap") in {"iso", "iso-zip", "iso-fat", "iso-members"}:
             if spec["drive"] != "cdrom":
                 raise ValueError("ISO wrapping requires a CD-ROM entry")
             tree = scratch / "content"
             tree.mkdir()
+            joliet = spec.get("joliet") is True
             if spec["wrap"] == "iso-zip":
                 with ZipFile(source) as archive:
                     for item in archive.infolist():
-                        parts = item.filename.upper().rstrip("/").split("/")
-                        if any(not re.fullmatch(r"[A-Z0-9_][A-Z0-9_-]{0,7}(\.[A-Z0-9_-]{1,3})?", part)
-                               for part in parts):
-                            raise ValueError(f"{item.filename}: expected DOS 8.3 file and directory names")
+                        filename = item.filename if joliet else item.filename.upper()
+                        parts = filename.rstrip("/").split("/")
+                        pattern = r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}" if joliet else r"[A-Z0-9_][A-Z0-9_-]{0,7}(\.[A-Z0-9_-]{1,3})?"
+                        if any(not re.fullmatch(pattern, part) for part in parts):
+                            raise ValueError(f"{item.filename}: unsupported file or directory name for this CD")
                         target = tree.joinpath(*parts)
                         if item.is_dir():
                             target.mkdir(parents=True, exist_ok=True)
@@ -362,13 +364,22 @@ def external_entry(media, exhibit, spec, base, cache):
                                 copy_zip_member(archive, item, output)
             elif spec["wrap"] == "iso-fat":
                 subprocess.run(["mcopy", "-s", "-i", source, "::*", tree], check=True)
+            elif spec["wrap"] == "iso-members":
+                for name in spec["members"]:
+                    if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,7}\.[A-Za-z0-9_-]{1,3}", name):
+                        raise ValueError(f"{name}: expected a single DOS 8.3 archive member")
+                    with (tree / name.upper()).open("xb") as output:
+                        subprocess.run(["7z", "x", "-so", "-spd", "--", source, name], stdout=output, check=True)
+                    if not (tree / name.upper()).stat().st_size:
+                        raise ValueError(f"{name}: missing archive member")
             else:
                 name = Path(spec["filename"]).name
                 if not name or name in {".", ".."}:
                     raise ValueError("Choose a guest-visible filename")
                 shutil.copyfile(source, tree / name)
             wrapped = scratch / "media.iso"
-            subprocess.run(["xorriso", "-as", "mkisofs", "-iso-level", "1", "-relaxed-filenames",
+            names = ["-J", "-iso-level", "3"] if joliet else ["-iso-level", "1", "-relaxed-filenames"]
+            subprocess.run(["xorriso", "-as", "mkisofs", *names,
                             "--modification-date=2000010100000000", "--set_all_file_dates", "2000010100000000",
                             "-o", wrapped, tree], check=True)
             source = wrapped
@@ -417,6 +428,18 @@ def external_entry(media, exhibit, spec, base, cache):
             converted = scratch / "media.iso"
             decode_mode1_cd(source, converted)
             source = converted
+        if "excludeCDPaths" in spec:
+            paths = spec["excludeCDPaths"]
+            if (spec["drive"] != "cdrom" or not isinstance(paths, list) or not paths
+                    or any(not isinstance(path, str) or not path.startswith("/")
+                           or any(part in {"", ".", ".."} for part in path[1:].split("/")) for path in paths)):
+                raise ValueError("CD exclusions must be absolute paths within an ISO image")
+            filtered = scratch / "filtered.iso"
+            subprocess.run([
+                "xorriso", "-abort_on", "SORRY", "-indev", source, "-outdev", filtered,
+                "-volume_date", "uuid", "2000010100000000", "-rm", *paths, "--", "-commit", "-end",
+            ], check=True)
+            source = filtered
         if spec.get("format") == "pcjs":
             if spec["drive"] not in {"fda", "fdb"}:
                 raise ValueError("PCjs conversion expects a floppy entry")

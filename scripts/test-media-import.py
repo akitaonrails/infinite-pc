@@ -3,10 +3,13 @@
 from importlib.util import module_from_spec, spec_from_file_location
 from io import BytesIO
 from pathlib import Path
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from media import floppy_archive_members
+from media import external_entry, floppy_archive_members
 
 spec = spec_from_file_location("guest_guides", Path(__file__).with_name("guest-guides.py"))
 guest_guides = module_from_spec(spec)
@@ -14,6 +17,31 @@ spec.loader.exec_module(guest_guides)
 
 
 class MediaImportTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("xorriso"), "xorriso is required for ISO imports")
+    def test_cd_import_removes_only_requested_files(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            tree = root / "source"
+            tree.mkdir()
+            (tree / "SETUP.EXE").write_bytes(b"installer")
+            (tree / "SAMPLE.TXT").write_bytes(b"optional sample")
+            subprocess.run(["xorriso", "-as", "mkisofs", "-o", root / "source.iso", tree],
+                           check=True, capture_output=True)
+            media = root / "media"
+            media.mkdir()
+            entry = external_entry(media, "library", {
+                "file": "source.iso",
+                "drive": "cdrom",
+                "name": "Installation CD",
+                "software": "fixture",
+                "excludeCDPaths": ["/SAMPLE.TXT"],
+            }, root, root)
+            image = media / "objects" / Path(entry["url"]).name
+            content = subprocess.run(["xorriso", "-indev", image, "-ls", "/"],
+                                     check=True, capture_output=True, text=True).stdout
+            self.assertIn("SETUP.EXE", content)
+            self.assertNotIn("SAMPLE.TXT", content)
+
     def test_floppy_import_keeps_disk_folders_separate(self):
         buffer = BytesIO()
         with ZipFile(buffer, "w") as archive:

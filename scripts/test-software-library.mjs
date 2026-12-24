@@ -71,3 +71,23 @@ test('Optional software titles stay out of the library until there is real media
     assert.deepEqual(softwareFor(windows95, [flash, office]), [flash]);
     assert.deepEqual(softwareFor(windowsMe, [flash, office]), [office]);
 });
+
+test('FoxPro and Paradox use the edition for each guest', () => {
+    const releases = (id, year, family = 'Windows') => softwareFor({ id, year, family })
+        .map(item => item.source)
+        .filter(source => /^(?:foxpro|paradox)\//.test(source));
+    assert.deepEqual(releases('msdos-622', 1994, 'DOS'), ['foxpro/26-dos', 'paradox/45-dos']);
+    assert.deepEqual(releases('win-31', 1992), ['foxpro/26-windows', 'paradox/45-windows']);
+    assert.deepEqual(releases('win95', 1995), ['foxpro/visual-3x', 'paradox/7x']);
+    assert.deepEqual(releases('win98se', 1999), ['foxpro/visual-6x', 'paradox/9x']);
+});
+
+test('Java SDKs and IDEs match the guest platform', () => {
+    const java = (id, family, year) => softwareFor({ id, family, year })
+        .map(item => item.source)
+        .filter(source => /^(?:sun-jdk|ibm-java|visual-cafe|jbuilder)\//.test(source));
+    assert.deepEqual(java('win-31', 'Windows', 1992), []);
+    assert.deepEqual(java('win95', 'Windows', 1995), ['sun-jdk/102-win', 'visual-cafe/2x', 'jbuilder/2x']);
+    assert.deepEqual(java('win98se', 'Windows', 1999), ['sun-jdk/131-win', 'jbuilder/2x']);
+    assert.deepEqual(java('os2-warp4', 'OS/2', 1996), ['ibm-java/118-os2']);
+});
