@@ -10,15 +10,50 @@ function openStore() {
     });
 }
 
-export async function diskStore(key, mode, value) {
+export async function diskStore(key, mode, value, generationKey, generation) {
     const database = await openStore();
     try {
         return await new Promise((resolve, reject) => {
             const transaction = database.transaction('disks', mode);
             const store = transaction.objectStore('disks');
-            const request = mode === 'readonly' ? store.get(key)
-                : value === undefined ? store.delete(key) : store.put(value, key);
-            transaction.oncomplete = () => resolve(request.result);
+            let request;
+            const access = () => {
+                request = mode === 'readonly' ? store.get(key)
+                    : value === undefined ? store.delete(key) : store.put(value, key);
+            };
+            if (generationKey) {
+                const current = store.get(generationKey);
+                current.onsuccess = () => {
+                    if (current.result === generation) access();
+                };
+            } else access();
+            transaction.oncomplete = () => resolve(request?.result);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    } finally {
+        database.close();
+    }
+}
+
+export async function machineStates(exhibitId, clear = false) {
+    const database = await openStore();
+    try {
+        return await new Promise((resolve, reject) => {
+            const transaction = database.transaction('disks', clear ? 'readwrite' : 'readonly');
+            const store = transaction.objectStore('disks');
+            const keys = store.getAllKeys();
+            let found;
+            keys.onsuccess = () => {
+                found = keys.result.filter(key => {
+                    if (typeof key !== 'string') return false;
+                    const [type, machine] = key.split(':', 2);
+                    return type.startsWith('v86-session-') && machine === exhibitId;
+                });
+                if (!clear) return;
+                for (const key of found) store.delete(key);
+                store.put(crypto.randomUUID(), `checkpoint-generation:${exhibitId}`);
+            };
+            transaction.oncomplete = () => resolve(found.length > 0);
             transaction.onabort = () => reject(transaction.error);
         });
     } finally {

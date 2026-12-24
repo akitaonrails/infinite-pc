@@ -1,13 +1,13 @@
 import { attachMyFloppies } from './my-floppies.js';
 import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
-import { diskStore, download, ideDisk } from './storage.js';
+import { diskStore, download, ideDisk, machineStates } from './storage.js';
 import { transferFiles, transferFloppy } from './floppy.js';
 import { mountSoftwareDisk } from './software.js';
 import { connectBrowserLan } from './network.js';
 import { attachMonitorMenu, diskActivity, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { onCatalogReturn } from './workbench.js';
-import { mediaUrl } from './media-url.js';
+import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
 
 const MIB = 1024 * 1024;
@@ -29,9 +29,9 @@ function localImage(file, drive) {
     return { buffer: file, async: drive === 'hda' || drive === 'cdrom' };
 }
 
-function foundImage(entry) {
+function foundImage(entry, resolve = mediaUrl) {
     if (!entry) return undefined;
-    const url = entry.url?.startsWith('/media/objects/') && mediaUrl(entry.url);
+    const url = entry.url?.startsWith('/media/objects/') && resolve(entry.url);
     if (!url) throw new Error('Invalid media catalog path.');
     const image = { url, size: entry.size, async: ['hda', 'cdrom'].includes(entry.drive) };
     if (entry.drive === 'hda' && entry.size > 0) {
@@ -42,10 +42,10 @@ function foundImage(entry) {
     return image;
 }
 
-async function readCompressedMedia(url) {
+async function readCompressedMedia(url, resolve) {
     if (!url || !globalThis.DecompressionStream) return undefined;
     try {
-        const response = await fetch(mediaUrl(url), { signal: AbortSignal.timeout(15000) });
+        const response = await fetch(resolve(url), { signal: AbortSignal.timeout(15000) });
         if (!response.ok) return undefined;
         const body = response.body.pipeThrough(new DecompressionStream('gzip'));
         return await new Response(body).arrayBuffer();
@@ -71,8 +71,8 @@ function warmDiskReads(disk, ranges, buffer) {
     }
 }
 
-async function mediaBuffer(entry) {
-    const response = await fetch(foundImage(entry).url);
+async function mediaBuffer(entry, resolve) {
+    const response = await fetch(foundImage(entry, resolve).url);
     if (!response.ok) throw new Error(`Could not load ${entry.name}.`);
     const buffer = await response.arrayBuffer();
     if (buffer.byteLength !== entry.size) throw new Error(`Incorrect image size for ${entry.name}.`);
@@ -121,8 +121,20 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     const controls = root.querySelectorAll('[data-runtime]');
     const status = root.querySelector('[role=status]');
     const disk = diskActivity(root);
+    const mediaCache = machineMediaCache(exhibit.id);
+    const resolveMedia = path => mediaCache.url(mediaUrl(path));
+    const hostedImage = entry => foundImage(entry, resolveMedia);
     const defaultMaster = !installer && entries.find(item => item.drive === 'hda');
     const checkpointKeyFor = master => `v86-session-0.5.494:${exhibit.id}:${master.sha256}:${exhibit.ram}:${exhibit.video}:${exhibit.cpuid ?? ''}`;
+    const generationKey = `checkpoint-generation:${exhibit.id}`;
+    const preferenceKey = `infinite-pc-save-states:${exhibit.id}`;
+    let saveStates = true;
+    let checkpointGeneration;
+    function statesEnabled() {
+        try { return localStorage.getItem(preferenceKey) !== 'off'; }
+        catch { return saveStates; }
+    }
+
     let emulator;
     let key;
     let persistentDisk;
@@ -143,6 +155,18 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     const update = enabled => controls.forEach(control => { control.disabled = !enabled; });
     const motion = scaleMouseMotion();
     const applyMonitorSettings = attachMonitorMenu(root, exhibit.id, {
+        mediaCache,
+        session: {
+            supported: Boolean(defaultMaster),
+            enabled: () => Boolean(defaultMaster) && statesEnabled(),
+            setEnabled(enabled) {
+                saveStates = enabled;
+                try { localStorage.setItem(preferenceKey, enabled ? 'on' : 'off'); }
+                catch { /* Keep the setting for the current page. */ }
+            },
+            hasStates: () => machineStates(exhibit.id),
+            clearStates: () => machineStates(exhibit.id, true),
+        },
         async capture() {
             const image = emulator?.screen_make_screenshot();
             if (!image?.src) throw new Error('The guest has no screen to capture yet.');
@@ -248,7 +272,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         try {
             if (wasRunning) await emulator.stop();
             let checkpoint;
-            if (suspend && sessionSettings) {
+            if (suspend && sessionSettings && statesEnabled()
+                && await diskStore(generationKey, 'readonly') === checkpointGeneration) {
                 text('Saving the running session…');
                 const floppy = drive => {
                     const bytes = emulator[`get_disk_${drive}`]();
@@ -270,7 +295,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 await diskStore(key, 'readwrite', persistentDisk.get_state());
             }
             if (savedKey && savedDrive) await diskStore(savedKey, 'readwrite', savedDrive.get_state());
-            if (sessionSettings) await diskStore(checkpointKey, 'readwrite', checkpoint);
+            if (sessionSettings) {
+                await diskStore(checkpointKey, 'readwrite', statesEnabled() ? checkpoint : undefined,
+                    generationKey, checkpointGeneration);
+            }
             returnToCatalog(root);
         } catch (error) {
             finishing = false;
@@ -359,7 +387,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             const master = !installer && entries.find(item =>
                 item.drive === 'hda' && (!selected.systemDisk || item.sha256 === selected.systemDisk));
             const baseDisk = master || installerBase || blank[selected.disk || exhibit.disk];
-            const hda = selected.hda?.size ? localImage(selected.hda, 'hda') : foundImage(baseDisk);
+            const hda = selected.hda?.size ? localImage(selected.hda, 'hda') : hostedImage(baseDisk);
             const shared = selected.savedHD ? workbench.savedHD : undefined;
             if (shared && !hda) throw new Error('Attach a primary hard disk to use Saved HD.');
             const hdb = foundImage(shared);
@@ -373,8 +401,14 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             try {
                 const saved = await restoreOverlay(key);
                 const sharedOverlay = await restoreOverlay(savedKey);
-                if (checkpointKey && !selected.fda?.size && !selected.cdrom?.size && selected.boot === 'auto') {
-                    checkpoint = await diskStore(checkpointKey, 'readonly').catch(() => undefined);
+                if (checkpointKey) {
+                    checkpointGeneration = await diskStore(generationKey, 'readonly').catch(() => undefined);
+                    if (!statesEnabled()) {
+                        await diskStore(checkpointKey, 'readwrite', undefined, generationKey, checkpointGeneration).catch(() => {});
+                    } else if (!selected.fda?.size && !selected.cdrom?.size && selected.boot === 'auto') {
+                        checkpoint = await diskStore(checkpointKey, 'readonly', undefined, generationKey, checkpointGeneration)
+                            .catch(() => undefined);
+                    }
                 }
                 sessionSettings = checkpointKey ? checkpoint?.settings
                     ?? { ram: selected.ram || String(exhibit.ram), boot: selected.boot } : undefined;
@@ -382,12 +416,13 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 const bootFloppy = attachInstallerMedia && entries.find(item => item.drive === 'fda');
                 const floppy = checkpoint ? checkpoint.fda && { buffer: checkpoint.fda.buffer }
                     : selected.fda?.size ? localImage(selected.fda, 'fda')
-                    : foundImage(selected.boot === 'hda' ? undefined : bootFloppy);
+                    : hostedImage(selected.boot === 'hda' ? undefined : bootFloppy);
                 const mountLibrary = master && (master.dosDevices || exhibit.id === 'freedos');
                 const bundledCD = mountLibrary && !selected.hda?.size && selected.boot !== 'cdrom'
                     ? libraryCD : attachInstallerMedia && entries.find(item => item.drive === 'cdrom');
-                const cd = checkpoint ? checkpoint.cd
-                    : selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : foundImage(bundledCD);
+                const savedCD = checkpoint?.cd;
+                const cd = checkpoint ? (savedCD?.url ? { ...savedCD, url: mediaCache.url(savedCD.url) } : savedCD)
+                    : selected.cdrom?.size ? localImage(selected.cdrom, 'cdrom') : hostedImage(bundledCD);
                 mountedCD = cd;
                 if (!floppy && !cd && !selected.hda?.size && !master && !saved) {
                     throw new Error('Choose a bootable floppy, CD or hard disk image first.');
@@ -399,11 +434,11 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 const ram = Number(sessionSettings?.ram || selected.ram || exhibit.ram);
                 const freshDefault = !saved && !checkpoint && !hdb && !floppy && !cd
                     && !selected.hda?.size && selected.boot === 'auto' && ram === exhibit.ram;
-                const stateBytes = freshDefault && readCompressedMedia(master?.startupState);
+                const stateBytes = freshDefault && readCompressedMedia(master?.startupState, resolveMedia);
                 const bootCache = !checkpoint && originDisk?.bootCache;
-                const signInBytes = bootCache?.includesSignIn && readCompressedMedia(bootCache.url);
+                const signInBytes = bootCache?.includesSignIn && readCompressedMedia(bootCache.url, resolveMedia);
                 const startupState = await stateBytes || undefined;
-                const bootBytes = signInBytes || (!startupState && bootCache && readCompressedMedia(bootCache.url));
+                const bootBytes = signInBytes || (!startupState && bootCache && readCompressedMedia(bootCache.url, resolveMedia));
                 emulator = new V86({
                     wasm_path: wasm,
                     bios: { url: '/runtime/seabios.bin' },
@@ -510,7 +545,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 releaseLocks();
                 if (powerButton) powerButton.disabled = false;
                 if (checkpoint) {
-                    await diskStore(checkpointKey, 'readwrite').catch(() => {});
+                    await diskStore(checkpointKey, 'readwrite', undefined, generationKey, checkpointGeneration).catch(() => {});
                     throw new Error('The saved session could not resume. Power on to start from the personal disk.');
                 }
                 throw error;
@@ -567,7 +602,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             const drive = action.dataset.drive;
             const command = action.dataset.action;
             if (command === 'library') {
-                await mount('cdrom', foundImage(libraryCD), libraryCD.name);
+                await mount('cdrom', hostedImage(libraryCD), libraryCD.name);
             } else if (command === 'save-shared') {
                 if (!savedDrive || !savedKey) throw new Error('Enable Saved HD before powering on this PC.');
                 await diskStore(savedKey, 'readwrite', savedDrive.get_state());
@@ -577,7 +612,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 await exportRemoteDisk(workbench.savedHD, savedDrive.get_state()[0], 'saved-hd.img');
             } else if (command === 'mount') {
                 const entry = entries[Number(action.dataset.index)];
-                const image = entry.drive === 'cdrom' ? foundImage(entry) : { buffer: await mediaBuffer(entry) };
+                const image = entry.drive === 'cdrom' ? hostedImage(entry) : { buffer: await mediaBuffer(entry, resolveMedia) };
                 await mount(entry.drive, image, entry.name);
             } else if (command === 'mount-software' || command === 'mount-software-next') {
                 await mountSoftwareDisk(action, entries, async (target, entry) => {
@@ -647,9 +682,9 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     });
 
     onCatalogReturn(root, () => Boolean(emulator), () => serial(() => finish(true)));
-    if (defaultMaster) {
+    if (defaultMaster && statesEnabled()) {
         diskStore(checkpointKeyFor(defaultMaster), 'readonly').then(checkpoint => {
-            if (!checkpoint || starting || emulator || closing) return;
+            if (!checkpoint || !statesEnabled() || starting || emulator || closing) return;
             form.requestSubmit();
         }).catch(() => {});
     }

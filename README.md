@@ -14,6 +14,8 @@ The bezel menu opens the catalog, display settings, fullscreen, and guest screen
 
 Prepared hard disks keep your changes in a personal copy in your browser. Returning Home suspends supported v86 guests. PCem saves disk changes and boots the guest again on return. A shared **Saved HD** is available on compatible machines. Network-enabled guests can talk to other exhibits open in the same browser profile.
 
+Open **Infinite PC → Settings → Session recovery** to turn automatic save and resume off for a machine or clear its existing save states. These controls preserve your personal hard disk and My Floppies. **Refresh media cache** gives the machine's media fresh download URLs for the next power-on. The browser manages expiration of the previous cached copies.
+
 ## Run locally
 
 Use Node.js 24 and Python 3.12 or later.

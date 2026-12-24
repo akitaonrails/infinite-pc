@@ -266,6 +266,15 @@ function monitor(exhibit, contents, power, hasSoftware) {
                     <option value="amber">Amber monochrome (Hercules-style)</option>
                     <option value="color">Original colors</option>
                 </select>` : ''}
+                <fieldset class="session-settings">
+                    <legend>Session recovery</legend>
+                    <label class="monitor-check"><input type="checkbox" name="saveStates" checked disabled> Save and resume running sessions</label>
+                    <div class="session-settings-actions">
+                        <button type="button" class="button small" data-monitor="clear-states" disabled>Clear save states</button>
+                        <button type="button" class="button small" data-monitor="refresh-cache">Refresh media cache</button>
+                    </div>
+                    <p aria-live="polite" data-recovery-status></p>
+                </fieldset>
                 <div class="monitor-settings-actions">
                     <button type="button" class="button" data-monitor="drawer" data-drawer="${exhibit.engine === 'pcem' ? 'pcem-tools' : 'boot-settings'}">${exhibit.engine === 'pcem' ? 'PCem tools…' : 'Boot options…'}</button>
                     <button class="button primary">Done</button>

@@ -1,6 +1,6 @@
 import { download } from './storage.js';
 
-export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAudio, applyMouseSpeed, disk, guestDocument }) {
+export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAudio, applyMouseSpeed, disk, guestDocument, session, mediaCache }) {
     const crt = root.querySelector('.crt');
     const scanlines = document.createElement('canvas');
     scanlines.className = 'crt-scanline-raster';
@@ -12,9 +12,20 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
     const trigger = menu.querySelector('summary');
     const settings = crt.querySelector('.monitor-settings');
     const { scaling, muted, mouseSpeed, diskSound, crtCurvature, crtScanlines, phosphor } = settings.querySelector('form').elements;
+    const saveStates = settings.querySelector('[name=saveStates]');
+    const clearStates = settings.querySelector('[data-monitor=clear-states]');
+    const recoveryStatus = settings.querySelector('[data-recovery-status]');
     const status = root.querySelector('[role=status]');
     const preferenceKey = 'infinite-pc-monitor';
     const phosphorKey = `${preferenceKey}-phosphor:${exhibitId}`;
+    saveStates.checked = session?.enabled() ?? false;
+    saveStates.disabled = !session?.supported;
+    const recoveryHint = session?.supported ? 'Save states capture the running session. Personal disks are saved separately.'
+        : 'Save states are unavailable for this machine or boot mode.';
+    async function refreshStateButton() {
+        clearStates.disabled = true;
+        if (session) clearStates.disabled = !await session.hasStates();
+    }
     try {
         const preferences = JSON.parse(localStorage.getItem(preferenceKey));
         scaling.value = ['sharp', 'integer', 'smooth'].includes(preferences?.scaling) ? preferences.scaling : 'auto';
@@ -47,6 +58,10 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
     applySettings();
 
     settings.addEventListener('change', event => {
+        if (event.target === saveStates) {
+            session.setEnabled(saveStates.checked);
+            return;
+        }
         applySettings();
         if (event.target === diskSound && diskSound.checked) disk.prepareSound();
         try {
@@ -83,6 +98,20 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
         try {
             if (command === 'settings') {
                 settings.showModal();
+                recoveryStatus.textContent = recoveryHint;
+                await refreshStateButton();
+            } else if (command === 'clear-states') {
+                if (!confirm('Clear all save states for this machine? Your personal disks and floppies will be kept.')) return;
+                clearStates.disabled = true;
+                try {
+                    await session.clearStates();
+                    recoveryStatus.textContent = 'Save states cleared. The next launch will start a fresh session.';
+                } finally {
+                    await refreshStateButton();
+                }
+            } else if (command === 'refresh-cache') {
+                mediaCache.refresh();
+                recoveryStatus.textContent = 'The next power-on will fetch fresh copies of this machine’s media.';
             } else if (command === 'drawer') {
                 if (settings.open) settings.close();
                 const drawer = document.getElementById(button.dataset.drawer);
@@ -109,7 +138,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
                 status.textContent = 'Screenshot copied.';
             }
         } catch (error) {
-            status.textContent = error.message;
+            (settings.open ? recoveryStatus : status).textContent = error.message;
         }
     });
 

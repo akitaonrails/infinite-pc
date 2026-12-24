@@ -4,7 +4,7 @@ import { attachMonitorMenu, diskActivity, fitDisplay, os2ShutdownScreen, returnT
 import { openPCemDisk } from './pcem-disk.js';
 import { mountSoftwareDisk } from './software.js';
 import { onCatalogReturn } from './workbench.js';
-import { mediaUrl } from './media-url.js';
+import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
 
 // The standalone PCem UI stays available. In an exhibit, its engine runs
@@ -16,6 +16,7 @@ export function attachPCem(root, exhibit, config, entries) {
     const status = root.querySelector('[role=status]');
     const controls = [...root.querySelectorAll('[data-runtime]')];
     const disk = diskActivity(root);
+    const mediaCache = machineMediaCache(exhibit.id);
     let frame;
     let pc;
     let personalDisk;
@@ -49,6 +50,7 @@ export function attachPCem(root, exhibit, config, entries) {
         applyAudio(muted) { pc?.emu.setMuted(muted); },
         applyMouseSpeed: motion.setSpeed,
         disk,
+        mediaCache,
         guestDocument: () => frame?.contentDocument,
     });
 
@@ -101,8 +103,14 @@ export function attachPCem(root, exhibit, config, entries) {
         disk.prepareSound();
         power.disabled = true;
         say('Starting virtual PC…');
+        const source = new URL(config.url, location.href);
+        for (const name of ['disk', 'fd', 'cd', 'system']) {
+            if (source.searchParams.has(name)) {
+                source.searchParams.set(name, mediaCache.url(source.searchParams.get(name)));
+            }
+        }
         try {
-            if (config.installed) personalDisk = await openPCemDisk(config.url, config.diskPath);
+            if (config.installed) personalDisk = await openPCemDisk(source.href, config.diskPath);
         } catch (error) {
             off(error.message);
             return;
@@ -110,7 +118,6 @@ export function attachPCem(root, exhibit, config, entries) {
         const session = document.createElement('iframe');
         session.title = 'Virtual PC screen';
         session.allow = 'cross-origin-isolated; fullscreen';
-        const source = new URL(config.url, location.href);
         if (personalDisk?.hasChanges) source.searchParams.set('autostart', '0');
         session.src = source.href;
         frame = session;
@@ -254,7 +261,7 @@ export function attachPCem(root, exhibit, config, entries) {
         const previous = name.textContent;
         try {
             if (entry && drive === 'cdrom') {
-                const token = emu.registerDiskUrl(new URL(mediaUrl(entry.url), location.href).href, entry.size);
+                const token = emu.registerDiskUrl(new URL(mediaCache.url(mediaUrl(entry.url)), location.href).href, entry.size);
                 try {
                     await emu.preloadDiskHeader(token);
                     ui.setCd(token);
@@ -268,7 +275,7 @@ export function attachPCem(root, exhibit, config, entries) {
             } else {
                 const slot = drive === 'fdb' ? 1 : 0;
                 if (entry) {
-                    const response = await fetch(mediaUrl(entry.url));
+                    const response = await fetch(mediaCache.url(mediaUrl(entry.url)));
                     if (!response.ok) throw new Error(`Disk image is unavailable (HTTP ${response.status}).`);
                     files = [new File([await response.blob()], entry.name + '.img')];
                 }

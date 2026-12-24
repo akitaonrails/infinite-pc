@@ -343,6 +343,10 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
 .monitor-settings label { display: block; font-size: .82rem; margin-bottom: 4px; }
 .monitor-settings select { width: 100%; margin-bottom: 12px; }
 .monitor-settings .monitor-check { display: flex; align-items: center; gap: 6px; }
+.session-settings { margin: 12px 0 0; padding: 8px; border: 1px solid #b6a88a; }
+.session-settings legend, .session-settings p { font-size: .78rem; }
+.session-settings-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.session-settings p { margin: 8px 0 0; }
 .monitor-settings-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 16px; }
 .machine-guide { width: min(820px, calc(100% - 32px)); }
 .machine-guide-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
