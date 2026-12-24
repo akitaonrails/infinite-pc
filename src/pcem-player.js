@@ -66,7 +66,6 @@ export function attachPCem(root, exhibit, config, entries) {
         pc = undefined;
         frame?.remove();
         frame = undefined;
-        root.style.removeProperty('--guest-aspect');
         setScanlineRaster(screen, 0, 0, 0);
         lamp.classList.remove('lit');
         power.disabled = false;
@@ -130,12 +129,10 @@ export function attachPCem(root, exhibit, config, entries) {
                     const [width, height] = canvas.style.aspectRatio.split('/').map(Number);
                     if (frame !== session || !width || !height) return;
                     const display = canvas.parentElement;
-                    const ratio = width / height;
-                    const aspect = String(ratio);
-                    // Intermediate BIOS timings can briefly report a very wide blank raster.
-                    if (ratio <= 2.4) root.style.setProperty('--guest-aspect', aspect);
-                    display.style.setProperty('--guest-aspect', aspect);
-                    const size = fitDisplay(width, height, display.clientWidth, display.clientHeight, true);
+                    // DOS-era text and low-resolution graphics filled a 4:3 CRT.
+                    const displayHeight = width <= 736 && canvas.height <= 400 ? width * 3 / 4 : height;
+                    display.style.setProperty('--pcem-display-aspect', String(width / displayHeight));
+                    const size = fitDisplay(width, displayHeight, display.clientWidth, display.clientHeight, true);
                     display.style.setProperty('--integer-width', `${size.width}px`);
                     const raster = canvas.getBoundingClientRect();
                     setScanlineRaster(screen, raster.width, raster.height, canvas.height);

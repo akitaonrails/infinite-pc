@@ -242,7 +242,6 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         if (display instanceof HTMLCanvasElement) {
             if (!display.width || !display.height) return;
             const height = hasLegacyPixelAspect(display) ? display.width * 3 / 4 : display.height;
-            root.style.setProperty('--guest-aspect', String(display.width / height));
             const integer = root.querySelector('.crt').dataset.scaling === 'integer';
             const size = fitDisplay(display.width, height, screen.clientWidth - edge, screen.clientHeight - edge, integer);
             display.style.transform = '';
@@ -254,13 +253,13 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         const width = display.offsetWidth;
         const height = display.offsetHeight;
         if (!width || !height) return;
-        root.style.setProperty('--guest-aspect', String(width / height));
-        const scale = Math.min((screen.clientWidth - edge) / width, (screen.clientHeight - edge) / height);
-        display.style.transform = `scale(${scale})`;
+        // VGA text filled a 4:3 monitor regardless of the DOM font's proportions.
+        const size = fitDisplay(4, 3, screen.clientWidth - edge, screen.clientHeight - edge, false);
+        display.style.transform = `scale(${size.width / width}, ${size.height / height})`;
         // In VGA text mode the renderer exposes character rows, not scanlines.
         const maxScanLine = emulator?.v86?.cpu?.devices?.vga?.max_scan_line;
         const characterHeight = maxScanLine === undefined ? 16 : (maxScanLine & 31) + 1;
-        setScanlineRaster(screen, width * scale, height * scale, display.childElementCount * characterHeight);
+        setScanlineRaster(screen, size.width, size.height, display.childElementCount * characterHeight);
     }
 
     const observer = new ResizeObserver(fit);
