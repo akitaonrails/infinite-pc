@@ -34,3 +34,7 @@ The hosted CD reader in `src/optical-reads.js` reuses cached blocks across adjac
 | DOS and early Windows | Preserve the period CD driver. Hosted ISO read-ahead can benefit these v86 guests without requiring Windows 9x drivers. |
 
 The pinned PCem port already reads up to 512 KiB per browser request and has a 64 MiB clean-block cache in `wasm/platform/wasm-diskio.c`. Its browser profile bridge exposes the optical channel and image. The port documents slower desktop performance with the opt-in CPU recompiler, so benchmark it on a particular guest before enabling it. [PCem disk I/O source](https://github.com/va3jfl/PCem-WebAssembly/blob/1a3c3de7/wasm/platform/wasm-diskio.c) · [PCem profile bridge](https://github.com/va3jfl/PCem-WebAssembly/blob/1a3c3de7/wasm/wasm-bridge.cpp#L435)
+
+## Windows 2000 cold boot
+
+The public exhibit failed to reach sign-in or the desktop within the 235-second browser audit. Serving that same released disk from a local HTTP server reached the desktop in 41.1 seconds and made 842 disk requests after loading the existing boot cache. A 29.6 MiB compressed startup snapshot captured from the same default disk reached the desktop in 4.2 seconds locally with zero disk range requests before the desktop. The snapshot candidate also passed the floppy, CD, and session-resume checks. It still needs timing on the production CDN. [Upstream v86 Windows 2000 profiles](https://github.com/copy/v86/blob/3d290f2/src/browser/main.js#L888)

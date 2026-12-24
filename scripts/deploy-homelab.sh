@@ -7,6 +7,8 @@ access_origin=${3:-}
 stack=/var/opt/docker/infinite-pc
 revision=$(git rev-parse --short HEAD)
 image="infinite-pc:$revision"
+netlify_origin=${INFINITE_PC_NETLIFY_ORIGIN:-}
+local_release=${INFINITE_PC_LOCAL_RELEASE:-}
 
 if [[ ! "$assets" =~ ^/[a-zA-Z0-9._/-]+$ ]]; then
     echo "Use an absolute server asset path without spaces." >&2
@@ -30,8 +32,28 @@ elif [[ "$assets" == */private ]]; then
     exit 1
 fi
 
-ssh "$host" "test -r '$assets/media/index.json' && test -r '$assets/runtime/seabios.bin' && mkdir -p '$stack'"
+if [[ -n "$netlify_origin" || -n "$local_release" ]]; then
+    [[ -n "$netlify_origin" && -n "$local_release" ]] || {
+        echo 'Set both INFINITE_PC_NETLIFY_ORIGIN and INFINITE_PC_LOCAL_RELEASE for a paired deployment.' >&2
+        exit 1
+    }
+    catalog=$(node scripts/check-catalog-parity.mjs "$local_release" "$netlify_origin")
+    read -r index digest <<< "$catalog"
+    [[ "$index" =~ ^index(-[a-z0-9-]+)?\.json$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
+    ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" +        "printf '%s\n' '$digest  $assets/media/$index' | sha256sum -c -"
+fi
+
+ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" "test -r '$assets/media/index.json' && test -r '$assets/runtime/seabios.bin' && mkdir -p '$stack'"
 docker build -t "$image" .
+if [[ -n "$netlify_origin" ]]; then
+    bundle_pattern='/assets/index-[a-zA-Z0-9_-]+\.js'
+    live_bundle=$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' "$netlify_origin" | grep -Eo "$bundle_pattern")
+    local_bundle=$(docker run --rm --entrypoint cat "$image" /usr/share/nginx/html/index.html | grep -Eo "$bundle_pattern")
+    [[ "$live_bundle" == "$local_bundle" ]] || {
+        echo 'Netlify is serving a different application bundle. Wait for the matching production deployment.' >&2
+        exit 1
+    }
+fi
 docker save "$image" | gzip | ssh "$host" 'gzip -d | docker load'
 scp -q compose.yaml "$host:$stack/compose.yaml"
 scp -q deploy/compose.tunnel.yaml "$host:$stack/compose.tunnel.yaml"

@@ -31,6 +31,8 @@ Rerun the command after a disconnect or restart. The local lock prevents simulta
 
 The archive contains private masters, installer images, and ROMs. Use a separate reviewed directory with `media/index.json`, `media/objects/`, and `runtime/` for each browser release. Include only files approved for the release audience. For a public release, include only media you can distribute publicly. A site login alone does not protect assets served by an open CDN.
 
+Keep the production homelab on the same reviewed release as Netlify. After Netlify is live, use the [paired deployment check](deployment.md) to validate the homelab mount before updating its container.
+
 ```sh
 scripts/upload-s3.sh release /path/to/reviewed-release 2026-12-24-demo
 ```

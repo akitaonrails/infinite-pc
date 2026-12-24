@@ -29,6 +29,7 @@ For emulator or media changes, run the [browser checks](docs/compatibility-audit
 - Keep changes focused. Verify generated code and external API assumptions against the pinned dependency. Preserve compatibility with existing guest images and browser saves.
 - Add a regression test when changing behavior. In the pull request, describe what you ran and identify paths you could only inspect.
 - Keep private hostnames, paths, credentials, ROMs, and proprietary installers out of commits. Review staged changes and scan them with `gitleaks git --staged --redact=100 --no-banner .`. Follow the [media and S3 release process](docs/netlify.md) for changes to the catalog or disk images.
+- For production, verify access to both targets before pushing. Promote the same revision and reviewed media release to Netlify and the homelab using the [paired deployment check](docs/deployment.md).
 
 ## Pull requests
 

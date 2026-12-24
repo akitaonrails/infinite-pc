@@ -44,7 +44,7 @@ test('Explicit media wins over bundled media and missing exhibits stay pending',
 });
 
 test('Windows exhibits offer the Visual Basic and Delphi versions assigned to their era', () => {
-    const releases = (id, year) => softwareFor({ id, family: 'Windows', year })
+    const releases = (id, year, family = 'Windows') => softwareFor({ id, family, year })
         .filter(item => item.source.startsWith('delphi/') || item.source.startsWith('microsoft-visual-bas/'))
         .map(item => item.source);
     assert.deepEqual(releases('win-30', 1990), ['microsoft-visual-bas/10']);
@@ -52,6 +52,7 @@ test('Windows exhibits offer the Visual Basic and Delphi versions assigned to th
     assert.deepEqual(releases('win95', 1995), ['microsoft-visual-bas/40', 'delphi/2x']);
     assert.deepEqual(releases('win98se', 1999), ['microsoft-visual-bas/60', 'delphi/6x']);
     assert.deepEqual(releases('winme', 2000), ['microsoft-visual-bas/60', 'delphi/6x']);
+    assert.deepEqual(releases('win2000', 2000, 'Windows NT'), ['microsoft-visual-bas/60', 'delphi/6x']);
 });
 
 test('DOS developer tools stay off the earliest PC DOS exhibit', () => {

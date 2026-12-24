@@ -1,0 +1,15 @@
+export const mediaIndexPaths = [
+    '/media/index-library-extensions-v1.json',
+    '/media/index-dos-terminate-v1.json',
+    '/media/index-os2-browser-v3.json',
+    '/media/index-os2-browser-v2.json',
+    '/media/index-windows-fast-v4.json',
+    '/media/index-windows-fast-v3.json',
+    '/media/index-windows-fast-v2.json',
+    '/media/index-windows-fast-v1.json',
+    '/media/index-windows-clean-v1.json',
+    '/media/index-win98-desktop-v1.json',
+    '/media/index-win98-clean-v1.json',
+    '/media/index-dos-office-v1.json',
+    '/media/index.json',
+];
