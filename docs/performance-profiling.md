@@ -2,6 +2,8 @@
 
 Profile the default installed or floppy-boot exhibit for each of the 29 systems in `src/catalog.json`, one at a time. Start with Netlify's reviewed catalog. Repeat outliers on a loopback server using the identical image and runtime to distinguish delivery latency from guest or emulator limits. Keep test writes in a fresh browser session.
 
+See the [December 24 Netlify baseline](research/netlify-guest-baseline.md) for per-exhibit results.
+
 ## Collect a baseline
 
 Use the dependencies from the [compatibility audit](compatibility-audit.md#reproduce). Record the app revision, effective media index hash, host processor, Chromium version, viewport, and site origin for each run. Profile mode uses one browser job and a clean context per exhibit.
@@ -12,7 +14,7 @@ AUDIT_PROFILE=1 AUDIT_OUTPUT=/tmp/infinite-pc-profile-default \
   node scripts/audit-catalog.mjs https://infinitepc.org
 ```
 
-Pass exhibit IDs after the URL for a subset or to resume a run. Set `AUDIT_COLD_BOOT=1` and a separate output directory to skip startup snapshots on selected guests. Use default and cold timings separately. Record power-to-emulator, power-to-first guest screen, and power-to-usable desktop or prompt. The runner also records boot-asset responses, byte ranges, guest raster, mount and eject results, and session behavior. Screen recognition samples periodically, so the timings are approximate. A timed-out boot gets an outlier entry with its last screen.
+Pass exhibit IDs after the URL for a subset or to resume a run. Set `AUDIT_COLD_BOOT=1` and a separate output directory to skip startup snapshots on selected guests. Use default and cold timings separately. Record power-to-emulator, power-to-first guest screen, and power-to-usable desktop or prompt. The runner also records boot-asset responses, byte ranges, guest raster, mount and eject results, and session behavior. `diskRangeWaitMs` sums each range request's wait for its first response byte. Overlapping requests can make this sum larger than the elapsed boot time. Screen recognition samples periodically, so the timings are approximate. A timed-out boot gets an outlier entry with its last screen.
 
 ## Inspect guests in order
 
@@ -29,5 +31,7 @@ Record **pass**, **fail**, **not supported**, or **not checked** for each manual
 ## Investigate outliers
 
 Repeat slow boots with the same image and settings. Compare CDN and local transfer, first boot and resume, and the stock guest driver against a single compatible change on a disposable disk. Start with media cache coverage, device fallback, and avoidable startup waits. Use vendor or emulator documentation when checking driver compatibility. Validate the winning change with a cold boot, guest disk reads and writes, driver checks, and any affected resume or network flow.
+
+Set `AUDIT_DISK_TRACE=1` in profile mode to record successful disk ranges by image filename. For a supported v86 guest, run `node scripts/capture-v86-state.mjs RELEASE TRACE.json GUEST INDEX.json` to capture a startup trace on loopback. Require `ready: true` before building a cache from the trace. Test on the public site with the same guest disk and a fresh browser context, then verify that the new index preserves the full software library.
 
 Keep the fastest stable era-correct profile as the default. Consider a higher clock only after those checks. On PCem, compare the configured CPU clocks and verify that the guest stays responsive on a representative host. Disclose the original and configured clocks in **Machine details** before release. The period-reference label on a v86 exhibit does not set an emulated clock.

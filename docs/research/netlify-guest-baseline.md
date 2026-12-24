@@ -41,3 +41,73 @@ Guest disk inspection found the quick-start file on 22 default FAT images. All s
 ## GEM startup cache
 
 The `index-guest-performance-v1.json` release adds a 329 KiB compressed cache of startup disk sectors for Digital Research GEM. With this cache, the candidate reached the desktop in 9.7 seconds using one disk range request. The baseline took 51.5 seconds and 72 requests. The candidate passed floppy, CD, and session resume checks. The disk image, emulator settings, and software library match the baseline.
+
+The deployed Netlify build reached GEM in 10.7 seconds with one range request. Windows 2000 reached the desktop in 8.1 seconds from its snapshot. Both passed floppy, CD, and resume checks. Strix Halo served the same frontend bundle and media index. The public Software Library showed expected titles on seven exhibits, and Windows 2000 mounted SQL Server 2000 Personal Edition and Sun Java 2 SDK 1.3.1.
+
+## Second performance release
+
+The `index-guest-performance-v2.json` release adds verified startup caches for NT 4.0 (9.6 MiB compressed) and Red Hat 4.2 (7.2 MiB compressed). With the caches, the public-site candidates reached their desktops in 19.2 and 88.0 seconds, with two and 47 disk range requests respectively. Both passed floppy, CD, and resume checks. The Mandrake cache candidate reached KDM and then timed out opening KDE after 183 range reads.
+
+The release also adds corrected MS-DOS 3.30 and 6.22 masters with `SET BLASTER=A220 I5 D1 H5 P330 T6` and corresponding quick-start lines. Select the previous master to open an existing personal disk session. Both corrected disks reached their DOS guides and passed floppy, CD, and resume checks on loopback.
+
+## Loopback follow-up
+
+The same installed disks and emulator profiles reached the desktop on a local Docker server. Each guest passed the removable-media controls and saved or resumed its session.
+
+| Exhibit | Usable in | Disk requests | Network evidence |
+| --- | ---: | ---: | --- |
+| Windows NT 4.0 | 19.0 s | 190 | DHCP acknowledgment |
+| IBM OS/2 Warp 3 | 32.7 s | 96 | No frames observed |
+| IBM OS/2 Warp 4 | 64.4 s | 164 | DHCP acknowledgment |
+| Red Hat Linux 4.2 | 56.9 s | 324 | DHCP acknowledgment |
+| Linux-Mandrake 6.1 | 38.8 s | 563 | DHCP acknowledgment |
+| Sun Solaris 2.6 | 184.9 s | 196 | DHCP acknowledgment |
+
+The public run timed out for these exhibits. The local comparison measures the effect of serving the same assets without the remote round trips before changing the CPU, drivers, or guest disks.
+
+Solaris still took over three minutes locally. It signed in at the console and saved its personal disk. The default master disables CDE during boot. A usable public CDE session remains unverified.
+
+## Guest configuration findings
+
+- Read back the Red Hat, Mandrake, and Windows 2000 quick-start files from the published default images. Their longest lines are 63, 63, and 65 characters respectively.
+- Verified CD-ROM, mouse, and mTCP startup settings on MS-DOS 3.30, MS-DOS 6.22, and FreeDOS. The first two published DOS images lacked the `BLASTER` variable and the corresponding line in the guide. FreeDOS already initializes its Sound Blaster settings.
+- Verified `IBMIDECD.FLT`, the CD-ROM device manager, and the mouse drivers on Warp 3 and Warp 4. Warp 4 also has the Realtek `PCIND.OS2` driver and starts DHCP. The local test saw its DHCP acknowledgment.
+- The three earliest DOS exhibits issue no hard disk range requests during startup. Their existing PCem firmware and floppy path are the next places to investigate. The first 4 MiB OS/2 Debugger comparison ended with an ambiguous screen match, so the deployed 8 MiB preset remains the measured reference.
+
+## Guest checks by exhibit
+
+The source column identifies where the usable-screen check ran. The graphics column records the browser's native guest raster. Floppy and CD checks cover mount and eject. Guide checks record files found on the default disc or observed on screen.
+
+| Exhibit | Source | Guest raster | Floppy / CD | Session | Quick-start guide | Browser LAN |
+| --- | --- | --- | --- | --- | --- | --- |
+| IBM PC DOS 1.00 | Netlify | 720 × 350 | pass / n/a | floppy-only | Startup banner and README | No frames observed |
+| IBM PC DOS 2.00 | Netlify | 656 × 208 | pass / n/a | floppy-only | Startup banner and README | No frames observed |
+| Multitasking MS-DOS 4.0 Beta | Netlify | 656 × 208 | pass / n/a | floppy-only | Startup banner and README | No frames observed |
+| Digital Research GEM | Netlify retest | 640 × 200 | pass / pass | resumed | README found | No frames observed |
+| Windows 1.01 | Netlify | 640 × 350 | pass / pass | floppy-only | README found | No frames observed |
+| Windows 2.03 | Netlify | 640 × 480 | pass / pass | resumed | README found | No frames observed |
+| MS-DOS 3.30 | Netlify | Text | pass / pass | resumed | Startup banner and README | DHCP ACK |
+| IBM OS/2 1.0 Debugger | Netlify | 640 × 349 | pass / n/a | floppy-only | README found | No frames observed |
+| Windows 3.0 | Netlify | 640 × 480 | pass / pass | resumed | README found | No frames observed |
+| IBM OS/2 1.30 | Netlify | 640 × 480 | pass / n/a | disk save | README found | No frames observed |
+| Windows 3.1 | Netlify | 1024 × 768 | pass / pass | resumed | README found | No frames observed |
+| GeoWorks Ensemble 2.0 | Netlify | 640 × 480 | pass / pass | resumed | README found | No frames observed |
+| 386BSD 1.0 | Netlify | Text | pass / pass | resumed | Guest inspection pending | No frames observed |
+| Windows NT 3.1 | Netlify | 640 × 480 | pass / pass | resumed | README found | No frames observed |
+| MS-DOS 6.22 | Netlify | Text | pass / pass | resumed | Startup banner and README | No frames observed |
+| Windows Chicago Build 58s | Netlify | 640 × 480 | pass / pass | disk save | README found | No frames observed |
+| IBM OS/2 Warp 3 | Loopback | 640 × 480 | pass / pass | disk save | README found | No frames observed |
+| Windows 95 | Netlify | 1024 × 768 | pass / pass | resumed | README found | DHCP ACK |
+| IBM OS/2 Warp 4 | Loopback | 640 × 480 | pass / pass | disk save | README found | DHCP ACK |
+| Windows NT 4.0 | Loopback | 1024 × 768 | pass / pass | resumed | README found | DHCP ACK |
+| Red Hat Linux 4.2 | Loopback | 640 × 480 | pass / pass | resumed | README verified from disk | DHCP ACK |
+| Sun Solaris 2.6 | Loopback | 720 × 400 | pass / pass | disk save | Guest inspection pending | DHCP ACK |
+| Linux-Mandrake 6.1 | Loopback | 640 × 480 | pass / pass | resumed | README verified from disk | DHCP ACK |
+| Windows 98 Second Edition | Netlify | 640 × 480 | pass / pass | resumed | README found | DHCP ACK |
+| Windows Millennium Edition | Netlify | Pending | not run / not run | not run | README found | DHCP ACK |
+| Windows 2000 Professional | Netlify retest | 1024 × 768 | pass / pass | resumed | README verified from disk | 7 frames |
+| FreeBSD 3.5.1 | Netlify | Pending | not run / not run | not run | Guest inspection pending | No frames observed |
+| NetBSD 4.0.1 | Netlify | Pending | not run / not run | not run | Guest inspection pending | No frames observed |
+| FreeDOS 1.4 | Netlify | Text | pass / pass | resumed | Startup banner and README | DHCP ACK |
+
+No frames observed means the passive startup test saw no traffic. It leaves network capability open. The [private compatibility audit](../compatibility-audit.md) records targeted guest network and removable-media checks. The profiling checklist covers the remaining driver, graphical mode, and guest-side checks.

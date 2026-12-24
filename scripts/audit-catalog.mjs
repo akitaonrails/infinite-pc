@@ -179,15 +179,18 @@ async function boot(browser, exhibit) {
     const path = `/${year}/${id}`;
     const image = resolve(reportDir, id + '.png');
     const result = { id, boot: 'fail', signIn: 'n/a', floppy: 'not run', cd: 'not run', persistence: 'not run', errors };
+    const diskTrace = profileRun && process.env.AUDIT_DISK_TRACE === '1';
     const metrics = {
         bootMode: coldBoot ? 'cold' : 'default',
         diskRanges: 0,
         diskRangeBytes: 0,
         diskRangeFailures: 0,
+        diskRangeWaitMs: 0,
         startupAssets: [],
     };
     if (profileRun) {
         result.profile = metrics;
+        if (diskTrace) metrics.diskReadTrace = Object.create(null);
         await page.addInitScript(() => {
             const channel = new BroadcastChannel('pcem-web.lan.v1');
             const traffic = { ethernetFrames: 0, dhcpAcknowledgements: 0 };
@@ -218,6 +221,17 @@ async function boot(browser, exhibit) {
         else {
             metrics.diskRanges++;
             metrics.diskRangeBytes += Number(response.headers()['content-length']) || 0;
+            if (diskTrace) {
+                const range = response.headers()['content-range']?.match(/^bytes (\d+)-(\d+)\//);
+                if (range) {
+                    const image = path.split('/').at(-1);
+                    (metrics.diskReadTrace[image] ??= []).push([Number(range[1]), Number(range[2]) - Number(range[1]) + 1]);
+                }
+            }
+            const { requestStart, responseStart } = response.request().timing();
+            if (requestStart >= 0 && responseStart >= requestStart) {
+                metrics.diskRangeWaitMs += Math.round(responseStart - requestStart);
+            }
         }
     });
     let step = 'boot';
@@ -254,7 +268,10 @@ async function boot(browser, exhibit) {
             await page.locator('[data-monitor="keys"]').evaluate(button => button.click());
             await page.waitForTimeout(1500);
             await keyboard(page, keys, id === 'winnt-31' ? [['infinitepc'], 'Enter'] : ['Enter']);
-            await waitScreen(page, target, pcem, image, /Program Manager|My Computer|Recycle Bin|Welcome to Windows NT|Getting Started/i, 45000);
+            const desktopLimit = profileRun && id === 'winnt-40'
+                ? Math.max(45000, Math.min(bootLimit, 120000))
+                : 45000;
+            await waitScreen(page, target, pcem, image, /Program Manager|My Computer|Recycle Bin|Welcome to Windows NT|Getting Started/i, desktopLimit);
             result.signIn = 'pass';
         } else if (shells[id]) {
             step = 'signIn';
@@ -279,7 +296,7 @@ async function boot(browser, exhibit) {
             }
             await waitScreen(page, target, pcem, image, desktop, 65000);
             result.signIn = 'pass';
-        } else if (id === 'win95' && /Network Password/i.test(bootScreen)) {
+        } else if (['win95', 'win98se'].includes(id) && /Network Password/i.test(bootScreen)) {
             step = 'signIn';
             await keyboard(page, keys, ['Escape']);
             await waitScreen(page, target, pcem, image, /Recycle Bin|[MZ]y Computer|Neighborhood|My Briefcase/i, 40000);

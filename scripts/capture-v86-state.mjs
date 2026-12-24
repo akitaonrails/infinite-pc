@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Capture a verified Windows desktop or sign-in screen on a loopback server.
+// Capture a verified guest desktop, sign-in screen, or startup disk trace on loopback.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { createReadStream, createWriteStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -35,9 +35,16 @@ const ready = {
     win98se: desktop,
     winme: desktop,
     win2000: /Log On|Logon Information|Ctrl.{0,6}Alt.{0,6}Del|My Documents|Recycle Bin/i,
+    'redhat-42': /login:|Login name/i,
+    'mandrake-61': /K Desktop Environment|Login.*Password/is,
+    'freebsd-351': /login:/i,
+    'netbsd-401': /login:/i,
+    freedos: /C:\\>/i,
 }[id];
+const traceConsole = ['redhat-42', 'mandrake-61', 'freebsd-351', 'netbsd-401', 'freedos'].includes(id);
 const promptCrop = { 'winnt-31': '54%x29%+0+100', win95: '55%x27%+0+160' }[id];
 if (exhibit?.engine !== 'v86' || !master || !ready) throw new Error(`No supported installed disk for ${id}.`);
+if (traceConsole && !trace) throw new Error(`Pass a JSON output path for ${id}.`);
 if (traceSignIn && (!trace || id !== 'winnt-31' || !master.startupState)) {
     throw new Error('The sign-in trace requires a Windows NT 3.1 startup snapshot and a JSON output path.');
 }
@@ -131,21 +138,26 @@ try {
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     const canvas = page.locator('#crt canvas');
     let submitted = false;
-    for (let attempt = 0; attempt < (trace && !traceDesktop ? 25 : 65); attempt++) {
+    const attempts = trace && !traceDesktop && !traceConsole ? 25 : 65;
+    for (let attempt = 0; attempt < attempts; attempt++) {
         await new Promise(resolve => setTimeout(resolve, 1500));
-        if (!await canvas.isVisible()) {
+        let stdout;
+        let image;
+        if (await canvas.isVisible()) {
+            const data = await canvas.evaluate(element => element.toDataURL().split(',')[1]);
+            image = Buffer.from(data, 'base64');
+            stdout = recognize(image, '11');
+        } else {
             const text = await page.locator('#crt > div').innerText();
             if (/not properly shut down|run ScanDisk|Checking disks for errors/i.test(text)) {
                 throw new Error(`${id} presents a disk check during startup.`);
             }
-            continue;
+            if (!trace || !traceConsole) continue;
+            stdout = text;
         }
-        const data = await canvas.evaluate(element => element.toDataURL().split(',')[1]);
-        const image = Buffer.from(data, 'base64');
-        let stdout = recognize(image, '11');
         const cropArea = submitted && traceSignIn ? '88%x22%+0+48' : promptCrop;
         const match = submitted && traceSignIn ? /Program Manager/i : ready;
-        if (cropArea && !match.test(stdout)) {
+        if (image && cropArea && !match.test(stdout)) {
             const { stdout: crop, error } = spawnSync('magick', [
                 'png:-', '-gravity', 'north', '-crop', cropArea, '+repage', '-filter', 'point', '-resize', '200%', 'png:-',
             ], { input: image });
