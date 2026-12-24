@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readDiskImage, readDiskRange } from '../src/disk-reads.js';
+import { cacheHostedReads, readDiskImage, readDiskRange } from '../src/disk-reads.js';
 
 const url = 'https://media.example/disk.img?pc-media=refreshed';
 
@@ -46,4 +46,37 @@ test('An oversized chunked disk response is cancelled at the declared image size
     t.mock.method(globalThis, 'fetch', async () => new Response(body));
     await assert.rejects(readDiskImage(url, { name: 'Floppy', size: 2 }), /Incorrect image size/);
     assert.equal(cancelled, true);
+});
+
+test('An unaligned hard disk batches reads, clips the last block and preserves concurrent guest writes', async t => {
+    const boundary = 128 * 1024;
+    const size = boundary + 512;
+    const marks = new Map();
+    const offsets = [];
+    const fetchDisk = t.mock.method(globalThis, 'fetch', async (_url, { headers }) => {
+        offsets.push(headers.Range);
+        const [, start, end] = /^bytes=(\d+)-(\d+)$/.exec(headers.Range);
+        return new Response(new Uint8Array(Number(end) - Number(start) + 1).fill(4), { status: 206 });
+    });
+    const buffer = {
+        filename: url,
+        byteLength: size,
+        get() { assert.fail('Expected a batched hard disk read'); },
+        get_from_cache() { return undefined; },
+        handle_read(offset, length, data) {
+            assert.equal(length, data.length);
+            for (const [position, value] of marks) data[position - offset] = value;
+        },
+    };
+    cacheHostedReads(buffer, { url, size, async: true }, true);
+    const pending = new Promise(resolve => buffer.get(boundary - 256, 768, resolve));
+    marks.set(boundary, 9);
+    const bytes = await pending;
+    assert.deepEqual([bytes[0], bytes[256], bytes[767]], [4, 9, 4]);
+    assert.deepEqual(offsets, [`bytes=0-${boundary - 1}`, `bytes=${boundary}-${size - 1}`]);
+
+    marks.clear();
+    const clean = await new Promise(resolve => buffer.get(boundary, 512, resolve));
+    assert.equal(clean[0], 4);
+    assert.equal(fetchDisk.mock.calls.length, 2);
 });

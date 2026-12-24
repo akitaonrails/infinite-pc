@@ -5,7 +5,7 @@ import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk, machineStates } from './storage.js';
 import { transferFiles, transferFloppy } from './floppy.js';
 import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
-import { readDiskImage, readDiskRange } from './disk-reads.js';
+import { cacheHostedReads, readDiskImage, readDiskRange } from './disk-reads.js';
 import { cacheHostedCd } from './optical-reads.js';
 import { connectBrowserLan } from './network.js';
 import { attachMonitorMenu, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
@@ -58,7 +58,7 @@ async function readCompressedMedia(url, resolve, timeout = 15000) {
 }
 
 function warmDiskReads(disk, ranges, buffer) {
-    if (!buffer || !disk?.cache_reads || !disk.handle_read || !Array.isArray(ranges)) return;
+    if (!buffer || typeof disk?.cache_reads !== 'boolean' || !disk.handle_read || !Array.isArray(ranges)) return;
     let size = 0;
     for (const [start, length] of ranges) {
         if (!Number.isSafeInteger(start) || !Number.isSafeInteger(length) || start < 0 || length <= 0
@@ -66,11 +66,17 @@ function warmDiskReads(disk, ranges, buffer) {
         size += length;
     }
     if (size !== buffer.byteLength) return;
-    let offset = 0;
-    for (const [start, length] of ranges) {
-        // v86 merges existing guest writes while populating its clean read cache.
-        disk.handle_read(start, length, new Uint8Array(buffer, offset, length));
-        offset += length;
+    const previous = disk.cache_reads;
+    disk.cache_reads = true;
+    try {
+        let offset = 0;
+        for (const [start, length] of ranges) {
+            // v86 merges guest writes while populating its clean read cache.
+            disk.handle_read(start, length, new Uint8Array(buffer, offset, length));
+            offset += length;
+        }
+    } finally {
+        disk.cache_reads = previous;
     }
 }
 
@@ -474,6 +480,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     });
                 });
                 persistentDisk = ideDisk(emulator);
+                if (!hda?.fixed_chunk_size) cacheHostedReads(persistentDisk, hda, true);
                 emulator.add_listener('screen-set-size', fit);
                 applyMonitorSettings();
                 if (saved?.[0]?.length && persistentDisk?.set_state) persistentDisk.set_state(saved);

@@ -47,3 +47,63 @@ export async function readDiskRange(url, start, end) {
     }
     return readExactBytes(response, end - start, 'The disk range has an incorrect length.');
 }
+
+const blockSize = 128 * 1024;
+const cachedBlocks = 64;
+
+export function cacheHostedReads(buffer, image, mergeWrites = false) {
+    if (!image?.async || !image.url || !Number.isSafeInteger(image.size) || image.size <= 0
+        || buffer?.filename !== image.url || buffer.byteLength !== image.size || typeof buffer.get !== 'function') return;
+    if (mergeWrites && (typeof buffer.get_from_cache !== 'function' || typeof buffer.handle_read !== 'function')) return;
+
+    const blocks = new Map();
+    const readOriginal = buffer.get.bind(buffer);
+    function getBlock(start) {
+        let block = blocks.get(start);
+        if (block) blocks.delete(start);
+        else {
+            block = readDiskRange(image.url, start, Math.min(start + blockSize, image.size));
+            block.catch(() => {
+                if (blocks.get(start) === block) blocks.delete(start);
+            });
+        }
+        blocks.set(start, block);
+        if (blocks.size > cachedBlocks) blocks.delete(blocks.keys().next().value);
+        return block;
+    }
+
+    async function read(offset, length, signal) {
+        const result = new Uint8Array(length);
+        for (let written = 0; written < length;) {
+            signal?.throwIfAborted();
+            const position = offset + written;
+            const start = position - position % blockSize;
+            const block = await getBlock(start);
+            const from = position - start;
+            const count = Math.min(length - written, block.length - from);
+            result.set(block.subarray(from, from + count), written);
+            written += count;
+        }
+        return result;
+    }
+
+    buffer.get = (offset, length, done, options) => {
+        const signal = options?.signal;
+        if (signal?.aborted) return;
+        if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length)
+            || length <= 0 || length > blockSize || offset + length > image.size
+            || (mergeWrites && (offset % 256 || length % 256))) {
+            return readOriginal(offset, length, done, options);
+        }
+        const existing = mergeWrites && buffer.get_from_cache(offset, length);
+        if (existing) return done(existing);
+        read(offset, length, signal).then(bytes => {
+            if (signal?.aborted) return;
+            // Reapply writes after the fetch so writes made while it was in flight also win.
+            if (mergeWrites) buffer.handle_read(offset, length, bytes);
+            done(bytes);
+        }, () => {
+            if (!signal?.aborted) readOriginal(offset, length, done, options);
+        });
+    };
+}

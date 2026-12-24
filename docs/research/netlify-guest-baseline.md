@@ -1,8 +1,10 @@
-# Netlify guest startup baseline
+# Guest startup and compatibility report
 
 Measured on December 24, 2026 with Chromium 159 on an AMD Ryzen 9 7950X3D. Each exhibit used a fresh browser context and the public default disk or startup state. The software-only index update from app revision `2a5931a` to `ca1d0c5` preserved all guest masters, startup snapshots, and emulator profiles. The [profiling method](../performance-profiling.md) explains the checks and limitations.
 
-Twenty exhibits reached a desktop, command prompt, or Program Selector. NT 4.0 accepted sign-in but timed out waiting for the full desktop. Eight others reached firmware or the guest kernel but did not reach a usable screen under the first-pass limit. The main boot limit was 90 seconds. The IBM OS/2 Debugger rerun used 180 seconds.
+All 29 exhibits reached a usable guest screen across the Netlify and loopback runs. Twenty completed startup on Netlify in the baseline. The remaining nine completed startup with the same assets served over loopback.
+
+NT 4.0 accepted sign-in and timed out waiting for the full desktop. The main boot limit was 90 seconds. The IBM OS/2 Debugger rerun used 180 seconds.
 
 | Exhibit | Usable in | Disk requests | Last milestone if startup timed out |
 | --- | ---: | ---: | --- |
@@ -48,7 +50,15 @@ The deployed Netlify build reached GEM in 10.7 seconds with one range request. W
 
 The `index-guest-performance-v2.json` release adds verified startup caches for NT 4.0 (9.6 MiB compressed) and Red Hat 4.2 (7.2 MiB compressed). With the caches, the public-site candidates reached their desktops in 19.2 and 88.0 seconds, with two and 47 disk range requests respectively. Both passed floppy, CD, and resume checks. The Mandrake cache candidate reached KDM and then timed out opening KDE after 183 range reads.
 
+The deployed Netlify build reached NT 4.0 in 24.2 seconds and Red Hat in 90.6 seconds. Both passed the media and resume checks. This version used four disk range requests for NT 4.0 and 46 for Red Hat.
+
 The release also adds corrected MS-DOS 3.30 and 6.22 masters with `SET BLASTER=A220 I5 D1 H5 P330 T6` and corresponding quick-start lines. Select the previous master to open an existing personal disk session. Both corrected disks reached their DOS guides and passed floppy, CD, and resume checks on loopback.
+
+## NetBSD and FreeDOS
+
+NetBSD's disk length is a multiple of 512 bytes. It falls between v86's larger fixed read boundaries. The new reader requests 128 KiB spans, clips the last span to the disk boundary, and reapplies guest writes after reading. The unit test covers a write made during a fetch and checks that both reads stop at the disk's final byte.
+
+The `index-guest-performance-v3.json` candidates reached the NetBSD console in 56.7 seconds with 26 range requests and the FreeDOS prompt in 11.0 seconds with one request. The baseline NetBSD loopback recorded 4,215 requests through sign-in. FreeDOS took 46.2 seconds on Netlify. Both candidates passed floppy, CD, and resume checks and received DHCP acknowledgments.
 
 ## Loopback follow-up
 
@@ -62,6 +72,9 @@ The same installed disks and emulator profiles reached the desktop on a local Do
 | Red Hat Linux 4.2 | 56.9 s | 324 | DHCP acknowledgment |
 | Linux-Mandrake 6.1 | 38.8 s | 563 | DHCP acknowledgment |
 | Sun Solaris 2.6 | 184.9 s | 196 | DHCP acknowledgment |
+| Windows Millennium Edition | 30.6 s | 206 | DHCP acknowledgment |
+| FreeBSD 3.5.1 | 60.2 s | 337 | DHCP acknowledgment |
+| NetBSD 4.0.1 | 46.0 s | 4,215 | DHCP acknowledgment |
 
 The public run timed out for these exhibits. The local comparison measures the effect of serving the same assets without the remote round trips before changing the CPU, drivers, or guest disks.
 
@@ -99,15 +112,15 @@ The source column identifies where the usable-screen check ran. The graphics col
 | IBM OS/2 Warp 3 | Loopback | 640 × 480 | pass / pass | disk save | README found | No frames observed |
 | Windows 95 | Netlify | 1024 × 768 | pass / pass | resumed | README found | DHCP ACK |
 | IBM OS/2 Warp 4 | Loopback | 640 × 480 | pass / pass | disk save | README found | DHCP ACK |
-| Windows NT 4.0 | Loopback | 1024 × 768 | pass / pass | resumed | README found | DHCP ACK |
-| Red Hat Linux 4.2 | Loopback | 640 × 480 | pass / pass | resumed | README verified from disk | DHCP ACK |
+| Windows NT 4.0 | Netlify retest | 1024 × 768 | pass / pass | resumed | README found | DHCP ACK |
+| Red Hat Linux 4.2 | Netlify retest | 640 × 480 | pass / pass | resumed | README verified from disk | DHCP ACK |
 | Sun Solaris 2.6 | Loopback | 720 × 400 | pass / pass | disk save | Guest inspection pending | DHCP ACK |
 | Linux-Mandrake 6.1 | Loopback | 640 × 480 | pass / pass | resumed | README verified from disk | DHCP ACK |
 | Windows 98 Second Edition | Netlify | 640 × 480 | pass / pass | resumed | README found | DHCP ACK |
-| Windows Millennium Edition | Netlify | Pending | not run / not run | not run | README found | DHCP ACK |
+| Windows Millennium Edition | Loopback | 1024 × 768 | pass / pass | disk save | README found | DHCP ACK |
 | Windows 2000 Professional | Netlify retest | 1024 × 768 | pass / pass | resumed | README verified from disk | 7 frames |
-| FreeBSD 3.5.1 | Netlify | Pending | not run / not run | not run | Guest inspection pending | No frames observed |
-| NetBSD 4.0.1 | Netlify | Pending | not run / not run | not run | Guest inspection pending | No frames observed |
-| FreeDOS 1.4 | Netlify | Text | pass / pass | resumed | Startup banner and README | DHCP ACK |
+| FreeBSD 3.5.1 | Loopback | Text | pass / pass | resumed | Guest inspection pending | DHCP ACK |
+| NetBSD 4.0.1 | Loopback | Text | pass / pass | resumed | Guest inspection pending | DHCP ACK |
+| FreeDOS 1.4 | Loopback | Text | pass / pass | resumed | Startup banner and README | DHCP ACK |
 
 No frames observed means the passive startup test saw no traffic. It leaves network capability open. The [private compatibility audit](../compatibility-audit.md) records targeted guest network and removable-media checks. The profiling checklist covers the remaining driver, graphical mode, and guest-side checks.
