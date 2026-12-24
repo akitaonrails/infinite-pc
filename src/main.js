@@ -104,8 +104,7 @@ function exhibitCard(exhibit, previews) {
 
 function home(previews) {
     layout(`<section id="catalog" class="catalog">
-        <div class="catalog-heading"><h1>Operating systems</h1>
-            <p>Start a PC and explore DOS, Windows, OS/2, Linux, and Unix.</p></div>
+        <h1 class="sr-only">Operating systems</h1>
         <div class="toolbar"><div class="tabs" aria-label="Filter by era">
             <button type="button" class="button" aria-pressed="true" data-era="all">All eras</button>
             ${periods.map(era => `<button type="button" class="button" aria-pressed="false" data-era="${era.id}">${era.label}</button>`).join('')}

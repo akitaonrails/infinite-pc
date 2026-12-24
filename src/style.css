@@ -132,10 +132,7 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
     box-shadow: inset 2px 2px 2px #fff8e6, inset -3px -3px 3px #8b7c5f78,
         0 5px 0 -1px #a19577, 0 16px 25px -14px #44361891;
 }
-.catalog { padding-top: clamp(20px, 4vw, 46px); }
-.catalog-heading { margin-bottom: 22px; }
-.catalog-heading h1 { font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.06em; margin-bottom: 5px; }
-.catalog-heading p { color: var(--muted); margin: 0; }
+.catalog { padding-top: 16px; }
 .catalog .grid { gap: clamp(15px, 2.8vw, 36px); }
 .catalog .card { display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; background: none; border: 0; padding: 0; box-shadow: none; }
 .catalog-crt.crt {
