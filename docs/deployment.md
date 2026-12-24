@@ -4,9 +4,9 @@ The site runs as one Compose project named `infinite-pc`. Nginx serves the front
 
 Deploy production changes to both Netlify and the Docker homelab. Push `main` and verify the Netlify production site first. Then run the Docker deployment below for the Docker host and verify it against its own media and runtime storage.
 
-## the Docker host deployment
+## Deploy to your Docker host
 
-Prepare the collection under `/mnt/infinite-pc-storage/infinite-pc/web` on the workstation using [the media runbook](media.md). the Docker host reads it via `/var/mnt/infinite-pc-storage`. Deploy a committed revision using:
+Prepare the collection under `/mnt/infinite-pc-storage/infinite-pc/web` on the workstation using [the media runbook](media.md). Use your own SSH alias and mounted asset path in place of the examples below. The Docker host reads it via `/var/mnt/infinite-pc-storage`. Deploy a committed revision using:
 
 ```sh
 scripts/deploy-homelab.sh admin@docker-host.example /var/mnt/infinite-pc-storage/infinite-pc/web/public

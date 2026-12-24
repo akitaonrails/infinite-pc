@@ -13,3 +13,6 @@ public/media/
 *.zip
 *.7z
 *.pyc
+.env.*
+.aws/
+tunnel/

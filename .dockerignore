@@ -5,3 +5,7 @@ dist
 .stitch
 public/media
 public/runtime
+.env
+.env.*
+.aws/
+tunnel/

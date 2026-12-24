@@ -6,7 +6,7 @@ The Hugo site in `~/Projects/akitaonrails-hugo` uses a Git-connected Netlify sit
 
 Keep `infinitepc` in `us-east-2` with S3 Block Public Access enabled. In AWS IAM, open **Users → YOUR_IAM_USER → Permissions → Add permissions → Create inline policy**. Paste [the scoped policy](../deploy/infinitepc-s3-iam.json) into the JSON tab and save it as `InfinitePCStorage`. Use the existing AWS credentials in the workspace or set `AWS_PROFILE` to the intended profile. [AWS IAM instructions](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_manage-attach-detach.html)
 
-Use the AWS CLI and rclone. From the repository run:
+Use the AWS CLI and rclone. Set `INFINITE_PC_NAS` to the local NAS project root. Set `INFINITE_PC_BUCKET` and `INFINITE_PC_REGION` if your bucket differs from the examples below. Keep the real NAS path, SSH host, tunnel credentials, and any deployment environment files in local configuration outside Git. Configure AWS authentication via an AWS CLI profile or another supported credential provider. From the repository run:
 
 ```sh
 scripts/upload-s3.sh plan
@@ -14,7 +14,7 @@ scripts/upload-s3.sh archive
 scripts/upload-s3.sh verify
 ```
 
-The archive stores every file under `/mnt/infinite-pc-storage/infinite-pc` at the same relative path under `s3://infinitepc/nas/`. S3 receives raw file bytes. NAS sparse files and hard links come to about 350 GiB when expanded to individual objects. The copy only creates or updates objects, checks their contents, and keeps extra remote objects. Pause any writers creating or changing disk images before taking a consistent backup.
+The archive stores every file under `INFINITE_PC_NAS` at the same relative path under `s3://infinitepc/nas/`. S3 receives raw file bytes. NAS sparse files and hard links come to about 350 GiB when expanded to individual objects. The copy only creates or updates objects, checks their contents, and keeps extra remote objects. Pause any writers creating or changing disk images before taking a consistent backup.
 
 For a long run, start the same command in an existing terminal multiplexer or detach it:
 

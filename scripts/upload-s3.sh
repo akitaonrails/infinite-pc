@@ -11,7 +11,7 @@ Usage:
 Environment:
   INFINITE_PC_BUCKET     Private S3 bucket (default: infinitepc)
   INFINITE_PC_REGION     AWS region (default: us-east-2)
-  INFINITE_PC_NAS        NAS project root (default: /mnt/infinite-pc-storage/infinite-pc)
+  INFINITE_PC_NAS        Local NAS project root (required for archive, verify and plan)
   INFINITE_PC_STATE      Local log and lock directory (default: ~/.local/state/infinite-pc-s3)
   AWS_PROFILE            AWS profile to use, if required
 
@@ -23,12 +23,13 @@ HELP
 mode=${1:-archive}
 bucket=${INFINITE_PC_BUCKET:-infinitepc}
 region=${INFINITE_PC_REGION:-us-east-2}
-source_dir=${INFINITE_PC_NAS:-/mnt/infinite-pc-storage/infinite-pc}
+source_dir=${INFINITE_PC_NAS:-}
 prefix=nas
 case "$mode" in
     -h|--help) usage; exit 0 ;;
     archive|verify|plan)
         [[ $# -le 1 ]] || { usage >&2; exit 2; }
+        [[ -n "$source_dir" ]] || { echo 'Set INFINITE_PC_NAS to the local NAS project root.' >&2; exit 2; }
         [[ -f "$source_dir/wizard-catalog.json" && -d "$source_dir/web/private" ]] ||
             { echo "The NAS project tree is unavailable at $source_dir" >&2; exit 1; }
         ;;
