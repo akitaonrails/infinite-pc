@@ -1,11 +1,18 @@
 export function onCatalogReturn(root, isRunning, save) {
     root.addEventListener('click', event => {
-        if (!event.target.closest('.crt-menu-panel a[href="/"]') || event.button !== 0
+        if (!event.target.closest('.leave-pc, .crt-menu-panel a[href="/"]') || event.button !== 0
             || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !isRunning()) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         save();
     }, { capture: true });
+}
+
+// The Back button and closing the tab skip the save that runs when leaving through the page.
+export function warnBeforeUnload(hasUnsavedSession) {
+    addEventListener('beforeunload', event => {
+        if (hasUnsavedSession()) event.preventDefault();
+    });
 }
 
 export function attachDrawerDock(root) {

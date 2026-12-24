@@ -123,22 +123,42 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-
 .panel h3 { font-size: .9rem; margin: 18px 0 8px; }
 .panel p { margin-bottom: 14px; }
 .exhibit-page { min-height: 100dvh; }
+.leave-pc {
+    position: fixed;
+    z-index: 4;
+    inset: 16px auto auto max(12px, 2.5vw);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px 0 13px;
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--cream);
+    font-size: .94rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.leave-pc:hover { background: var(--cream); color: var(--dark-ink); }
 #player {
     --dock-height: 60px;
+    --leave-space: 0px;
     --guest-aspect: calc(4 / 3);
     --crt-padding: clamp(9px, 2.3dvh, 28px);
     --bezel-padding: clamp(6px, 1.55dvh, 18px);
     --screen-edge: clamp(4px, .8vmin, 9px);
     --screen-surround: calc(2 * (var(--crt-padding) + var(--bezel-padding) + var(--screen-edge)) + 6px);
     width: min(calc(100% - 24px), 1440px,
-        max(240px, calc((100dvh - var(--dock-height) - var(--screen-surround) - 100px - var(--sign-in-space, 0px))
+        max(240px, calc((100dvh - var(--dock-height) - var(--screen-surround) - 100px - var(--leave-space) - var(--sign-in-space, 0px))
             * var(--guest-aspect) + var(--screen-surround))));
     min-height: 100dvh;
     margin: 0 auto;
-    padding: 9px 0 calc(var(--dock-height) + 7px);
+    padding: calc(9px + var(--leave-space)) 0 calc(var(--dock-height) + 7px);
     display: grid;
     align-content: center;
 }
+/* Wide windows leave room beside the monitor, squarer ones need it above. */
+@media (max-aspect-ratio: 27 / 20) { #player { --leave-space: 60px; } }
 #player:has(.player-status + .player-status) { --sign-in-space: 28px; }
 #player:has(.sign-in-card) { --sign-in-space: 34px; }
 #player:has(.sign-in-card[open]) { --sign-in-space: 82px; }
@@ -521,7 +541,7 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-
     position: absolute;
     inset-inline: 0;
     bottom: 100%;
-    max-height: min(68dvh, calc(100dvh - var(--dock-height) - 16px));
+    max-height: min(68dvh, calc(100dvh - var(--dock-height) - 76px));
     display: flex;
     flex-direction: column;
     margin-bottom: 8px;

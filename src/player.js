@@ -9,7 +9,7 @@ import { cacheHostedReads, readDiskImage, readDiskRange } from './disk-reads.js'
 import { cacheHostedCd } from './optical-reads.js';
 import { connectBrowserLan } from './network.js';
 import { attachMonitorMenu, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
-import { onCatalogReturn } from './workbench.js';
+import { onCatalogReturn, warnBeforeUnload } from './workbench.js';
 import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
 
@@ -312,6 +312,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             }
             returnToCatalog(root);
         } catch (error) {
+            if (confirm('The browser could not save this session. Leave without saving?')) {
+                returnToCatalog(root);
+                return;
+            }
             finishing = false;
             if (wasRunning && !emulator.is_running()) await emulator.run().catch(() => {});
             text(error.message || 'The browser could not save this session.');
@@ -718,6 +722,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 await floppies.flush();
                 await diskStore(key, 'readwrite');
                 if (sessionSettings) await diskStore(checkpointKey, 'readwrite');
+                finishing = true;
                 location.reload();
             } else if (command === 'export-hd') {
                 if (!persistentDisk) throw new Error('No hard disk is attached.');
@@ -747,6 +752,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     });
 
     onCatalogReturn(root, () => Boolean(emulator), () => serial(() => finish(true)));
+    warnBeforeUnload(() => emulator && !finishing);
     if (defaultMaster && statesEnabled()) {
         diskStore(checkpointKeyFor(defaultMaster), 'readonly').then(checkpoint => {
             if (!checkpoint || !statesEnabled() || starting || emulator || closing) return;

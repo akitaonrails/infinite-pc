@@ -619,7 +619,7 @@ async function player(exhibit) {
     app.innerHTML = `<main id="main" class="exhibit-page">
         <h1 class="sr-only">${escape(exhibit.name)}</h1>
         <section id="player">
-            ${showMonitor ? '' : '<p><a href="/">← Catalog</a></p>'}
+            <a class="leave-pc" href="/"><span aria-hidden="true">←</span> Leave PC</a>
             ${screen}
             <p class="mount-notice" aria-hidden="true" data-mount-notice hidden></p>
             <div class="player-drawers" role="group" aria-label="Workbench drawers">${diskDrives}${programs}${myFloppies}${storage}${bootOptions}${alternate.drawers || ''}${about}${network}</div>
