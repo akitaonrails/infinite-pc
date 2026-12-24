@@ -333,6 +333,10 @@ Boot each disk and run `TYPE C:\NET\MTCP.CFG`. Open a second guest and ping its 
 
 Boot a copy of the prepared Windows Me disk using `winme-pci.json`. The matching inbox adapter is **Realtek RTL8029(AS) PCI Ethernet Adapter**. Let Plug and Play finish and restart when prompted. If asked for installation files, use the original Windows Me `WIN9X` media. Run `WINIPCFG` to check the Realtek adapter and confirm it obtained a browser LAN address. Shut down from the Start menu, export the disk, and verify that it starts without a hardware wizard. The previous disk uses `winme.json` with the original ISA configuration.
 
+### Windows NT 4.0
+
+On a copy of the installed disk, use the Realtek RTL8029AS 5.06 driver for Windows NT 4.0. Preserve the archive's `WINNT` directory and make a copy of `OEMSETUP.INF` at the top level of the driver directory so the wizard can find it. Mount the original Windows NT 4.0 CD and open **Control Panel → Network**. Install networking with the Realtek adapter and TCP/IP, and clear Remote Access Service on the services page. Use `D:\I386` when asked for Windows files and enable automatic IP addressing. Restart and run `IPCONFIG /ALL` before exporting. [Realtek driver downloads](https://www.realtek.com/Download/List?cate_id=600).
+
 ### Linux
 
 Use the prepared installations and the Mandrake 6.1 CD. The script requires GNU coreutils and `debugfs` from e2fsprogs. Mandrake also requires `7z` and `cpio` to extract its original DHCP client.
