@@ -4,6 +4,8 @@ An "Infinite Mac for IBM PCs": a website with WebAssembly PC emulators, pre-conf
 
 The runnable archive uses v86 and PCem. See the [catalog audit](compatibility-audit.md) for the current compatibility checks and [media provisioning](media.md) for guest image preparation.
 
+The [contributor guide](../CONTRIBUTING.md) describes how to validate changes and review AI-assisted work.
+
 ## Read in this order
 
 1. [feasibility.md](feasibility.md): the synthesis, with recommendation, engine comparison, measured performance, file-transfer design options, legal model, phases and open decisions.

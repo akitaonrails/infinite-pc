@@ -55,6 +55,8 @@ Open [localhost:5173](http://localhost:5173/). The media command verifies and st
 
 ## Development and deployment
 
+Read the [contributor guide](CONTRIBUTING.md) for code quality expectations, AI-assisted changes, and verification steps.
+
 - `npm run build` produces the Vite build in `dist/`.
 - `docker compose up -d --build --wait` starts the Docker build with the prepared media. See the [homelab guide](docs/deployment.md) for the media mounts and runtime setup.
 - `python3 scripts/build-netlify.py` builds the hosted demo or a site backed by a reviewed media release. See the [Netlify and S3 guide](docs/netlify.md) for release configuration and the resumable NAS archive.
