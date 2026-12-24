@@ -33,6 +33,6 @@ The screenshots use the prepared exhibit collection. Its operating-system images
 - `npm run build` produces the Vite build in `dist/`.
 - `docker compose up -d --build --wait` starts the Docker build with the prepared media. See the [homelab guide](docs/deployment.md) for the media mounts and runtime setup.
 - `python3 scripts/build-netlify.py` builds the hosted demo or a site backed by a reviewed media release. See the [Netlify and S3 guide](docs/netlify.md) for release configuration and the resumable NAS archive.
-- The [compatibility audit](docs/compatibility-audit.md) records guest boot, sign-in, removable-media, and persistence checks, with commands to rerun them.
+- See [asset hosting](docs/asset-hosting.md) to configure local mounts, an S3-backed release, or a mix of the two. The [compatibility audit](docs/compatibility-audit.md) records guest boot, sign-in, removable-media, and persistence checks, with commands to rerun them.
 
 Infinite PC uses [v86](https://github.com/copy/v86) and [PCem](https://pcem-emulator.co.uk/) for browser emulation. The bundled demo uses releases from [FreeDOS](https://www.freedos.org/download/) and [Microsoft’s MS-DOS archive](https://github.com/microsoft/MS-DOS/tree/2d04cacc5322951f187bb17e017c12920ac8ebe2/v4.0-ozzie). The optional hard-drive sound is from [Klerrp’s CC0 Seagate recording](https://freesound.org/people/klerrp/sounds/143217/).

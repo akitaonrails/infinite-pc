@@ -139,11 +139,16 @@ def copy_sparse(source, output):
     output.truncate()
 
 
-def defaults(media, runtime, cache, *, include_blank=True):
-    paths = {name: download(name, *spec, cache=cache) for name, spec in SOURCES.items()}
+def prepare_firmware(runtime, cache):
     for name in ("seabios.bin", "vgabios.bin"):
-        atomic_write(runtime / name, lambda handle: handle.write(paths[name].read_bytes()))
-    archive = paths["FD14-FloppyEdition.zip"]
+        source = download(name, *SOURCES[name], cache=cache)
+        atomic_write(runtime / name, lambda handle: handle.write(source.read_bytes()))
+
+
+def defaults(media, runtime, cache, *, include_blank=True):
+    if runtime is not None:
+        prepare_firmware(runtime, cache)
+    archive = download("FD14-FloppyEdition.zip", *SOURCES["FD14-FloppyEdition.zip"], cache=cache)
     with ZipFile(archive) as floppy_set, tempfile.TemporaryDirectory() as temporary:
         entries = []
         for member in sorted(floppy_set.namelist()):
@@ -165,8 +170,11 @@ def defaults(media, runtime, cache, *, include_blank=True):
             atomic_write(path, lambda handle: handle.truncate(length))
         blank[str(size)] = {"name": f"Blank {size} MiB IDE disk", "url": f"/media/objects/{name}",
                              "size": length, "sha256": name, "drive": "hda"}
-    dos = [add_media(media, paths[f"DRDOS{n}_IMD.img"], f"Multitasking DOS disk {n}", "fda")
-           for n in (1, 2)]
+    dos = []
+    for number in (1, 2):
+        name = f"DRDOS{number}_IMD.img"
+        disk = download(name, *SOURCES[name], cache=cache)
+        dos.append(add_media(media, disk, f"Multitasking DOS disk {number}", "fda"))
     library = [dict(entry, software="freedos-floppy") for entry in entries if "setup disk" in entry["name"]]
     return {"freedos": entries, "msdos-4-beta": dos, "library": library, "blank": blank}
 

@@ -7,6 +7,10 @@ services:
     restart: unless-stopped
     ports:
       - "${INFINITE_PC_BIND:-127.0.0.1}:${INFINITE_PC_PORT:-3128}:8080"
+    environment:
+      INFINITE_PC_ASSET_BASE_URL: "${INFINITE_PC_ASSET_BASE_URL:-}"
+      INFINITE_PC_MEDIA_BASE_URL: "${INFINITE_PC_MEDIA_BASE_URL:-}"
+      INFINITE_PC_RUNTIME_BASE_URL: "${INFINITE_PC_RUNTIME_BASE_URL:-}"
     volumes:
       - "${INFINITE_PC_MEDIA:-./public/media}:/usr/share/nginx/html/media:ro"
       - "${INFINITE_PC_RUNTIME:-./public/runtime}:/usr/share/nginx/html/runtime:ro"

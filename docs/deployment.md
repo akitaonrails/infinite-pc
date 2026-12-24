@@ -1,6 +1,6 @@
 # Docker and homelab deployment
 
-The site runs as one Compose project named `infinite-pc`. Nginx serves static application files and mounts a prepared media collection read-only. It has no guest backend process. Disk fetches use HTTP ranges and the origin sends COOP, COEP, and CORP headers.
+The site runs as one Compose project named `infinite-pc`. Nginx serves the frontend and can read a prepared collection from read-only mounts or use an HTTPS asset release. Disk fetches use HTTP ranges and the origin sends COOP, COEP, and CORP headers. See [asset hosting](asset-hosting.md#docker) for Compose settings and S3-backed examples.
 
 ## the Docker host deployment
 
