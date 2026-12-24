@@ -109,6 +109,8 @@ Run `scripts/win98-clean-media.py` against a prepared catalog to check its Windo
 
 Use `--exhibit win95` or `--exhibit winme` to check FAT32 masters. For Windows 95, publish the verified blocks in `index-windows-clean-v1.json`. The browser applies those blocks only to a fresh session. Windows can still check a personal disk if it was shut down abruptly.
 
+Refreshing the media cache only refreshes downloaded media. If Windows 95 shows ScanDisk, let it finish. To keep the repaired session for next time, enable **Save and resume running sessions** and leave via **Infinite PC → Home**. For a separate boot from the verified master, open **Settings → Session recovery → Open a temporary clean copy**. That copy leaves the personal C: disk intact and discards its own hard disk changes when you leave.
+
 To start fresh Windows sessions on the desktop or at sign-in, use Chromium, Tesseract, ImageMagick, and the Playwright setup from the [compatibility audit](compatibility-audit.md#reproduce). Capture the snapshot from the prepared media root and pass the reported master hash to the provisioner. For Windows NT 3.1, capture the sign-in prompt before entering credentials.
 
 ```sh

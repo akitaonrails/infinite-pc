@@ -199,7 +199,7 @@ function profile(exhibit) {
         <p>${escape(exhibit.note)}</p></div>`;
 }
 
-function monitor(exhibit, contents, power, hasSoftware) {
+function monitor(exhibit, contents, power, hasSoftware, cleanBoot = false) {
     const family = exhibit.family;
     const badge = family === 'DOS'
         ? (exhibit.name.match(/^(IBM PC DOS|MS-DOS|PC DOS|FreeDOS|DR DOS)/)?.[0] || 'DOS')
@@ -274,6 +274,7 @@ function monitor(exhibit, contents, power, hasSoftware) {
                         <button type="button" class="button small" data-monitor="refresh-cache">Refresh media cache</button>
                     </div>
                     <p aria-live="polite" data-recovery-status></p>
+                    ${exhibit.id === 'win95' && !cleanBoot ? '<p><a href="?clean=1" target="_blank" rel="noopener">Open a temporary clean copy ↗</a></p>' : ''}
                 </fieldset>
                 <div class="monitor-settings-actions">
                     <button type="button" class="button" data-monitor="drawer" data-drawer="${exhibit.engine === 'pcem' ? 'pcem-tools' : 'boot-settings'}">${exhibit.engine === 'pcem' ? 'PCem tools…' : 'Boot options…'}</button>
@@ -453,11 +454,12 @@ async function player(exhibit) {
     const isCustom = exhibit === custom;
     const dosTools = workbench.dosLibraryCDs?.[exhibit.id];
     const libraryCD = dosTools || workbench.libraryCD;
-    const savedHD = workbench.savedHD && (isCustom || exhibit.year >= 1990 && exhibit.disk >= 64);
     const suggested = softwareFor(exhibit, titles);
     const owned = media[exhibit.id] || [];
     const desktopFirst = Boolean(exhibit.desktopFirst);
     const installer = desktopFirst && new URLSearchParams(location.search).get('install') === '1';
+    const cleanBoot = exhibit.id === 'win95' && !installer && new URLSearchParams(location.search).get('clean') === '1';
+    const savedHD = !cleanBoot && workbench.savedHD && (isCustom || exhibit.year >= 1990 && exhibit.disk >= 64);
     const installed = owned.some(item => item.drive === 'hda');
     if (['chicago-58s', 'winme'].includes(exhibit.id) && installed && !installer) exhibit = { ...exhibit, engine: 'pcem' };
     const canBoot = exhibit.engine === 'v86';
@@ -476,8 +478,9 @@ async function player(exhibit) {
     const screen = canBoot ? `<div class="player-stage">
         ${monitor(exhibit, `<div class="guest-screen" tabindex="0" aria-label="Virtual PC screen">
             <div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas hidden></canvas>
-        </div>`, powerControl(installerOnly), Boolean(suggested.length))}
-        ${playerStatus(installerOnly ? 'Only installation media is available for this exhibit.'
+        </div>`, powerControl(installerOnly), Boolean(suggested.length), cleanBoot)}
+        ${playerStatus(cleanBoot ? 'Temporary clean copy. Changes to C: can be exported but are not kept when you leave.'
+            : installerOnly ? 'Only installation media is available for this exhibit.'
             : chicagoSetup && installerBase ? 'Power on, switch to E:, and run DOSSETUP.'
                 : installerBase ? 'Power on and run A:\\INSTALL from the DOS prompt.' : undefined)}
         ${signInHint(exhibit, installed && !installer)}
@@ -503,6 +506,7 @@ async function player(exhibit) {
         ${installerOnly ? '<button type="submit" class="button">Boot from my image</button>' : ''}
         </fieldset></form>`, { id: 'boot-settings', open: isCustom || !owned.length }) : '';
     const storage = canBoot ? drawer('Personal storage', `<p>Shut down the guest cleanly before saving or exporting its disk.</p>
+        ${exhibit.id === 'win95' && !cleanBoot ? '<p>If Windows runs ScanDisk, let it finish, then choose <strong>Start → Shut Down</strong> inside Windows. Refreshing the media cache keeps your personal C: disk.</p>' : ''}
         <div class="media-buttons"><button class="button small" data-runtime disabled data-action="save">Save personal disk</button>
         <button class="button small" data-runtime disabled data-action="export-hd">Export hard disk</button>
         <button class="button small" data-runtime disabled data-action="reset">Discard saved disk</button></div>
@@ -590,7 +594,7 @@ async function player(exhibit) {
     if (canBoot) {
         try {
             const { attachPlayer } = await import('./player.js');
-            attachPlayer(root, exhibit, entries, media.blank || {}, workbench, { installer, installerBase, libraryCD });
+            attachPlayer(root, exhibit, entries, media.blank || {}, workbench, { installer, installerBase, libraryCD, cleanBoot });
         } catch {
             document.querySelector('[role=status]').textContent = 'The emulator could not be loaded.';
         }

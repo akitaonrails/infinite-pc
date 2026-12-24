@@ -114,7 +114,7 @@ async function exportRemoteDisk(entry, blocks, file = 'personal-disk.img') {
     }
 }
 
-export function attachPlayer(root, exhibit, entries, blank, workbench, { installer, installerBase, libraryCD }) {
+export function attachPlayer(root, exhibit, entries, blank, workbench, { installer, installerBase, libraryCD, cleanBoot }) {
     const form = root.querySelector('#boot-options');
     const powerButton = root.querySelector('[data-power]');
     const screen = root.querySelector('.guest-screen');
@@ -124,7 +124,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     const mediaCache = machineMediaCache(exhibit.id);
     const resolveMedia = path => mediaCache.url(mediaUrl(path));
     const hostedImage = entry => foundImage(entry, resolveMedia);
-    const defaultMaster = !installer && entries.find(item => item.drive === 'hda');
+    const defaultMaster = !installer && !cleanBoot && entries.find(item => item.drive === 'hda');
+    const needsGuestShutdown = !installer && !cleanBoot && ['win95', 'win98se', 'winme'].includes(exhibit.id);
     const checkpointKeyFor = master => `v86-session-0.5.494:${exhibit.id}:${master.sha256}:${exhibit.ram}:${exhibit.video}:${exhibit.cpuid ?? ''}`;
     const generationKey = `checkpoint-generation:${exhibit.id}`;
     const preferenceKey = `infinite-pc-save-states:${exhibit.id}`;
@@ -270,10 +271,17 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         finishing = true;
         const wasRunning = emulator.is_running();
         try {
+            const canSuspend = suspend && sessionSettings && statesEnabled()
+                && await diskStore(generationKey, 'readonly') === checkpointGeneration;
+            if (suspend && !canSuspend && needsGuestShutdown && !confirm(
+                'This session cannot be suspended. Cancel and use Start → Shut Down in Windows to avoid ScanDisk. Power off anyway?',
+            )) {
+                finishing = false;
+                return;
+            }
             if (wasRunning) await emulator.stop();
             let checkpoint;
-            if (suspend && sessionSettings && statesEnabled()
-                && await diskStore(generationKey, 'readonly') === checkpointGeneration) {
+            if (canSuspend) {
                 text('Saving the running session…');
                 const floppy = drive => {
                     const bytes = emulator[`get_disk_${drive}`]();
@@ -392,11 +400,11 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             if (shared && !hda) throw new Error('Attach a primary hard disk to use Saved HD.');
             const hdb = foundImage(shared);
             savedKey = shared ? `saved-hd-v1:${shared.sha256}` : null;
-            checkpointKey = master && !selected.hda?.size && !shared ? checkpointKeyFor(master) : undefined;
+            checkpointKey = !cleanBoot && master && !selected.hda?.size && !shared ? checkpointKeyFor(master) : undefined;
             if (powerButton) powerButton.disabled = true;
             originDisk = selected.hda?.size ? null : baseDisk;
             const diskIdentity = originDisk?.sha256;
-            key = diskIdentity ? `v86-0.5.494:${exhibit.id}:${diskIdentity}` : null;
+            key = !cleanBoot && diskIdentity ? `v86-0.5.494:${exhibit.id}:${diskIdentity}` : null;
             let checkpoint;
             try {
                 const saved = await restoreOverlay(key);
@@ -469,7 +477,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 persistentDisk = ideDisk(emulator);
                 emulator.add_listener('screen-set-size', fit);
                 applyMonitorSettings();
-                if (saved && persistentDisk?.set_state) persistentDisk.set_state(saved);
+                if (saved?.[0]?.length && persistentDisk?.set_state) persistentDisk.set_state(saved);
                 else if (!startupState && originDisk?.startupDiskBlocks && persistentDisk?.set_state) {
                     const blocks = originDisk.startupDiskBlocks.map(([index, hex]) =>
                         [index, Uint8Array.from(hex.match(/../g), byte => Number.parseInt(byte, 16))]);
@@ -527,13 +535,17 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 }
                 form.closest('.drawer').open = false;
                 update(true);
+                for (const control of root.querySelectorAll('[data-action="save"], [data-action="reset"]')) {
+                    control.disabled = !key;
+                }
                 floppies.refresh();
                 for (const control of root.querySelectorAll('[data-saved-hd]')) control.disabled = !savedDrive;
                 const savedStatus = root.querySelector('[data-saved-status]');
                 if (savedStatus && savedDrive) {
                     savedStatus.textContent = sharedOverlay ? 'Saved HD restored and mounted.' : 'Saved HD mounted.';
                 }
-                const running = checkpoint ? 'Session resumed.' : saved ? 'Personal disk restored.' : 'PC running.';
+                const running = cleanBoot ? 'Temporary clean copy running. C: changes are discarded when you leave.'
+                    : checkpoint ? 'Session resumed.' : saved?.[0]?.length ? 'Personal disk restored.' : 'PC running.';
                 const input = matchMedia('(pointer: coarse)').matches ? 'Swipe to move the mouse. Tap to click or hold for a right-click.'
                     : 'Click the screen to use the keyboard.';
                 text(`${running} ${input}`);
@@ -627,12 +639,14 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 if (drive === 'fdb') root.querySelector('.transfer-files').replaceChildren();
                 text('Media ejected.');
             } else if (command === 'restart') {
+                if (needsGuestShutdown && !confirm('Use Start → Shut Down → Restart in Windows for a clean restart. Force a reset now?')) return;
                 if (sessionSettings) await diskStore(checkpointKey, 'readwrite');
                 emulator.restart();
                 if (!emulator.is_running()) await emulator.run();
                 root.querySelector('[data-action=pause]').textContent = 'Pause';
                 text('Restarting PC…');
             } else if (command === 'stop') {
+                if (needsGuestShutdown && !confirm('Use Start → Shut Down in Windows to avoid ScanDisk. Force power off now?')) return;
                 if (originDisk || !persistentDisk || confirm('Power off and discard changes to the local disk image?')) await finish();
             } else if (command === 'pause') {
                 if (emulator.is_running()) {
