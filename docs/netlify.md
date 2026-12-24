@@ -55,3 +55,7 @@ Expect status `206`, a 512-byte response, and the appropriate CORS header. Test 
 4. On the Netlify URL and custom domain, check HTTPS, `crossOriginIsolated`, a deep exhibit URL, the media request’s `206` response, and at least one v86 and one PCem guest for releases that include both backends. Check the signed-in asset path separately if the collection requires access control.
 
 Build locally with `npm ci` and `python3 scripts/build-netlify.py`. With a configured release, the generated Netlify rules proxy `/runtime/*` on the site origin so the PCem iframe is accessible to the page. The browser retrieves `/media/*` directly from the release origin, which bypasses Netlify for hard-drive and CD ranges.
+
+## Enable Google Analytics
+
+In **Project configuration → Environment variables**, set `GOOGLE_ANALYTICS_ID` to the GA4 web stream’s measurement ID (for example, `G-XXXXXXXXXX`). Make it available to **Builds** for **Production** and redeploy. The build adds the Google tag for page views on the catalog, machine pages, and other site routes. Leave the variable unset to omit the tag. Visit the deployed site and open **Reports → Realtime** in Google Analytics to confirm your visit appears. [Google’s GA4 web setup](https://developers.google.com/analytics/devguides/collection/ga4)
