@@ -296,6 +296,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         event.preventDefault();
         if (starting || emulator) return;
         starting = true;
+        screen.setAttribute('aria-busy', 'true');
+        text('Starting virtual PC…');
         disk.prepareSound();
         serial(async () => {
             if (emulator) return;
@@ -310,7 +312,6 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             savedKey = shared ? `saved-hd-v1:${shared.sha256}` : null;
             checkpointKey = master && !selected.hda?.size && !shared ? checkpointKeyFor(master) : undefined;
             if (powerButton) powerButton.disabled = true;
-            text('Starting virtual PC…');
             originDisk = selected.hda?.size ? null : baseDisk;
             const diskIdentity = originDisk?.sha256;
             key = diskIdentity ? `v86-0.5.494:${exhibit.id}:${diskIdentity}` : null;
@@ -374,6 +375,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 savedDrive = hdb ? ideDisk(emulator, 'slave') : undefined;
                 if (sharedOverlay && savedDrive?.set_state) savedDrive.set_state(sharedOverlay);
                 if (checkpoint) {
+                    text('Resuming saved session…');
                     const state = checkpoint.state instanceof Blob ? await checkpoint.state.arrayBuffer() : checkpoint.state;
                     await emulator.restore_state(state);
                 }
@@ -442,7 +444,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 }
                 throw error;
             }
-        }).catch(() => {}).finally(() => { starting = false; });
+        }).catch(() => {}).finally(() => {
+            screen.removeAttribute('aria-busy');
+            starting = false;
+        });
     });
 
     async function mount(drive, image, name) {
