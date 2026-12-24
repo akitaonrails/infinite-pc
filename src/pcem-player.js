@@ -1,6 +1,6 @@
 import { attachMyFloppies } from './my-floppies.js';
 import screenStyles from './pcem-screen.css?inline';
-import { attachMonitorMenu, diskActivity, fitDisplay, os2ShutdownScreen, returnToCatalog, scaleMouseMotion } from './monitor.js';
+import { attachMonitorMenu, diskActivity, fitDisplay, os2ShutdownScreen, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { openPCemDisk } from './pcem-disk.js';
 import { mountSoftwareDisk } from './software.js';
 import { onCatalogReturn } from './workbench.js';
@@ -67,6 +67,7 @@ export function attachPCem(root, exhibit, config, entries) {
         frame?.remove();
         frame = undefined;
         root.style.removeProperty('--guest-aspect');
+        setScanlineRaster(screen, 0, 0, 0);
         lamp.classList.remove('lit');
         power.disabled = false;
         power.setAttribute('aria-label', 'Power on');
@@ -136,9 +137,13 @@ export function attachPCem(root, exhibit, config, entries) {
                     display.style.setProperty('--guest-aspect', aspect);
                     const size = fitDisplay(width, height, display.clientWidth, display.clientHeight, true);
                     display.style.setProperty('--integer-width', `${size.width}px`);
+                    const raster = canvas.getBoundingClientRect();
+                    setScanlineRaster(screen, raster.width, raster.height, canvas.height);
                 };
-                new MutationObserver(fit).observe(canvas, { attributes: true, attributeFilter: ['style'] });
-                new ResizeObserver(fit).observe(canvas.parentElement);
+                new MutationObserver(fit).observe(canvas, { attributeFilter: ['style', 'height'] });
+                const rasterObserver = new ResizeObserver(fit);
+                rasterObserver.observe(canvas.parentElement);
+                rasterObserver.observe(canvas);
                 fit();
             }
             const started = performance.now();

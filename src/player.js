@@ -5,7 +5,7 @@ import { diskStore, download, ideDisk } from './storage.js';
 import { transferFiles, transferFloppy } from './floppy.js';
 import { mountSoftwareDisk } from './software.js';
 import { connectBrowserLan } from './network.js';
-import { attachMonitorMenu, diskActivity, fitDisplay, returnToCatalog, scaleMouseMotion } from './monitor.js';
+import { attachMonitorMenu, diskActivity, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { onCatalogReturn } from './workbench.js';
 import { mediaUrl } from './media-url.js';
 
@@ -247,6 +247,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             display.style.transform = '';
             display.style.width = `${size.width}px`;
             display.style.height = `${size.height}px`;
+            setScanlineRaster(screen, size.width, size.height, display.height);
             return;
         }
         const width = display.offsetWidth;
@@ -255,6 +256,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         root.style.setProperty('--guest-aspect', String(width / height));
         const scale = Math.min((screen.clientWidth - edge) / width, (screen.clientHeight - edge) / height);
         display.style.transform = `scale(${scale})`;
+        // In VGA text mode the renderer exposes character rows, not scanlines.
+        const maxScanLine = emulator?.v86?.cpu?.devices?.vga?.max_scan_line;
+        const characterHeight = maxScanLine === undefined ? 16 : (maxScanLine & 31) + 1;
+        setScanlineRaster(screen, width * scale, height * scale, display.childElementCount * characterHeight);
     }
 
     const observer = new ResizeObserver(fit);

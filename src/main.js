@@ -200,6 +200,13 @@ function monitor(exhibit, contents, power, hasSoftware) {
         : family === 'Windows NT' ? 'Windows NT' : family === 'OS/2' && exhibit.name.includes('Warp') ? 'OS/2 Warp' : family;
     const windows = family.startsWith('Windows');
     return `<div class="crt"><div class="bezel">${contents}</div>
+        <svg class="crt-filter" aria-hidden="true" width="0" height="0">
+            <defs><filter id="crt-screen-warp" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+                <!-- The map bows the raster vertically across its width, with a smaller horizontal shift. -->
+                <feImage href="/assets/crt-displacement.png" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="displacement" />
+                <feDisplacementMap in="SourceGraphic" in2="displacement" scale=".018" xChannelSelector="R" yChannelSelector="G" />
+            </filter></defs>
+        </svg>
         <div class="crt-bottom">
             <details class="crt-menu">
                 <summary class="crt-home" aria-label="Infinite PC menu"><span aria-hidden="true">⌂</span><span>Infinite PC</span><span aria-hidden="true">▴</span></summary>
@@ -246,6 +253,13 @@ function monitor(exhibit, contents, power, hasSoftware) {
                 <label class="monitor-check"><input type="checkbox" name="diskSound"> Mechanical hard drive sound</label>
                 <label class="monitor-check"><input type="checkbox" name="crtCurvature"> Trinitron-style curved glass</label>
                 <label class="monitor-check"><input type="checkbox" name="crtScanlines"> CRT scanlines</label>
+                ${exhibit.phosphor ? `<label for="monitor-phosphor">DOS monitor phosphor</label>
+                <select id="monitor-phosphor" name="phosphor" data-default="${exhibit.phosphor}">
+                    <option value="auto">Period default</option>
+                    <option value="green">Green monochrome</option>
+                    <option value="amber">Amber monochrome (Hercules-style)</option>
+                    <option value="color">Original colors</option>
+                </select>` : ''}
                 <div class="monitor-settings-actions">
                     <button type="button" class="button" data-monitor="drawer" data-drawer="${exhibit.engine === 'pcem' ? 'pcem-tools' : 'boot-settings'}">${exhibit.engine === 'pcem' ? 'PCem tools…' : 'Boot options…'}</button>
                     <button class="button primary">Done</button>

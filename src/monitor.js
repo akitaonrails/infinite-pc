@@ -5,9 +5,10 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
     const menu = root.querySelector('.crt-menu');
     const trigger = menu.querySelector('summary');
     const settings = crt.querySelector('.monitor-settings');
-    const { scaling, muted, mouseSpeed, diskSound, crtCurvature, crtScanlines } = settings.querySelector('form').elements;
+    const { scaling, muted, mouseSpeed, diskSound, crtCurvature, crtScanlines, phosphor } = settings.querySelector('form').elements;
     const status = root.querySelector('[role=status]');
     const preferenceKey = 'infinite-pc-monitor';
+    const phosphorKey = `${preferenceKey}-phosphor:${exhibitId}`;
     try {
         const preferences = JSON.parse(localStorage.getItem(preferenceKey));
         scaling.value = ['sharp', 'integer', 'smooth'].includes(preferences?.scaling) ? preferences.scaling : 'auto';
@@ -18,6 +19,10 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
         if ([...mouseSpeed.options].some(option => option.value === preferences?.mouseSpeed)) {
             mouseSpeed.value = preferences.mouseSpeed;
         }
+        if (phosphor) {
+            const savedPhosphor = localStorage.getItem(phosphorKey);
+            if (['green', 'amber', 'color'].includes(savedPhosphor)) phosphor.value = savedPhosphor;
+        }
     } catch {
         // The browser may restrict storage. Settings still work for this page.
     }
@@ -26,6 +31,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
         crt.dataset.scaling = scaling.value;
         crt.toggleAttribute('data-crt-curvature', crtCurvature.checked);
         crt.toggleAttribute('data-crt-scanlines', crtScanlines.checked);
+        if (phosphor) crt.dataset.phosphor = phosphor.value === 'auto' ? phosphor.dataset.default : phosphor.value;
         const frameRoot = guestDocument?.()?.documentElement;
         if (frameRoot) frameRoot.dataset.scaling = scaling.value;
         applyAudio(muted.checked);
@@ -42,6 +48,10 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
                 scaling: scaling.value, muted: muted.checked, mouseSpeed: mouseSpeed.value, diskSound: diskSound.checked,
                 crtCurvature: crtCurvature.checked, crtScanlines: crtScanlines.checked,
             }));
+            if (event.target === phosphor) {
+                if (phosphor.value === 'auto') localStorage.removeItem(phosphorKey);
+                else localStorage.setItem(phosphorKey, phosphor.value);
+            }
         } catch {
             // Keep the current page settings when storage is unavailable.
         }
@@ -128,6 +138,16 @@ export function fitDisplay(width, height, maxWidth, maxHeight, integer) {
     const whole = Math.floor(fit * deviceScale);
     const scale = integer && whole >= 1 ? whole / deviceScale : fit;
     return { width: width * scale, height: height * scale };
+}
+
+export function setScanlineRaster(screen, width, height, rows) {
+    const pitch = rows > 0 ? height / rows : 0;
+    const devicePitch = pitch * (window.devicePixelRatio || 1);
+    // Individual lines fade when the output is too small to avoid moiré.
+    const opacity = .18 * Math.min(1, Math.max(0, devicePitch - 1));
+    screen.style.setProperty('--crt-raster-size', `${width}px ${height}px`);
+    screen.style.setProperty('--crt-scanline-pitch', `${pitch || 1}px`);
+    screen.style.setProperty('--crt-scanline-opacity', opacity);
 }
 
 export function diskActivity(root) {
