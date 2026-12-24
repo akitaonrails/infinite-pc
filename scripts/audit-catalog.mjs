@@ -15,8 +15,12 @@ const reportDir = resolve(process.env.AUDIT_OUTPUT || '/tmp/infinite-pc-audit');
 const catalog = JSON.parse(await readFile(new URL('../src/catalog.json', import.meta.url)));
 const selected = process.argv.slice(3);
 const exhibits = catalog.filter(({ id }) => !selected.length || selected.includes(id));
-const jobs = Number(process.env.AUDIT_JOBS || 4);
+const profileRun = process.env.AUDIT_PROFILE === '1';
+const coldBoot = profileRun && process.env.AUDIT_COLD_BOOT === '1';
+const bootLimit = Number(process.env.AUDIT_BOOT_TIMEOUT_MS || 235000);
+const jobs = profileRun ? 1 : Number(process.env.AUDIT_JOBS || 4);
 assert.ok(Number.isSafeInteger(jobs) && jobs > 0, 'AUDIT_JOBS must be a positive integer.');
+assert.ok(Number.isSafeInteger(bootLimit) && bootLimit > 0, 'AUDIT_BOOT_TIMEOUT_MS must be a positive integer.');
 assert.ok(selected.every(id => catalog.some(exhibit => exhibit.id === id)), 'Unknown exhibit in selection.');
 const expected = {
     'pcdos-100': /A[>:]|PC DOS.*1\.0/i,
@@ -168,14 +172,59 @@ async function boot(browser, exhibit) {
     const path = `/${year}/${id}`;
     const image = resolve(reportDir, id + '.png');
     const result = { id, boot: 'fail', signIn: 'n/a', floppy: 'not run', cd: 'not run', persistence: 'not run', errors };
+    const metrics = {
+        bootMode: coldBoot ? 'cold' : 'default',
+        diskRanges: 0,
+        diskRangeBytes: 0,
+        diskRangeFailures: 0,
+        startupAssets: [],
+    };
+    if (profileRun) {
+        result.profile = metrics;
+        await page.addInitScript(() => {
+            const channel = new BroadcastChannel('pcem-web.lan.v1');
+            const traffic = { ethernetFrames: 0, dhcpAcknowledgements: 0 };
+            channel.addEventListener('message', ({ data }) => {
+                if (!(data instanceof Uint8Array) || data.length < 14) return;
+                traffic.ethernetFrames++;
+                // This browser LAN's server emits IPv4 with a fixed IPv4 header and DHCP type first.
+                if (data[12] === 8 && data[13] === 0 && data[14] === 0x45 && data[23] === 17
+                    && data[34] === 0 && data[35] === 67 && data[282] === 53 && data[283] === 1 && data[284] === 5) {
+                    traffic.dhcpAcknowledgements++;
+                }
+            });
+            window.addEventListener('pagehide', () => channel.close(), { once: true });
+            window.infinitePcAuditTraffic = traffic;
+        });
+        if (coldBoot) await page.route('**/*.state.gz*', route => route.fulfill({ status: 404, body: '' }));
+    }
+    let started;
+    let recording = false;
+    page.on('response', response => {
+        if (!recording) return;
+        const path = new URL(response.url()).pathname;
+        if (/\.(state|boot)\.gz$/.test(path)) {
+            metrics.startupAssets.push({ kind: path.endsWith('.state.gz') ? 'snapshot' : 'read-cache', status: response.status() });
+        }
+        if (!path.includes('/media/objects/') || !response.request().headers().range) return;
+        if (response.status() !== 206) metrics.diskRangeFailures++;
+        else {
+            metrics.diskRanges++;
+            metrics.diskRangeBytes += Number(response.headers()['content-length']) || 0;
+        }
+    });
     let step = 'boot';
     try {
         await page.goto(origin + path);
         const target = page.locator('.guest-screen');
-        await page.getByRole('button', { name: 'Power on', exact: true }).evaluate(button => button.click());
+        recording = profileRun;
+        started = performance.now();
+        await page.getByRole('button', { name: 'Power on', exact: true }).click({ timeout: 30000 });
         await page.locator('.power.lit').waitFor({ timeout: 60000 });
         const pcem = await target.locator('iframe').count() > 0;
         const keys = pcem ? target.frameLocator('iframe').locator('#screen') : target;
+        metrics.engine = pcem ? 'pcem' : 'v86';
+        metrics.engineReadyMs = Math.round(performance.now() - started);
 
         if (dosFloppies.has(id)) {
             for (let attempt = 0; attempt < 3; attempt++) {
@@ -187,9 +236,10 @@ async function boot(browser, exhibit) {
         const match = process.env.AUDIT_GUIDES && dosGuides.has(id)
             ? /Infinite PC.*Software library|Infinite PC.*[Mm]y Floppies/i
             : expected[id];
-        const bootScreen = await waitScreen(page, target, pcem, image, match, 235000);
+        const bootScreen = await waitScreen(page, target, pcem, image, match, bootLimit);
         result.screen = bootScreen.slice(0, 250);
         result.boot = 'pass';
+        metrics.firstGuestScreenMs = Math.round(performance.now() - started);
         if (id === 'win2000' && /My Documents|[MZ]y Computer|Welcome to Windows 2000 on/i.test(bootScreen)) {
             result.signIn = 'automatic';
         } else if (nt.has(id)) {
@@ -228,6 +278,20 @@ async function boot(browser, exhibit) {
             await waitScreen(page, target, pcem, image, /Recycle Bin|[MZ]y Computer|Neighborhood|My Briefcase/i, 40000);
             result.signIn = 'pass';
         }
+        recording = false;
+        if (profileRun) {
+            metrics.usableMs = Math.round(performance.now() - started);
+            metrics.hardware = await page.locator('section[aria-label="Machine details"] .profile dl')
+                .evaluate(element => Object.fromEntries([...element.querySelectorAll('div')].map(row =>
+                    [row.querySelector('dt').textContent, row.querySelector('dd').textContent])));
+            const raster = pcem ? keys : target.locator('canvas:not(.crt-scanline-raster)');
+            metrics.raster = await raster.isVisible() ? await raster.evaluate(canvas => ({
+                width: canvas.width,
+                height: canvas.height,
+            })) : { text: true };
+            if (dosGuides.has(id)) metrics.quickStartVisible = /Software library|My Floppies/i.test(bootScreen);
+            metrics.network = await page.evaluate(() => window.infinitePcAuditTraffic);
+        }
         step = 'floppy';
         const floppy = id === 'pcdos-100' ? firstFloppy : Number(year) < 1987 ? earlyFloppy : standardFloppy;
         result.floppy = await mountAndEject(page, pcem, 'fdb', 'AUDIT.IMG', floppy);
@@ -258,6 +322,10 @@ async function boot(browser, exhibit) {
         result.failure = error.message.split('\nCall log:')[0];
         result.playerStatus = await page.locator('[role=status]').first().textContent({ timeout: 2000 }).catch(() => undefined);
     } finally {
+        if (profileRun) {
+            metrics.elapsedMs = started === undefined ? null : Math.round(performance.now() - started);
+            metrics.network ??= await page.evaluate(() => window.infinitePcAuditTraffic).catch(() => undefined);
+        }
         await writeFile(resolve(reportDir, id + '.json'), JSON.stringify(result, null, 2) + '\n');
         console.log(JSON.stringify(result));
         await context.close();
@@ -266,7 +334,7 @@ async function boot(browser, exhibit) {
 
 const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
-    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'],
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--mute-audio'],
 });
 try {
     const pending = [...exhibits];

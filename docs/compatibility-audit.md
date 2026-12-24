@@ -61,3 +61,5 @@ node scripts/test-dhcp.mjs
 ```
 
 Pass exhibit IDs after the URL for a subset. Set `AUDIT_OUTPUT` to keep runs separate and reduce `AUDIT_JOBS` on a busy host. For staged preinstalled guides, set `AUDIT_GUIDES=1` to require the DOS quick-start screen. The browser script writes JSON results and canvas captures to its output directory.
+
+Use the [guest performance audit](performance-profiling.md) for serial timing, graphics and network evidence, and the per-guest configuration checklist.

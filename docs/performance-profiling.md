@@ -1,0 +1,33 @@
+# Guest performance and configuration audit
+
+Profile the default installed or floppy-boot exhibit for each of the 29 systems in `src/catalog.json`, one at a time. Start with Netlify's reviewed catalog. Repeat outliers on a loopback server using the identical image and runtime to distinguish delivery latency from guest or emulator limits. Keep test writes in a fresh browser session.
+
+## Collect a baseline
+
+Use the dependencies from the [compatibility audit](compatibility-audit.md#reproduce). Record the app revision, effective media index hash, host processor, Chromium version, viewport, and site origin for each run. Profile mode uses one browser job and a clean context per exhibit.
+
+```sh
+AUDIT_PROFILE=1 AUDIT_OUTPUT=/tmp/infinite-pc-profile-default \
+  PLAYWRIGHT_MODULE=/tmp/infinite-pc-audit-tools/node_modules/playwright-core \
+  node scripts/audit-catalog.mjs https://infinitepc.org
+```
+
+Pass exhibit IDs after the URL for a subset or to resume a run. Set `AUDIT_COLD_BOOT=1` and a separate output directory to skip startup snapshots on selected guests. Use default and cold timings separately. Record power-to-emulator, power-to-first guest screen, and power-to-usable desktop or prompt. The runner also records boot-asset responses, byte ranges, guest raster, mount and eject results, and session behavior. Screen recognition samples periodically, so the timings are approximate. A timed-out boot gets an outlier entry with its last screen.
+
+## Inspect guests in order
+
+| Exhibits | In-guest evidence |
+| --- | --- |
+| PC DOS, DOS beta, MS-DOS, and FreeDOS | Read the startup guide. Verify the commands and drive letters in the guide, a writable destination, and CD, mouse, and audio drivers where supported. Check the packet driver and mTCP on network-enabled disks. |
+| GEM, GeoWorks, Windows 1.x–3.x, and Chicago | Open the supplied README in its documented location. Verify keyboard, mouse, display mode, and any DOS-side drivers. Compare the Windows setup or configuration to the selected virtual hardware. |
+| OS/2 Debugger, 1.30, Warp 3, and Warp 4 | Verify the console or Workplace Shell, guide location, and storage drivers in `CONFIG.SYS`. Check the network adapter and IP tools where configured. Confirm a guest can read the mounted CD. |
+| Windows 95, 98 SE, Me, NT 3.1, NT 4.0, and 2000 | Open the README and follow its storage and resume instructions. Inspect display, mouse, audio, and the actual IDE controller and transfer mode. Check `WINIPCFG` or `IPCONFIG /ALL` where applicable and verify a guest network action. |
+| Red Hat, Mandrake, Solaris, and BSD | Check the console or graphical login, README location, and driver attachment in boot logs. Inspect `ifconfig` and the route table. On graphical guests check the active X server, resolution, and color depth. |
+
+Record **pass**, **fail**, **not supported**, or **not checked** for each manual check. A DHCP acknowledgment is evidence of browser-side lease assignment. Confirm the guest's address and a reachable second guest or supported bridge before marking networking as working. Compare the guest's display resolution and color depth with the canvas and screenshot. Increase resolution only after checking readability, input alignment, and host performance.
+
+## Investigate outliers
+
+Repeat slow boots with the same image and settings. Compare CDN and local transfer, first boot and resume, and the stock guest driver against a single compatible change on a disposable disk. Start with media cache coverage, device fallback, and avoidable startup waits. Use vendor or emulator documentation when checking driver compatibility. Validate the winning change with a cold boot, guest disk reads and writes, driver checks, and any affected resume or network flow.
+
+Keep the fastest stable era-correct profile as the default. Consider a higher clock only after those checks. On PCem, compare the configured CPU clocks and verify that the guest stays responsive on a representative host. Disclose the original and configured clocks in **Machine details** before release. The period-reference label on a v86 exhibit does not set an emulated clock.
