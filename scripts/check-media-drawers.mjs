@@ -106,16 +106,46 @@ try {
     assert.equal(await floppyLabel.textContent(), 'local.img');
     const personal = dos.locator('#my-floppies');
     await personal.locator(':scope > summary').click();
+    await personal.locator('.floppy-empty').waitFor();
+    assert.equal(await personal.locator('.floppy-empty').textContent(), 'No saved floppies yet.');
     await personal.getByRole('textbox', { name: 'Disk name' }).fill('Personal disk');
+    await personal.getByRole('combobox', { name: 'Capacity' }).selectOption('360');
     await personal.getByRole('button', { name: 'Create floppy', exact: true }).click();
+    const personalDisk = personal.locator('[data-floppy-id]').filter({ hasText: 'Personal disk' });
+    await personalDisk.locator('summary').waitFor();
+    assert.equal(await personalDisk.locator('.media-full use').getAttribute('href'), '/assets/media-drawer.svg#floppy-525');
+    await personal.getByRole('textbox', { name: 'Disk name' }).fill('High density');
+    await personal.getByRole('combobox', { name: 'Capacity' }).selectOption('1440');
+    await personal.getByRole('button', { name: 'Create floppy', exact: true }).click();
+    const highDensity = personal.locator('[data-floppy-id]').filter({ hasText: 'High density' });
+    await highDensity.locator('summary').waitFor();
+    assert.equal(await highDensity.locator('.media-full use').getAttribute('href'), '/assets/media-drawer.svg#floppy-35');
+    assert.equal(await personalDisk.getAttribute('open'), null);
+    await personalDisk.locator('summary').click();
     const mountSaved = personal.getByRole('button', { name: 'Mount in B:', exact: true });
     await respondToSwap(dos, false, () => mountSaved.click(), /Eject.*local.*B:.*Personal disk/i);
     assert.equal(await floppyLabel.textContent(), 'local.img');
     await respondToSwap(dos, true, () => mountSaved.click(), /Eject.*local.*B:.*Personal disk/i);
     await check(dos, '[data-mounted=fdb]', 'Personal disk');
+    await personalDisk.locator('.media-art.is-empty').waitFor({ state: 'attached' });
+    assert.equal(await personalDisk.locator('[data-media-indicator]').textContent(), 'Mounted in B:');
+    assert.equal(await personalDisk.getByRole('button', { name: 'Delete', exact: true }).isDisabled(), true);
+    const renameDialog = dos.waitForEvent('dialog');
+    const renameClicked = personalDisk.getByRole('button', { name: 'Rename', exact: true }).click();
+    await (await renameDialog).accept('Reports <2026>');
+    await renameClicked;
+    await check(dos, '[data-mounted=fdb]', 'Reports <2026>');
     await personal.getByRole('button', { name: 'Save & eject', exact: true }).click();
     await check(dos, '[data-mounted=fdb]', 'Empty');
     assert.equal(await bay(dos, 'fdb').locator('[data-action=eject]').isDisabled(), true);
+    const renamed = personal.locator('[data-floppy-id]').filter({ hasText: 'Reports <2026>' });
+    await renamed.getByRole('button', { name: 'Download', exact: true }).waitFor();
+    await renamed.locator('.media-art.is-empty').waitFor({ state: 'detached' });
+    if (process.env.SCREENSHOT_DIR) {
+        await personal.locator('.drawer-content').screenshot({ path: `${process.env.SCREENSHOT_DIR}/my-floppies-rack.png`, animations: 'disabled' });
+    }
+    await respondToSwap(dos, true, () => renamed.getByRole('button', { name: 'Delete', exact: true }).click(), /Delete.*Reports/i);
+    await renamed.waitFor({ state: 'detached' });
 
     await library.locator(':scope > summary').click();
     const search = library.getByRole('searchbox');
@@ -149,8 +179,19 @@ try {
     else await respondToSwap(pcem, true, () => mountNetscape.click(), /Eject.*Netscape/i);
     await netscape.locator('.media-art.is-empty').waitFor({ state: 'attached' });
     await eject(pcem, netscape, 'cdrom');
+    const pcemPersonal = pcem.locator('#my-floppies');
+    await pcemPersonal.locator(':scope > summary').click();
+    await pcemPersonal.getByRole('textbox', { name: 'Disk name' }).fill('PCem personal disk');
+    await pcemPersonal.getByRole('button', { name: 'Create floppy', exact: true }).click();
+    const pcemDisk = pcemPersonal.locator('[data-floppy-id]').filter({ hasText: 'PCem personal disk' });
+    await pcemDisk.getByRole('button', { name: 'Mount in A:', exact: true }).click();
+    await pcemDisk.locator('.media-art.is-empty').waitFor({ state: 'attached' });
+    assert.equal(await pcemDisk.locator('[data-media-indicator]').textContent(), 'Mounted in A:');
+    await pcemDisk.getByRole('button', { name: 'Save & eject', exact: true }).click();
+    await check(pcem, '[data-mounted=fda]', 'Empty');
+    await pcemDisk.locator('.media-art.is-empty').waitFor({ state: 'detached' });
     await pcem.close();
-    console.log('PCem verified catalog CD mount and eject');
+    console.log('PCem verified catalog CD and saved floppy mount and eject');
 } finally {
     await browser.close();
 }

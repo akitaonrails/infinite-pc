@@ -4,7 +4,7 @@ import { attachDrawerDock, attachPowerSwitch } from './workbench.js';
 import { floppyDrawer, savedFloppyPicker } from './my-floppies.js';
 import { serveBrowserLan } from './network.js';
 import { mediaUrl } from './media-url.js';
-import { driveArt, mediaBin, mediaBins, mediaFace, mediaFormat } from './media-drawer.js';
+import { driveArt, mediaBin, mediaBinMarkup, mediaBins, mediaFace, mediaFormat } from './media-drawer.js';
 import './style.css';
 import './media-drawer.css';
 
@@ -198,9 +198,8 @@ function softwareBins(suggested, entries, drives, defaultFloppy) {
         const disks = available.filter(media => drives.includes(media.drive) && entries.includes(media));
         bins.get(mediaBin(disks)).push(softwareCard(item, disks, available, entries, defaultFloppy, index));
     });
-    return mediaBins.map(([format, label]) => bins.get(format).length ? `<section class="media-bin" data-media-bin="${format}">
-        <h3>${label}</h3><div class="media-bin-slots">${bins.get(format).join('')}</div>
-    </section>` : '').join('');
+    return mediaBins.map(([format, label]) => bins.get(format).length
+        ? mediaBinMarkup(format, label, bins.get(format).join('')) : '').join('');
 }
 
 function driveFace(drive, label, initial) {
@@ -603,7 +602,7 @@ async function player(exhibit) {
             : '<p>Mount the first disk and run the installer inside the guest. When asked for another disk, use <strong>Mount next disk</strong> or choose the requested disk by name.</p>'}
         ${exhibit.id === 'pcdos-100' ? '<p>For Lotus 1-2-3 and its 320 KB disks, open <a href="/1983/pcdos-200#software">IBM PC DOS 2.00</a>.</p>' : ''}
         ${canBoot || alternate.installed ? '<p>Keep your installation by saving the personal disk under <strong>Personal storage</strong>.</p>' : ''}
-        <div class="software-bins" id="drawer-software-results">${softwareBins(suggested, entries,
+        <div class="media-rack" id="drawer-software-results">${softwareBins(suggested, entries,
             canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || [],
             exhibit.family === 'DOS' && !exhibit.disk ? 'fdb' : 'fda')}</div>
         <p aria-live="polite" data-software-empty></p>`,

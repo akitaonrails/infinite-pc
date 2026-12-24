@@ -36,6 +36,12 @@ export function mediaFace(format) {
     </span>`;
 }
 
+export function mediaBinMarkup(format, label, contents = '') {
+    return `<section class="media-bin" data-media-bin="${format}">
+        <h3>${label}</h3><div class="media-bin-slots">${contents}</div>
+    </section>`;
+}
+
 export function driveArt(drive, loaded) {
     const symbol = drive === 'cdrom' ? 'drive-disc' : 'drive-floppy';
     return `<div class="drive-art" data-drive-art data-loaded="${loaded}">
@@ -54,10 +60,13 @@ export function updateMediaSleeve(card, mounted = []) {
     const format = disk.dataset.mediaFormat;
     art.querySelector('.media-full use').setAttribute('href', `${sprite}#${format === 'mixed' ? 'floppy-sleeve' : format}`);
     art.querySelector('.media-empty use').setAttribute('href', `${sprite}#${format === 'cd-case' ? 'cd-sleeve' : 'floppy-sleeve'}`);
-    const selected = mounted.filter(item => item.index === disk.value);
-    const indicator = details.querySelector('[data-media-indicator]');
     const bays = mounted.map(({ destination }) => destination.match(/[A-Z]:/)?.[0] || destination);
-    indicator.textContent = mounted.length ? `Mounted in ${[...new Set(bays)].join(', ')}` : '';
-    indicator.hidden = !mounted.length;
-    art.classList.toggle('is-empty', Boolean(selected.length));
+    showMediaSleeve(details, mounted.some(item => item.index === disk.value), bays);
+}
+
+export function showMediaSleeve(details, empty, bays) {
+    const indicator = details.querySelector('[data-media-indicator]');
+    indicator.textContent = bays.length ? `Mounted in ${[...new Set(bays)].join(', ')}` : '';
+    indicator.hidden = !bays.length;
+    details.querySelector('.media-art').classList.toggle('is-empty', empty);
 }

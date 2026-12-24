@@ -1,4 +1,4 @@
-.software-bins {
+.media-rack {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
     align-items: start;
@@ -132,6 +132,7 @@
 .media-card[open] .media-controls { animation: media-controls-in 180ms ease-out both; }
 .media-controls select { width: 100%; }
 .media-controls p:first-child { margin-top: 0; }
+.floppy-capacity { margin-bottom: 8px; }
 
 @keyframes media-controls-in {
     from { opacity: 0; transform: translateY(-5px); }

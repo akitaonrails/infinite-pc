@@ -1,4 +1,5 @@
 import { transferFloppy } from './floppy.js';
+import { mediaBinMarkup, mediaBins, mediaFace, mediaFormat, showMediaSleeve } from './media-drawer.js';
 import { download, floppyStore } from './storage.js';
 
 const formats = [160, 360, 720, 1200, 1440];
@@ -27,7 +28,7 @@ export function floppyDrawer(exhibit) {
         </div>
     </form>
     <p data-floppy-status aria-live="polite">Disks are saved in this browser and can be used in compatible PCs.</p>
-    <ul class="floppy-box" data-floppy-list></ul>`;
+    <div class="media-rack" data-floppy-list></div>`;
 }
 
 export function savedFloppyPicker(drive) {
@@ -61,7 +62,7 @@ export function attachMyFloppies(root, exhibit, { approveMount, insert, read, ej
         return control;
     }
 
-    async function listDisks() {
+    async function listDisks(openId) {
         const disks = await floppyStore();
         createAndMount.disabled = creating || !running();
         disks.sort((first, second) => first.name.localeCompare(second.name));
@@ -73,29 +74,38 @@ export function attachMyFloppies(root, exhibit, { approveMount, insert, read, ej
                 new Option(`${name} · ${formatLabel(size)}`, id)));
             picker.disabled = !running() || !available.length;
         }
-        list.replaceChildren();
+        const active = document.activeElement;
+        const focused = list.contains(active) ? active.closest('[data-floppy-id]')?.dataset.floppyId : undefined;
+        openId ??= list.querySelector('details[open]')?.dataset.floppyId;
+        const groups = new Map();
+        const diskBays = new Map([...mounted].map(([drive, { id }]) => [id, drive]));
         for (const record of disks) {
             const { id, name, size } = record;
-            const drive = [...mounted].find(([, active]) => active.id === id)?.[0];
-            const item = document.createElement('li');
-            item.className = 'floppy-disk';
-            const icon = document.createElement('span');
-            icon.className = 'floppy-icon';
-            icon.setAttribute('aria-hidden', 'true');
-            const label = document.createElement('strong');
-            label.textContent = name;
-            const detail = document.createElement('small');
-            detail.textContent = drive ? `${formatLabel(size)} · In ${drive === 'fda' ? 'A:' : 'B:'}` : formatLabel(size);
-            const title = document.createElement('div');
-            title.append(label, detail);
+            const drive = diskBays.get(id);
+            const format = mediaFormat({ size: size * 1024 });
+            const item = document.createElement('details');
+            item.className = 'software-card media-card';
+            item.setAttribute('name', 'personal-media');
+            item.dataset.floppyId = id;
+            item.open = id === openId;
+            item.innerHTML = `<summary class="media-tab">
+                ${mediaFace(format)}
+                <span class="media-label"></span>
+                <span class="media-indicator" data-media-indicator hidden></span>
+            </summary>
+            <div class="media-controls"><p class="floppy-capacity"></p></div>`;
+            item.querySelector('.media-label').textContent = name;
+            showMediaSleeve(item, Boolean(drive), drive ? [drive === 'fda' ? 'A:' : 'B:'] : []);
+            const compatible = supported.includes(size);
+            item.querySelector('.floppy-capacity').textContent = compatible
+                ? formatLabel(size) : `${formatLabel(size)} · Incompatible with this PC`;
             const controls = document.createElement('div');
             controls.className = 'media-buttons';
             if (drive) controls.append(button('Save & eject', () => run(() => detach(drive, { notify: true }))));
             else {
-                const disabled = !running() || !supported.includes(size);
+                const disabled = !running() || !compatible;
                 controls.append(button('Mount in B:', () => run(() => mount('fdb', id)), disabled),
                     button('Mount in A:', () => run(() => mount('fda', id)), disabled));
-                if (!supported.includes(size)) detail.textContent += ' · Incompatible with this PC';
             }
             controls.append(button('Rename', async () => {
                 const next = window.prompt('Disk name', name)?.trim().slice(0, 48);
@@ -116,20 +126,33 @@ export function attachMyFloppies(root, exhibit, { approveMount, insert, read, ej
                 say('Floppy deleted.');
                 await changed();
             }, Boolean(drive)));
-            item.append(icon, title, controls);
-            list.append(item);
+            item.querySelector('.media-controls').append(controls);
+            if (!groups.has(format)) groups.set(format, []);
+            groups.get(format).push(item);
         }
         if (!disks.length) {
-            const empty = document.createElement('li');
+            const empty = document.createElement('p');
             empty.className = 'floppy-empty';
             empty.textContent = 'No saved floppies yet.';
-            list.append(empty);
+            list.replaceChildren(empty);
+            return;
+        }
+        list.innerHTML = mediaBins.filter(([format]) => groups.has(format))
+            .map(([format, label]) => mediaBinMarkup(format, label)).join('');
+        for (const bin of list.children) {
+            bin.querySelector('.media-bin-slots').append(...groups.get(bin.dataset.mediaBin));
+        }
+        if (focused) {
+            const card = [...list.querySelectorAll('[data-floppy-id]')].find(item => item.dataset.floppyId === focused);
+            const control = [...(card?.querySelectorAll('button:enabled') || [])]
+                .find(button => button.textContent === active.textContent);
+            (control || card?.querySelector('summary') || form.querySelector('[name=name]')).focus({ preventScroll: true });
         }
     }
 
-    async function changed() {
+    async function changed(openId) {
         channel.postMessage('changed');
-        await listDisks();
+        await listDisks(openId);
     }
 
     async function runUI(action) {
@@ -187,7 +210,7 @@ export function attachMyFloppies(root, exhibit, { approveMount, insert, read, ej
         clearInterval(timer);
         timer = setInterval(checkpoint, 2500);
         say(`Floppy mounted in ${drive === 'fda' ? 'A:' : 'B:'}.`);
-        await listDisks();
+        await listDisks(id);
     }
 
     function checkpoint() {
@@ -219,7 +242,7 @@ export function attachMyFloppies(root, exhibit, { approveMount, insert, read, ej
             await floppyStore(id, () => ({ id, name, size, image: new Blob([bytes]) }));
             form.reset();
             say(`${name} created. Mount it in B: or A: when the PC is running.`);
-            await changed();
+            await changed(id);
             if (event.submitter === createAndMount) await run(() => mount('fdb', id));
         }).finally(() => {
             creating = false;
