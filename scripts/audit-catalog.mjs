@@ -151,11 +151,18 @@ async function mountAndEject(page, pcem, id, file, bytes) {
     const mounted = page.locator(`[data-mounted="${id}"]`);
     const drive = page.locator('.drive').filter({ has: mounted });
     if (!await drive.count()) return 'n/a';
-    await drive.locator('input[type="file"]').setInputFiles({
-        name: file, mimeType: 'application/octet-stream', buffer: bytes,
-    });
-    await page.waitForFunction(([id, file]) =>
-        document.querySelector(`[data-mounted="${id}"]`)?.textContent === file, [id, file]);
+    const replaceMedia = dialog => dialog.type() === 'confirm' && /^Eject.+and mount /i.test(dialog.message())
+        ? dialog.accept() : dialog.dismiss();
+    page.on('dialog', replaceMedia);
+    try {
+        await drive.locator('input[type="file"]').setInputFiles({
+            name: file, mimeType: 'application/octet-stream', buffer: bytes,
+        });
+        await page.waitForFunction(([id, file]) =>
+            document.querySelector(`[data-mounted="${id}"]`)?.textContent === file, [id, file]);
+    } finally {
+        page.off('dialog', replaceMedia);
+    }
     await drive.locator(pcem ? '[data-eject]' : '[data-action="eject"]').evaluate(button => button.click());
     await page.waitForFunction(id =>
         document.querySelector(`[data-mounted="${id}"]`)?.textContent === 'Empty', id);

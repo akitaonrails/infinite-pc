@@ -25,6 +25,7 @@ const master = JSON.parse(readFileSync(join(base, 'media', index)))[id]?.find(it
     item.drive === 'hda' && (!diskHash || item.sha256 === diskHash));
 const desktop = /[FR]ecycle Bin|[MH]y Documents|My Computer/i;
 const ready = {
+    gem: /GEM Desktop|Desk.*File.*View|Trash.*Floppy|used in [0-9]+ item/i,
     'win-203': /MS.DOS Executive/i,
     'win-30': /Program Manager/i,
     'win-31': /Program Manager/i,
