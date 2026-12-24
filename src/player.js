@@ -1,11 +1,13 @@
+import { diskActivity } from './drive-audio.js';
 import { attachMyFloppies } from './my-floppies.js';
 import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk, machineStates } from './storage.js';
 import { transferFiles, transferFloppy } from './floppy.js';
-import { mountSoftwareDisk, showMountedDisk } from './software.js';
+import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
+import { readDiskImage, readDiskRange } from './disk-reads.js';
 import { connectBrowserLan } from './network.js';
-import { attachMonitorMenu, diskActivity, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
+import { attachMonitorMenu, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { onCatalogReturn } from './workbench.js';
 import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
@@ -71,14 +73,6 @@ function warmDiskReads(disk, ranges, buffer) {
     }
 }
 
-async function mediaBuffer(entry, resolve) {
-    const response = await fetch(foundImage(entry, resolve).url);
-    if (!response.ok) throw new Error(`Could not load ${entry.name}.`);
-    const buffer = await response.arrayBuffer();
-    if (buffer.byteLength !== entry.size) throw new Error(`Incorrect image size for ${entry.name}.`);
-    return buffer;
-}
-
 async function exportRemoteDisk(entry, blocks, file = 'personal-disk.img') {
     const chunkSize = 4 * MIB;
     const writer = window.showSaveFilePicker
@@ -93,12 +87,7 @@ async function exportRemoteDisk(entry, blocks, file = 'personal-disk.img') {
     try {
         for (let start = 0; start < entry.size; start += chunkSize) {
             const end = Math.min(start + chunkSize, entry.size);
-            const response = await fetch(foundImage(entry).url, {
-                headers: { Range: `bytes=${start}-${end - 1}` },
-            });
-            if (response.status !== 206) throw new Error('The server did not return a disk range.');
-            const chunk = new Uint8Array(await response.arrayBuffer());
-            if (chunk.length !== end - start) throw new Error('The disk range is incomplete.');
+            const chunk = await readDiskRange(foundImage(entry).url, start, end);
             while (nextBlock < sorted.length && sorted[nextBlock][0] * 256 < end) {
                 const [index, block] = sorted[nextBlock++];
                 chunk.set(block, index * 256 - start);
@@ -122,6 +111,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     const status = root.querySelector('[role=status]');
     const disk = diskActivity(root);
     const mediaCache = machineMediaCache(exhibit.id);
+    const drives = attachDriveControls(root, entries);
     const resolveMedia = path => mediaCache.url(mediaUrl(path));
     const hostedImage = entry => foundImage(entry, resolveMedia);
     const defaultMaster = !installer && !cleanBoot && entries.find(item => item.drive === 'hda');
@@ -295,8 +285,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     fda: floppy('fda'),
                     fdb: floppy('fdb'),
                     cd: mountedCD,
-                    names: ['fda', 'fdb', 'cdrom'].map(drive =>
-                        root.querySelector(`[data-mounted="${drive}"]`).textContent),
+                    ...drives.snapshot(),
                 };
             }
             await floppies.flush();
@@ -317,7 +306,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     }
 
     function displayMounted(drive, name, entry) {
-        showMountedDisk(root, entries, drive, name, entry, Boolean(emulator));
+        drives.show(drive, { name, entry, running: Boolean(emulator) });
     }
 
     function fit() {
@@ -500,10 +489,22 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 }
                 emulator.keyboard_set_enabled(false);
                 emulator.mouse_set_enabled(false);
+                const devices = emulator.v86?.cpu?.devices;
                 for (const event of ['ide-read-end', 'ide-write-end']) {
                     emulator.add_listener(event, ([channel]) => {
                         if (channel === 0) disk.pulse();
+                        else if (event === 'ide-read-end' && channel === devices?.cdrom?.channel_nr) disk.pulse('optical');
                     });
+                }
+                // v86 has IDE bus events. Its pinned FDC exposes command descriptors for floppy activity.
+                const fdc = devices?.fdc;
+                for (const command of new Set(fdc?.cmd_table)) {
+                    if (!command || !['READ', 'WRITE', 'SEEK', 'RECALIBRATE', 'FORMAT TRACK'].includes(command.name)) continue;
+                    const handler = command.handler;
+                    command.handler = function (args) {
+                        if (this.drives[args[0] & 1]?.buffer) disk.pulse('floppy');
+                        return handler.call(this, args);
+                    };
                 }
                 emulator.add_listener('emulator-stopped', () => {
                     if (!pausing && !finishing && !closing) serial(finish);
@@ -536,12 +537,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 root.querySelector('[data-mounted="cdrom"]').previousElementSibling.textContent =
                     cdLetter ? `CD-ROM (${cdLetter})` : 'CD-ROM';
                 if (checkpoint) {
-                    ['fda', 'fdb', 'cdrom'].forEach((drive, index) => {
-                        const name = checkpoint.names[index];
-                        const entry = entries.find(item => item.name === name
-                            && (drive === 'cdrom' ? item.drive === 'cdrom' : ['fda', 'fdb'].includes(item.drive)));
-                        displayMounted(drive, name === 'Empty' ? undefined : name, entry);
-                    });
+                    drives.restore(checkpoint);
                 } else {
                     displayMounted('fda', selected.fda?.size ? selected.fda.name : floppy && bootFloppy?.name,
                         !selected.fda?.size && floppy ? bootFloppy : undefined);
@@ -598,6 +594,12 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         text(`${name} mounted.`);
     }
 
+    async function mountCatalogDisk(drive, entry) {
+        const hosted = hostedImage(entry);
+        const image = drive === 'cdrom' ? hosted : { buffer: await readDiskImage(hosted.url, entry) };
+        await mount(drive, image, entry.name, entry);
+    }
+
     const floppies = attachMyFloppies(root, exhibit, {
         insert: (drive, id, bytes, name) => mount(drive, { buffer: bytes.buffer }, name),
         read: drive => emulator[`get_disk_${drive}`]().slice(),
@@ -645,13 +647,9 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 await exportRemoteDisk(workbench.savedHD, savedDrive.get_state()[0], 'saved-hd.img');
             } else if (command === 'mount') {
                 const entry = entries[Number(action.dataset.index)];
-                const image = entry.drive === 'cdrom' ? hostedImage(entry) : { buffer: await mediaBuffer(entry, resolveMedia) };
-                await mount(entry.drive, image, entry.name, entry);
+                await mountCatalogDisk(entry.drive, entry);
             } else if (command === 'mount-software' || command === 'mount-software-next') {
-                await mountSoftwareDisk(action, entries, async (target, entry) => {
-                    const image = target === 'cdrom' ? foundImage(entry) : { buffer: await mediaBuffer(entry) };
-                    await mount(target, image, entry.name, entry);
-                });
+                await mountSoftwareDisk(action, entries, mountCatalogDisk);
             } else if (command === 'eject') {
                 await floppies.detach(drive);
                 emulator[`eject_${drive}`]();
@@ -734,6 +732,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         closing = true;
         observer.disconnect();
         settingsObserver.disconnect();
+        disk.stop();
         disconnectLan();
         emulator?.destroy().catch(() => {});
         releaseLocks();

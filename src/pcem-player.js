@@ -1,8 +1,10 @@
+import { diskActivity } from './drive-audio.js';
 import { attachMyFloppies } from './my-floppies.js';
 import screenStyles from './pcem-screen.css?inline';
-import { attachMonitorMenu, diskActivity, fitDisplay, os2ShutdownScreen, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
+import { attachMonitorMenu, fitDisplay, os2ShutdownScreen, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { openPCemDisk } from './pcem-disk.js';
-import { mountSoftwareDisk, showMountedDisk } from './software.js';
+import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
+import { readDiskImage } from './disk-reads.js';
 import { onCatalogReturn } from './workbench.js';
 import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
@@ -17,6 +19,7 @@ export function attachPCem(root, exhibit, config, entries) {
     const controls = [...root.querySelectorAll('[data-runtime]')];
     const disk = diskActivity(root);
     const mediaCache = machineMediaCache(exhibit.id);
+    const drives = attachDriveControls(root, entries);
     let frame;
     let pc;
     let personalDisk;
@@ -57,14 +60,14 @@ export function attachPCem(root, exhibit, config, entries) {
     const say = message => { status.textContent = message; };
     const enabled = value => controls.forEach(control => { control.disabled = !value; });
     function showDisk(drive, name, entry) {
-        showMountedDisk(root, entries, drive, name, entry, Boolean(pc));
+        drives.show(drive, { name, entry, running: Boolean(pc) });
     }
 
     function off(message) {
         personalDisk?.release();
         personalDisk = undefined;
         finishing = false;
-        disk.pulse(false);
+        disk.stop();
         pc = undefined;
         frame?.remove();
         frame = undefined;
@@ -278,9 +281,8 @@ export function attachPCem(root, exhibit, config, entries) {
             } else {
                 const slot = drive === 'fdb' ? 1 : 0;
                 if (entry) {
-                    const response = await fetch(mediaCache.url(mediaUrl(entry.url)));
-                    if (!response.ok) throw new Error(`Disk image is unavailable (HTTP ${response.status}).`);
-                    files = [new File([await response.blob()], entry.name + '.img')];
+                    const bytes = await readDiskImage(mediaCache.url(mediaUrl(entry.url)), entry);
+                    files = [new File([bytes], entry.name + '.img')];
                 }
                 if (files.length) await ui._swapFloppyFile(slot, files[0], name);
                 else ui.setFloppy(slot, '');
@@ -376,7 +378,10 @@ export function attachPCem(root, exhibit, config, entries) {
     addEventListener('pageshow', event => {
         if (event.persisted) location.reload();
     });
-    addEventListener('pagehide', () => personalDisk?.release(), { once: true });
+    addEventListener('pagehide', () => {
+        disk.stop();
+        personalDisk?.release();
+    }, { once: true });
 
     for (const drive of root.querySelectorAll('[data-pcem-drive]')) {
         drive.querySelector(`#pcem-${drive.dataset.pcemDrive}`).addEventListener('change', event => {

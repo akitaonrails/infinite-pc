@@ -228,14 +228,6 @@ export function attachMyFloppies(root, exhibit, { insert, read, eject, show, run
         for (const drive of mounted.keys()) await detach(drive);
     }
 
-    root.querySelector('.crt-menu-panel a[href="/"]')?.addEventListener('click', event => {
-        if (!mounted.size || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        runUI(async () => {
-            await run(flush);
-            location.assign('/');
-        });
-    });
     channel.onmessage = () => runUI(listDisks);
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) checkpoint();

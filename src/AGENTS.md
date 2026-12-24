@@ -1,0 +1,8 @@
+# Frontend contributor guidance
+
+- Keep software metadata in `software.js` and drive state in `drive-controls.js`. Render the drawer, eject controls, and mount confirmation from the state reported by a successful emulator operation. Use content-addressed URLs for persistent catalog identity. Keep older checkpoint fields readable and retain their meaning when writing new checkpoints.
+- Route every v86 catalog mount through the same machine media resolver so Refresh media cache applies from both drawers. Use `disk-reads.js` for full-image and byte-range validation. Keep the v86 and PCem disk layouts and lifecycle rules in their respective adapters.
+- Let the player own Home, shutdown, and save sequencing. Flush mounted user floppies through the player’s finish path. Avoid registering competing navigation handlers or moving persistence into presentation code.
+- Keep adapter-specific behavior explicit. Extract shared code when the call sites have the same invariants, and preserve distinct fallbacks for browsers or emulators when those fallbacks matter.
+- Drive mechanical audio from observed guest I/O. Keep sound settings and playback throttling in the shared audio code, with event detection in the engine adapters.
+- Run `npm test`, `npm run build`, and `git diff --check`. For media changes, verify a real v86 and PCem mount-and-eject flow. Include checkpoint resume when the change affects saved state. Use unit tests for disk validation, mount selection, and backward compatibility.

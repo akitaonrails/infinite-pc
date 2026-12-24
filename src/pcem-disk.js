@@ -1,3 +1,4 @@
+import { readDiskRange } from './disk-reads.js';
 import { diskStore } from './storage.js';
 
 const blockSize = 128 * 1024;
@@ -43,10 +44,7 @@ export async function openPCemDisk(url, catalogPath) {
             slice(start, end) {
                 return {
                     async arrayBuffer() {
-                        const response = await fetch(disk, { headers: { Range: `bytes=${start}-${end - 1}` } });
-                        if (response.status !== 206) throw new Error('The server did not return a disk range.');
-                        const bytes = new Uint8Array(await response.arrayBuffer());
-                        if (bytes.byteLength !== end - start) throw new Error('The disk range is incomplete.');
+                        const bytes = await readDiskRange(disk, start, end);
                         for (let i = Math.floor(start / blockSize); i * blockSize < end; i++) {
                             const block = blocks.get(i);
                             if (!block) continue;

@@ -11,7 +11,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
     const menu = root.querySelector('.crt-menu');
     const trigger = menu.querySelector('summary');
     const settings = crt.querySelector('.monitor-settings');
-    const { scaling, muted, mouseSpeed, diskSound, crtCurvature, crtScanlines, phosphor } = settings.querySelector('form').elements;
+    const { scaling, muted, mouseSpeed, diskSound, removableSound, crtCurvature, crtScanlines, phosphor } = settings.querySelector('form').elements;
     const saveStates = settings.querySelector('[name=saveStates]');
     const clearStates = settings.querySelector('[data-monitor=clear-states]');
     const recoveryStatus = settings.querySelector('[data-recovery-status]');
@@ -31,6 +31,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
         scaling.value = ['sharp', 'integer', 'smooth'].includes(preferences?.scaling) ? preferences.scaling : 'auto';
         muted.checked = preferences?.muted === true;
         diskSound.checked = preferences?.diskSound !== false;
+        removableSound.checked = preferences?.removableSound !== false;
         crtCurvature.checked = preferences?.crtCurvature !== false;
         crtScanlines.checked = preferences?.crtScanlines !== false;
         if ([...mouseSpeed.options].some(option => option.value === preferences?.mouseSpeed)) {
@@ -53,7 +54,8 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
         if (frameRoot) frameRoot.dataset.scaling = scaling.value;
         applyAudio(muted.checked);
         applyMouseSpeed(mouseSpeed.value === 'auto' ? (exhibitId === 'win-31' ? 0.5 : 1) : Number(mouseSpeed.value));
-        disk.setSound(diskSound.checked);
+        const removableEnabled = removableSound.checked && !removableSound.disabled;
+        disk.setSound({ hard: diskSound.checked, floppy: removableEnabled, optical: removableEnabled });
     }
     applySettings();
 
@@ -63,10 +65,11 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
             return;
         }
         applySettings();
-        if (event.target === diskSound && diskSound.checked) disk.prepareSound();
+        if (event.target === diskSound || event.target === removableSound) disk.prepareSound();
         try {
             localStorage.setItem(preferenceKey, JSON.stringify({
                 scaling: scaling.value, muted: muted.checked, mouseSpeed: mouseSpeed.value, diskSound: diskSound.checked,
+                removableSound: removableSound.checked,
                 crtCurvature: crtCurvature.checked, crtScanlines: crtScanlines.checked,
             }));
             if (event.target === phosphor) {
@@ -197,63 +200,6 @@ export function setScanlineRaster(screen, width, height, rows) {
         raster.data[y * 4 + 3] = Math.round(255 * strength * (1 + wave) / 2);
     }
     context.putImageData(raster, 0, 0);
-}
-
-export function diskActivity(root) {
-    const seekVolume = 0.21;
-    const lamp = root.querySelector('.disk-light');
-    let timeout;
-    let enabled = false;
-    let audio;
-    let gain;
-    let recording;
-    let loading;
-    let lastSeek = -Infinity;
-    let nextSeek = 0;
-    return {
-        setSound(value) {
-            enabled = value;
-            if (gain) gain.gain.value = value ? seekVolume : 0;
-        },
-        prepareSound() {
-            if (!enabled || !window.AudioContext) return;
-            try {
-                if (!audio) {
-                    audio = new AudioContext();
-                    gain = audio.createGain();
-                    gain.gain.value = seekVolume;
-                    gain.connect(audio.destination);
-                }
-                audio.resume().catch(() => {});
-                if (!loading && !recording) {
-                    loading = fetch('/assets/hdd-seagate.wav').then(response => {
-                        if (!response.ok) throw new Error('Seek sound unavailable.');
-                        return response.arrayBuffer();
-                    }).then(bytes => audio.decodeAudioData(bytes)).then(buffer => {
-                        recording = buffer;
-                    }).catch(() => {}).finally(() => { loading = undefined; });
-                }
-            } catch {
-                // Keep the activity indicator usable without browser audio.
-            }
-        },
-        pulse(active = true) {
-            clearTimeout(timeout);
-            lamp.classList.toggle('lit', active);
-            if (!active) return;
-            timeout = setTimeout(() => lamp.classList.remove('lit'), 160);
-            if (!enabled || !recording || audio.state !== 'running' || audio.currentTime - lastSeek < 0.15) return;
-            lastSeek = audio.currentTime;
-            const seek = audio.createBufferSource();
-            seek.buffer = recording;
-            seek.connect(gain);
-            seek.onended = () => seek.disconnect();
-            // Rotate through three recorded bursts at their original pitch.
-            const duration = recording.duration / 3;
-            seek.start(0, nextSeek * duration, duration);
-            nextSeek = (nextSeek + 1) % 3;
-        },
-    };
 }
 
 export function returnToCatalog(root) {

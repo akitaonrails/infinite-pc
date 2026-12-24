@@ -279,6 +279,7 @@ function monitor(exhibit, contents, power, hasSoftware, cleanBoot = false) {
                 </select>
                 <label class="monitor-check"><input type="checkbox" name="muted"> Mute guest audio</label>
                 <label class="monitor-check"><input type="checkbox" name="diskSound" checked> Mechanical hard drive sound</label>
+                <label class="monitor-check"><input type="checkbox" name="removableSound" checked${exhibit.engine === 'pcem' ? ' disabled' : ''}> Floppy and CD-ROM sounds${exhibit.engine === 'pcem' ? ' (v86 only)' : ''}</label>
                 <label class="monitor-check"><input type="checkbox" name="crtCurvature" checked> Trinitron-style curved glass</label>
                 <label class="monitor-check"><input type="checkbox" name="crtScanlines" checked> CRT scanlines</label>
                 ${exhibit.phosphor ? `<label for="monitor-phosphor">DOS monitor phosphor</label>
@@ -625,17 +626,16 @@ async function player(exhibit) {
     if (network) serveBrowserLan().then(available => {
         if (available) root.querySelector('[data-frogfind-help]').hidden = false;
     });
-    if (alternate.url) {
-        const { attachPCem } = await import('./pcem-player.js');
-        attachPCem(root, exhibit, alternate, entries);
-    }
-    if (canBoot) {
-        try {
+    try {
+        if (alternate.url) {
+            const { attachPCem } = await import('./pcem-player.js');
+            attachPCem(root, exhibit, alternate, entries);
+        } else if (canBoot) {
             const { attachPlayer } = await import('./player.js');
             attachPlayer(root, exhibit, entries, media.blank || {}, workbench, { installer, installerBase, libraryCD, cleanBoot });
-        } catch {
-            document.querySelector('[role=status]').textContent = 'The emulator could not be loaded.';
         }
+    } catch {
+        root.querySelector('.player-status').textContent = 'The emulator could not be loaded.';
     }
 }
 

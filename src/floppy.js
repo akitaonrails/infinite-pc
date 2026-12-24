@@ -1,11 +1,6 @@
 // Conventional DOS 1.44 MB FAT12 floppy with two FAT copies and 224 root entries.
 const SECTOR = 512;
 const FAT = SECTOR;
-const FAT_SIZE = 9 * SECTOR;
-const ROOT = 19 * SECTOR;
-const DATA = 33 * SECTOR;
-const CAPACITY = 2880 * SECTOR;
-const CLUSTERS = (CAPACITY - DATA) / SECTOR;
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
 
@@ -36,14 +31,25 @@ const formats = {
     1440: [18, 2, 1, 224, 0xf0, 9],
 };
 
-export async function transferFloppy(files, size = 1440) {
-    const [sectors, heads, sectorsPerCluster, rootEntries, media, fatSectors] = formats[size];
+function floppyLayout(size) {
+    const format = Object.hasOwn(formats, size) && formats[size];
+    if (!format) throw new Error('Choose a supported floppy size.');
+    const [sectors, heads, sectorsPerCluster, rootEntries, media, fatSectors] = format;
     const fatSize = fatSectors * SECTOR;
-    const root = SECTOR + fatSize * 2;
+    const root = FAT + fatSize * 2;
     const data = root + rootEntries * 32;
     const capacity = size * 1024;
     const clusterSize = sectorsPerCluster * SECTOR;
     const clusters = Math.floor((capacity - data) / clusterSize);
+    return { sectors, heads, sectorsPerCluster, rootEntries, media, fatSectors,
+        fatSize, root, data, capacity, clusterSize, clusters };
+}
+
+const transferLayout = floppyLayout(1440);
+
+export async function transferFloppy(files, size = 1440) {
+    const { sectors, heads, sectorsPerCluster, rootEntries, media, fatSectors,
+        fatSize, root, data, capacity, clusterSize, clusters } = floppyLayout(size);
     if (files.length > rootEntries) throw new Error(`This floppy can hold up to ${rootEntries} files in its root directory.`);
     const bytes = new Uint8Array(capacity);
     const view = new DataView(bytes.buffer);
@@ -89,28 +95,29 @@ export async function transferFloppy(files, size = 1440) {
 }
 
 export function transferFiles(bytes) {
-    if (bytes.length !== CAPACITY) throw new Error('Expected an Infinite PC transfer floppy.');
+    const { root, data, capacity, clusters, rootEntries, fatSectors, sectorsPerCluster } = transferLayout;
+    if (bytes.length !== capacity) throw new Error('Expected an Infinite PC transfer floppy.');
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    if (view.getUint16(11, true) !== SECTOR || bytes[13] !== 1
+    if (view.getUint16(11, true) !== SECTOR || bytes[13] !== sectorsPerCluster
         || view.getUint16(14, true) !== 1 || bytes[16] !== 2
-        || view.getUint16(17, true) !== 224 || view.getUint16(22, true) !== 9) {
+        || view.getUint16(17, true) !== rootEntries || view.getUint16(22, true) !== fatSectors) {
         throw new Error('The floppy layout changed. Download the image to recover its files.');
     }
     const files = [];
-    for (let entry = ROOT; entry < DATA; entry += 32) {
+    for (let entry = root; entry < data; entry += 32) {
         if (!bytes[entry]) break;
         if (bytes[entry] === 0xe5 || bytes[entry + 11] & 0x18) continue;
         const stem = decoder.decode(bytes.subarray(entry, entry + 8)).trim();
         const ext = decoder.decode(bytes.subarray(entry + 8, entry + 11)).trim();
         const size = view.getUint32(entry + 28, true);
-        if (size > CLUSTERS * SECTOR) continue;
+        if (size > clusters * SECTOR) continue;
         let cluster = view.getUint16(entry + 26, true);
         const content = new Uint8Array(size);
         const seen = new Set();
         let offset = 0;
-        while (offset < size && cluster >= 2 && cluster < CLUSTERS + 2 && !seen.has(cluster)) {
+        while (offset < size && cluster >= 2 && cluster < clusters + 2 && !seen.has(cluster)) {
             seen.add(cluster);
-            const start = DATA + (cluster - 2) * SECTOR;
+            const start = data + (cluster - 2) * SECTOR;
             const count = Math.min(SECTOR, size - offset);
             content.set(bytes.subarray(start, start + count), offset);
             offset += count;
