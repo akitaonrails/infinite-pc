@@ -1,5 +1,5 @@
 import catalog from './catalog.json';
-import { software, softwareFor } from './software.js';
+import { collectLibraryMedia, compatibleLibraryMedia, software, softwareFor, visibleSoftwareTitles } from './software.js';
 import { attachDrawerDock, attachPowerSwitch } from './workbench.js';
 import { floppyDrawer, savedFloppyPicker } from './my-floppies.js';
 import { serveBrowserLan } from './network.js';
@@ -26,7 +26,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 
 async function loadMedia() {
     // Versioned catalogs extend an existing media release without replacing its index.
-    for (const index of ['/media/index-dos-terminate-v1.json', '/media/index-os2-browser-v3.json', '/media/index-os2-browser-v2.json',
+    for (const index of ['/media/index-library-extensions-v1.json', '/media/index-dos-terminate-v1.json', '/media/index-os2-browser-v3.json', '/media/index-os2-browser-v2.json',
         '/media/index-windows-fast-v4.json', '/media/index-windows-fast-v3.json', '/media/index-windows-fast-v2.json', '/media/index-windows-fast-v1.json',
         '/media/index-windows-clean-v1.json', '/media/index-win98-desktop-v1.json',
         '/media/index-win98-clean-v1.json', '/media/index-dos-office-v1.json', '/media/index.json']) {
@@ -40,10 +40,11 @@ async function loadMedia() {
 const previewIndex = location.pathname === '/' ? fetch('/runtime/previews/index.json')
     .then(response => response.ok ? response.json() : []).catch(() => []) : [];
 const media = await loadMedia();
-const library = media.library || [];
 const workbench = media.workbench || {};
-const titles = [...new Map([...software, ...(media.libraryTitles || [])]
+const configuredTitles = [...new Map([...software, ...(media.libraryTitles || [])]
     .map(title => [title.source, title])).values()];
+const library = collectLibraryMedia(media, configuredTitles);
+const titles = visibleSoftwareTitles(configuredTitles, library);
 
 function archiveSource(item) {
     return typeof item.url === 'string' && item.url.startsWith('https://') ? item.url : hostname + item.source;
@@ -84,12 +85,13 @@ function state(exhibit) {
 }
 
 function exhibitCard(exhibit, previews) {
-    const [label, kind] = state(exhibit);
+    const [, kind] = state(exhibit);
     const path = exhibitPath(exhibit);
+    const setup = kind === 'installer';
     const family = exhibit.family.toLowerCase().replace(/\W/g, '');
     const preview = exhibit.preview || (previews.has(exhibit.id) ? `/runtime/previews/${exhibit.id}.webp` : '');
     return `<article class="card">
-        <a href="${path}" class="crt catalog-crt" aria-label="Open ${escape(exhibit.name)}">
+        <a href="${path}${setup ? '?install=1' : ''}" class="crt catalog-crt" aria-label="${setup ? 'Open setup for' : 'Open'} ${escape(exhibit.name)}">
             <div class="bezel"><div class="catalog-screen ${family}" aria-hidden="true">
                 ${preview
                     ? `<img src="${escape(preview)}" alt="" width="480" height="360" loading="lazy" decoding="async">`
@@ -99,8 +101,6 @@ function exhibitCard(exhibit, previews) {
         </a>
         <div><span class="card-year">${exhibit.year}</span><h3>${escape(exhibit.name)}</h3></div>
         <p>${escape(exhibit.description)}</p>
-        <div class="card-bottom"><span class="status ${kind}">${label}</span>
-        <a class="button small ${kind === 'ready' ? 'primary' : ''}" href="${path}${kind === 'installer' ? '?install=1' : ''}">${kind === 'ready' ? 'Open PC' : kind === 'installer' ? 'Open setup' : 'View exhibit'} <span aria-hidden="true">→</span></a></div>
     </article>`;
 }
 
@@ -195,7 +195,7 @@ function softwareBins(suggested, entries, drives, defaultFloppy) {
     const bins = new Map(mediaBins.map(([format]) => [format, []]));
     suggested.forEach((item, index) => {
         const available = library.filter(media => media.software === item.source);
-        const disks = available.filter(media => drives.includes(media.drive) && entries.includes(media));
+        const disks = compatibleLibraryMedia(available, drives).filter(media => entries.includes(media));
         bins.get(mediaBin(disks)).push(softwareCard(item, disks, available, entries, defaultFloppy, index));
     });
     return mediaBins.map(([format, label]) => bins.get(format).length
@@ -212,7 +212,9 @@ function softwareSearchText(item) {
 }
 
 function installerDisks(entries, owned) {
-    const disks = owned.filter(item => item.drive === 'fda' && entries.includes(item));
+    const disks = owned.filter(item => item.drive === 'fda')
+        .map(item => entries.find(candidate => candidate.url === item.url))
+        .filter(Boolean);
     if (disks.length < 2) return '';
     return `<div class="software-mount installer-disks" data-mounted-index="0" data-mounted-drive="fda">
         <label>Installation floppy <select data-software-image data-runtime disabled>

@@ -278,6 +278,10 @@ Saved HD is a second IDE drive on compatible v86 exhibits. Its copy-on-write dat
 
 The software library searches the title metadata and can filter for local media. The same private manifest can add custom `libraryTitles` entries. Each uses the fields `source`, `name`, `families`, `years`, `kind`, and `note`. The identifier in `source` must match the `software` value on its disk entries under `library`. Use a two-year compatibility range and an optional HTTPS `url` for the archive page. An optional `requiresNetwork` value limits exhibit links and drawer availability to default disks with that `network` value.
 
+The [library extensions manifest](../deploy/examples/library-extensions.json) imports checksum-pinned installers into an existing media index. Use the active index as `index.json` in a separate staging directory, then run `python3 scripts/media.py --update-index --media STAGING --manifest deploy/examples/library-extensions.json`. Install 7-Zip, dosfstools, mtools, and xorriso. Keep privately acquired media in the authenticated collection. Publish disk objects before the versioned `index-library-extensions-v1.json` and [verify the changed files in S3](netlify.md#back-up-the-nas).
+
+To add your own Microsoft Plus! disc, copy the [Windows 95 Plus manifest](../deploy/examples/windows95-plus-media.json) next to your `plus95.iso` and import it with the same command, using that manifest. Its `exhibits` list keeps the installer in the Windows 95 drawer.
+
 [FreeDOS 1.4 package repository](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/index.html).
 
 ## Prepare MS-DOS 3.30 on C:
@@ -295,6 +299,8 @@ Add `msdos330.img` as an `hda` entry under `msdos-330` in the private manifest. 
 ## Prepare DOS mouse and CD-ROM support
 
 Run `python3 scripts/dos-devices.py BASE.img PREPARED.img --cache "$root/web/downloads"` on the installed MS-DOS 3.30 or 6.22 disk. The script downloads pinned CuteMouse, XCDROM, and SHSUCDX packages, then adds their startup commands to a copy of the disk.
+
+For installed MS-DOS 3.30, MS-DOS 6.22, and FreeDOS guests, run `python3 scripts/guest-guides.py SOURCE STAGING --dos-sound-blaster` to add the v86 Sound Blaster 16 settings to copies of the current masters. DOS software that drives the card directly can use port 220h, IRQ 5, DMA 1, and high DMA 5. Use an explicit guest driver for systems that require one.
 
 Use `--expand-622` on the original MS-DOS 6.22 master to make a 63 MiB FAT16 disk with room for applications. This option requires dosfstools and QEMU. It runs DOS 6.22’s own `SYS` command in a local VM and copies the original installation.
 

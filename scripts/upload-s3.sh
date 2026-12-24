@@ -5,7 +5,7 @@ set -euo pipefail
 usage() {
     cat <<'HELP'
 Usage:
-  scripts/upload-s3.sh [archive|verify|plan]
+  scripts/upload-s3.sh [archive|verify|plan] [--files-from FILE]
   scripts/upload-s3.sh release DIRECTORY RELEASE_ID
 
 Environment:
@@ -17,6 +17,7 @@ Environment:
 
 The bucket must already exist in your AWS account and block all public access.
 A restart skips completed objects verified by rclone's checksum comparison.
+FILE contains one regular file path relative to the NAS project root per line.
 HELP
 }
 
@@ -25,13 +26,35 @@ bucket=${INFINITE_PC_BUCKET:-infinitepc}
 region=${INFINITE_PC_REGION:-us-east-2}
 source_dir=${INFINITE_PC_NAS:-}
 prefix=nas
+file_list=
 case "$mode" in
     -h|--help) usage; exit 0 ;;
     archive|verify|plan)
-        [[ $# -le 1 ]] || { usage >&2; exit 2; }
+        if [[ $# -eq 3 && $2 == --files-from ]]; then
+            file_list=$(realpath -- "$3")
+            [[ -s $file_list ]] || { echo 'Select a nonempty list of NAS files.' >&2; exit 2; }
+        elif [[ $# -gt 1 ]]; then
+            usage >&2
+            exit 2
+        fi
         [[ -n "$source_dir" ]] || { echo 'Set INFINITE_PC_NAS to the local NAS project root.' >&2; exit 2; }
         [[ -f "$source_dir/wizard-catalog.json" && -d "$source_dir/web/private" ]] ||
             { echo "The NAS project tree is unavailable at $source_dir" >&2; exit 1; }
+        if [[ -n $file_list ]]; then
+            source_dir=$(realpath -e -- "$source_dir")
+            while IFS= read -r item || [[ -n $item ]]; do
+                [[ -n $item && $item != /* && $item != */ && /$item/ != */../* &&
+                    -f "$source_dir/$item" ]] || {
+                    echo 'The list must contain only existing files relative to the NAS project root.' >&2
+                    exit 2
+                }
+                expected=$(realpath -es -- "$source_dir/$item")
+                [[ $(realpath -e -- "$source_dir/$item") == "$expected" ]] || {
+                    echo 'A selected file or one of its parent paths is a symlink.' >&2
+                    exit 2
+                }
+            done < "$file_list"
+        fi
         ;;
     release)
         [[ $# -eq 3 && $3 =~ ^[a-z0-9][a-z0-9-]*$ ]] || { usage >&2; exit 2; }
@@ -48,7 +71,7 @@ esac
 
 [[ $bucket =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ && $region =~ ^[a-z0-9-]+$ ]] ||
     { echo 'Invalid bucket or AWS region.' >&2; exit 2; }
-[[ -z $(find "$source_dir" ! -type f ! -type d -print -quit) ]] ||
+[[ -n $file_list || -z $(find "$source_dir" ! -type f ! -type d -print -quit) ]] ||
     { echo 'Source contains a symlink or special file. Resolve it before copying.' >&2; exit 1; }
 
 for tool in aws rclone flock; do
@@ -80,6 +103,9 @@ flags=(
     --transfers 3 --checkers 8 --retries 5 --retries-sleep 15s --low-level-retries 10
     --stats 30s --log-level INFO --log-file "$log"
 )
+if [[ -n $file_list ]]; then
+    flags+=(--files-from-raw "$file_list")
+fi
 printf '%s %s -> s3://%s/%s\nLog: %s\n' "$mode" "$source_dir" "$bucket" "$prefix" "$log"
 if [[ $mode == verify ]]; then
     rclone check "$source_dir" "$remote" --one-way "${flags[@]}"

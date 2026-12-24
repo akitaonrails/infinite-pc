@@ -1,0 +1,510 @@
+{
+  "library": [
+    {
+      "software": "aldus-pagemaker",
+      "name": "Aldus PageMaker 4.0 \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/aldus-pagemaker-for-windows-4/Aldus%20PageMaker%20for%20Windows%20v4.0%20%281991%29%20-%20Disk%201.img",
+      "sha256": "a01c0264cee54978b2d64d028437a2545f7f53ce93533524937233d63aaf6e7b"
+    },
+    {
+      "software": "aldus-pagemaker",
+      "name": "Aldus PageMaker 4.0 \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/aldus-pagemaker-for-windows-4/Aldus%20PageMaker%20for%20Windows%20v4.0%20%281991%29%20-%20Disk%202.img",
+      "sha256": "d60924c6a0614ab86685657bc6b6126ea7cc1358e94c1e9980a939db56f68a11"
+    },
+    {
+      "software": "aldus-pagemaker",
+      "name": "Aldus PageMaker 4.0 \u2014 Disk 3",
+      "drive": "fda",
+      "url": "https://archive.org/download/aldus-pagemaker-for-windows-4/Aldus%20PageMaker%20for%20Windows%20v4.0%20%281991%29%20-%20Disk%203.img",
+      "sha256": "5462691c7d4d6c6e762a062a5fd54b86a8da9452ad4b5e9c5f9ad5f2da85beb6"
+    },
+    {
+      "software": "aldus-pagemaker",
+      "name": "Aldus PageMaker 4.0 \u2014 Disk 4",
+      "drive": "fda",
+      "url": "https://archive.org/download/aldus-pagemaker-for-windows-4/Aldus%20PageMaker%20for%20Windows%20v4.0%20%281991%29%20-%20Disk%204.img",
+      "sha256": "db571aab6c53f319a5187a53718b3aa870bfe6e654b9807b0e3063e868567213"
+    },
+    {
+      "software": "aldus-pagemaker",
+      "name": "Aldus PageMaker 4.0 \u2014 Disk 5",
+      "drive": "fda",
+      "url": "https://archive.org/download/aldus-pagemaker-for-windows-4/Aldus%20PageMaker%20for%20Windows%20v4.0%20%281991%29%20-%20Disk%205.img",
+      "sha256": "eaf854d596ea820bdfdc90c185e78c439be3669d9fe9a6711d5b9fa65aa3aa97"
+    },
+    {
+      "software": "aldus-pagemaker",
+      "name": "Aldus PageMaker 4.0 \u2014 Disk 6",
+      "drive": "fda",
+      "url": "https://archive.org/download/aldus-pagemaker-for-windows-4/Aldus%20PageMaker%20for%20Windows%20v4.0%20%281991%29%20-%20Disk%206.img",
+      "sha256": "784dcfc41d4a1ccea9872e6b7add48df3cbc2a3adce9aca9e8d100b810c639cf"
+    },
+    {
+      "software": "aldus-pagemaker",
+      "name": "Aldus PageMaker 4.0 \u2014 Disk 7",
+      "drive": "fda",
+      "url": "https://archive.org/download/aldus-pagemaker-for-windows-4/Aldus%20PageMaker%20for%20Windows%20v4.0%20%281991%29%20-%20Disk%207.img",
+      "sha256": "99c4b82be99ad50bd2366bba025e6894af08b782378155ab2ede90a662e9afff"
+    },
+    {
+      "software": "aldus-pagemaker",
+      "name": "Aldus PageMaker 4.0 \u2014 Printer Drivers",
+      "drive": "fda",
+      "url": "https://archive.org/download/aldus-pagemaker-for-windows-4/Aldus%20PageMaker%20for%20Windows%20v4.0%20%281991%29%20-%20Printer%20Drivers.img",
+      "sha256": "e5a77ff08b14914dae1ec465e97903734e7d9502b450211366e92ab748df99ca"
+    },
+    {
+      "software": "microsoft-visual-bas/30",
+      "name": "Microsoft Visual Basic 3.0 Professional installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/ms-vbpro-30/VBPRO30.ISO",
+      "sha256": "575c74c448fd3af244ad9fd3f6c78392ba0dda6a58521c0be29703807509d520"
+    },
+    {
+      "software": "microsoft-office/4x",
+      "name": "Microsoft Office 4.3 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/microsoft-office-4.3/Microsoft%20Office%204.3.iso",
+      "sha256": "94fff9cbffd547d0aba055aa687885b53fc1632d01934634f582c82d0b8fbba0"
+    },
+    {
+      "software": "microsoft-office/95",
+      "name": "Microsoft Office 95 Standard installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/MicrosoftOffice95StandardVersion7.01995EnglishOEM/OFFICE95.iso",
+      "sha256": "57da0d4103320b73a85d5d6ce17b2ab973fbe81c0d7b00cf4b334be3be6d2911"
+    },
+    {
+      "software": "delphi/1x",
+      "name": "Borland Delphi 1.0 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/Borland_Delphi_Windows_V1/Borland_Delphi_Windows_V1.iso",
+      "sha256": "7fb41e3c44a126da76dee3f41a4e8e50c106ca668fdd69376b5eaacc377454c5"
+    },
+    {
+      "software": "ad-ps/5x",
+      "name": "Adobe Photoshop 5.0 application CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/adobe-photoshop-5.0-1998/Disc%201%20-%20Application.iso",
+      "sha256": "702c69dca881cd28fc4e07a5c520c0d29406a0de51896ff6113b983a609b6527"
+    },
+    {
+      "software": "dbase",
+      "name": "dBASE III Plus 1.1 \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/Ashton-TateDBaseIIIPLUSV1.1/disk1.img",
+      "sha256": "774a38cc404b045412f9aa87e0c1693d16c1c6ac2228bdcdbe33a91473000bc7"
+    },
+    {
+      "software": "dbase",
+      "name": "dBASE III Plus 1.1 \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/Ashton-TateDBaseIIIPLUSV1.1/disk2.img",
+      "sha256": "d1f7f75b1483e8440f174e5fbd99c2873c139e3651a11d2733a761ddf23282fb"
+    },
+    {
+      "software": "borland-turbo-c/2x",
+      "name": "Turbo C 2.0 \u2014 Install, Help",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-c-2.0-360k/Install%2C%20Help.img",
+      "sha256": "7189437451fd7019929587743d3611fa70a309ca7a36ef990fdb22f79cbc60e4"
+    },
+    {
+      "software": "borland-turbo-c/2x",
+      "name": "Turbo C 2.0 \u2014 Integrated Development Environment",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-c-2.0-360k/Integrated%20Development%20Environment.img",
+      "sha256": "bd021e3d4ee2d57f8e56fb3fffce10de48b4bc0d47d507ba5bb603a69a3d989a"
+    },
+    {
+      "software": "borland-turbo-c/2x",
+      "name": "Turbo C 2.0 \u2014 Command Line, Utilities",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-c-2.0-360k/Command%20Line%2C%20Utilities.img",
+      "sha256": "c95b218ad8ffb28170e06bfb038c2baa40661a2670aab3573e797c3dc1675765"
+    },
+    {
+      "software": "borland-turbo-c/2x",
+      "name": "Turbo C 2.0 \u2014 Header Files, Libraries",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-c-2.0-360k/Header%20Files%2C%20Libraries.img",
+      "sha256": "8c85a12ce249dd92aa73d8b85ac085b27e1e475fd1ac76d46283bb31c7bb4983"
+    },
+    {
+      "software": "borland-turbo-c/2x",
+      "name": "Turbo C 2.0 \u2014 Libraries",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-c-2.0-360k/Libraries.img",
+      "sha256": "880ed8d9aef5c1d0d57039ce415a3427cb0189579930702ff76084c3ff1faa17"
+    },
+    {
+      "software": "borland-turbo-c/2x",
+      "name": "Turbo C 2.0 \u2014 Examples, BGI, Misc",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-c-2.0-360k/Examples%2C%20BGI%2C%20Misc.img",
+      "sha256": "d199e725a96db7e5d17f3fb3a8e33a7c99e1cb6cd7943acc1cb377bb5af6ce90"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D1_Install1",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D1_Install1.img"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D2_Install2",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D2_Install2.img"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D3_Program1",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D3_Program1.img"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D4_Program2",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D4_Program2.img"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D5_Spell1",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D5_Spell1.img"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D6_Spell2",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D6_Spell2.img"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D7_Ptr1",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D7_Ptr1.img"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D8_Ptr2",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D8_Ptr2.img"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D9_Printer1",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D9_Printer1.img"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D10_Printer2",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D10_Printer2.img"
+    },
+    {
+      "software": "wordperfect/5x-dos",
+      "name": "WordPerfect 5.1 \u2014 D11_Printer3",
+      "drive": "fda",
+      "url": "https://archive.org/download/WordPerfect5.1.1989-11-06/WordPerfect%205.1%20%2811-06-89%29%20%285.25%29.7z",
+      "sha256": "347b8b30adac7d46e7cdd35be37fec8b7248ae580d7416239230a33d4ab4b649",
+      "member": "WordPerfect 5.1 (11-06-89) (5.25)/D11_Printer3.img"
+    },
+    {
+      "software": "in-a-vision/123",
+      "name": "Micrografx In-A-Vision \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/mswin1.0-inavision/Windows%201.0%20In%2Aa%2AVision%201.01%20runtime%20%285.25-360KB%29.zip",
+      "sha256": "2e0f5c5bfe059e571a0c90afb47aeb3b7e627acd64659caf00253e10d215a7b1",
+      "member": "disk01.img",
+      "archive": "zip"
+    },
+    {
+      "software": "in-a-vision/123",
+      "name": "Micrografx In-A-Vision \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/mswin1.0-inavision/Windows%201.0%20In%2Aa%2AVision%201.01%20runtime%20%285.25-360KB%29.zip",
+      "sha256": "2e0f5c5bfe059e571a0c90afb47aeb3b7e627acd64659caf00253e10d215a7b1",
+      "member": "disk02.img",
+      "archive": "zip"
+    },
+    {
+      "software": "in-a-vision/123",
+      "name": "Micrografx In-A-Vision \u2014 Disk 3",
+      "drive": "fda",
+      "url": "https://archive.org/download/mswin1.0-inavision/Windows%201.0%20In%2Aa%2AVision%201.01%20runtime%20%285.25-360KB%29.zip",
+      "sha256": "2e0f5c5bfe059e571a0c90afb47aeb3b7e627acd64659caf00253e10d215a7b1",
+      "member": "disk03.img",
+      "archive": "zip"
+    },
+    {
+      "software": "in-a-vision/123",
+      "name": "Micrografx In-A-Vision \u2014 Disk 4",
+      "drive": "fda",
+      "url": "https://archive.org/download/mswin1.0-inavision/Windows%201.0%20In%2Aa%2AVision%201.01%20runtime%20%285.25-360KB%29.zip",
+      "sha256": "2e0f5c5bfe059e571a0c90afb47aeb3b7e627acd64659caf00253e10d215a7b1",
+      "member": "disk04.img",
+      "archive": "zip"
+    },
+    {
+      "software": "winzip/6x",
+      "name": "WinZip 6.0 (16-bit) shareware floppy",
+      "drive": "fda",
+      "url": "https://files.oldos.org/files/win3x/winzip60.exe",
+      "sha256": "d1e1543dc7885cd6753d725a58c2009de98fd876c68fa33b0301723ab567ce46",
+      "filename": "WINZIP60.EXE",
+      "wrap": "floppy-360k"
+    },
+    {
+      "software": "netscape-navigator",
+      "name": "Netscape Navigator 3.04 (16-bit) installation CD",
+      "drive": "cdrom",
+      "url": "https://netscape.retropc.se/3/n16e304.exe",
+      "sha256": "9474441cacc854bf3b1cbd6c7b794b084cb00140dd93783c4e76b2c832aa1343",
+      "filename": "N16E304.EXE",
+      "wrap": "iso"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK1",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK2",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 3",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK3",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 4",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK4",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 5",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK5",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 6",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK6",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 7",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK7",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 8",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK8",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 9",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK9",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 10",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK10",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 11",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK11",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "turbo-pascal/7x",
+      "name": "Turbo Pascal 7.0 \u2014 Disk 12",
+      "drive": "fda",
+      "url": "https://archive.org/download/turbo-pascal-7-box-set-12-floppies/Turbo%20Pascal%207%20Box%20Set%2012%20floppies.zip",
+      "sha256": "4f18073b314d98beeb6fcb260c15bebba93021d2f3e08a3aa2989b084e631cc4",
+      "directory": "DISK12",
+      "wrap": "floppy-1440k-zip"
+    },
+    {
+      "software": "clipper/summer87",
+      "name": "Clipper Summer '87 \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/clipper-summer-87/Clipper-Summer-87.zip",
+      "sha256": "102b6077fe18655f8db205b2f5f71e3a4ee98d3e07b99022565d329c97e865b6",
+      "directory": "DISK1",
+      "wrap": "floppy-360k-zip"
+    },
+    {
+      "software": "clipper/summer87",
+      "name": "Clipper Summer '87 \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/clipper-summer-87/Clipper-Summer-87.zip",
+      "sha256": "102b6077fe18655f8db205b2f5f71e3a4ee98d3e07b99022565d329c97e865b6",
+      "directory": "DISK2",
+      "wrap": "floppy-360k-zip"
+    },
+    {
+      "software": "clipper/summer87",
+      "name": "Clipper Summer '87 \u2014 Disk 3",
+      "drive": "fda",
+      "url": "https://archive.org/download/clipper-summer-87/Clipper-Summer-87.zip",
+      "sha256": "102b6077fe18655f8db205b2f5f71e3a4ee98d3e07b99022565d329c97e865b6",
+      "directory": "DISK3",
+      "wrap": "floppy-360k-zip"
+    },
+    {
+      "software": "clipper/summer87",
+      "name": "Clipper Summer '87 \u2014 Disk 4",
+      "drive": "fda",
+      "url": "https://archive.org/download/clipper-summer-87/Clipper-Summer-87.zip",
+      "sha256": "102b6077fe18655f8db205b2f5f71e3a4ee98d3e07b99022565d329c97e865b6",
+      "directory": "DISK4",
+      "wrap": "floppy-360k-zip"
+    },
+    {
+      "software": "clipper/summer87",
+      "name": "Clipper Summer '87 \u2014 Disk 5",
+      "drive": "fda",
+      "url": "https://archive.org/download/clipper-summer-87/Clipper-Summer-87.zip",
+      "sha256": "102b6077fe18655f8db205b2f5f71e3a4ee98d3e07b99022565d329c97e865b6",
+      "directory": "DISK5",
+      "wrap": "floppy-360k-zip"
+    },
+    {
+      "software": "clipper/52",
+      "name": "CA-Clipper 5.2 \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/clipper-52/CLIPPER52%20-%20Disk%201.img",
+      "sha256": "16299b7c22c7f63261a126af60d430182602d25bfaa9b50e8d66b165ce616a14"
+    },
+    {
+      "software": "clipper/52",
+      "name": "CA-Clipper 5.2 \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/clipper-52/CLIPPER52%20-%20Disk%202.img",
+      "sha256": "ef52f9b50dcbe166ec2e6a916801b17519a79cbf99a01321b55dc3117ef32404"
+    },
+    {
+      "software": "microsoft-visual-bas/10",
+      "name": "Visual Basic 1.0 \u2014 Disk 1",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-visual-basic-1.0-for-windows-3.5-1991/Microsoft%20Visual%20Basic%201.0%20for%20Windows%20%283.5%27%27%29%20%281991%29.zip",
+      "sha256": "a59d8b0fdedbcb21108a713eb103c9407b676b41ab5fc24f2539fa27ffb11beb",
+      "member": "DISK01.IMG",
+      "archive": "zip"
+    },
+    {
+      "software": "microsoft-visual-bas/10",
+      "name": "Visual Basic 1.0 \u2014 Disk 2",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-visual-basic-1.0-for-windows-3.5-1991/Microsoft%20Visual%20Basic%201.0%20for%20Windows%20%283.5%27%27%29%20%281991%29.zip",
+      "sha256": "a59d8b0fdedbcb21108a713eb103c9407b676b41ab5fc24f2539fa27ffb11beb",
+      "member": "DISK02.IMG",
+      "archive": "zip"
+    },
+    {
+      "software": "microsoft-visual-bas/10",
+      "name": "Visual Basic 1.0 \u2014 Disk 3",
+      "drive": "fda",
+      "url": "https://archive.org/download/microsoft-visual-basic-1.0-for-windows-3.5-1991/Microsoft%20Visual%20Basic%201.0%20for%20Windows%20%283.5%27%27%29%20%281991%29.zip",
+      "sha256": "a59d8b0fdedbcb21108a713eb103c9407b676b41ab5fc24f2539fa27ffb11beb",
+      "member": "DISK03.IMG",
+      "archive": "zip"
+    },
+    {
+      "software": "delphi/2x",
+      "name": "Borland Delphi 2.0 Developer installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/DelphiDeveloper2/DelphiDeveloper2.iso",
+      "sha256": "08c823b972d0586d2e68a9e4efce4d4905da215869f7f7eaf449aee704d5764e"
+    },
+    {
+      "software": "delphi/6x",
+      "name": "Borland Delphi 6 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/borland-delphi-6/Borland%20Delphi%206.iso",
+      "sha256": "7b81ad08ea8701789c6df771b1f9800c281b61d12fe7063f5a17d669fe48b10f"
+    },
+    {
+      "software": "director/8x",
+      "name": "Macromedia Director 8 installer CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/macromediadirector8/Setup.exe",
+      "sha256": "6b4945827f2880dbc949f55a5f1053aa7b0ce38c0f498657fd0ad66f81c23f2b",
+      "filename": "SETUP.EXE",
+      "wrap": "iso"
+    }
+  ]
+}

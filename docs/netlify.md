@@ -16,6 +16,8 @@ scripts/upload-s3.sh verify
 
 The archive stores every file under `INFINITE_PC_NAS` at the same relative path under `s3://infinitepc/nas/`. S3 receives raw file bytes. NAS sparse files and hard links come to about 350 GiB when expanded to individual objects. The copy only creates or updates objects, checks their contents, and keeps extra remote objects. Pause any writers creating or changing disk images before taking a consistent backup.
 
+For a media update, use `scripts/upload-s3.sh archive --files-from changed-media.txt` to upload and verify just the changed files. List one NAS-relative file per line, including the new media index, its new disk objects, and any new archives or manifests. Run `scripts/upload-s3.sh verify --files-from changed-media.txt` to recheck those files.
+
 For a long run, start the same command in an existing terminal multiplexer or detach it:
 
 ```sh

@@ -86,7 +86,6 @@ input[type=search], select { width: 100%; border: 1px solid #a1aa99; box-shadow:
 .card-year { color: var(--muted); display: block; margin: 0 0 3px; }
 .card h3, .software-card h3 { font-size: 1.02rem; margin: 0; letter-spacing: -.025em; }
 .card p, .software-card p { color: var(--muted); margin: 0; font-size: .85rem; }
-.card-bottom { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; border-top: 1px solid #e1e2d6; padding-top: 9px; }
 .status { display: inline-flex; align-items: center; gap: 6px; font: 600 .73rem 'Courier New', monospace; color: var(--muted); white-space: nowrap; }
 .status::before { content: ''; width: 7px; height: 7px; background: #aca170; }
 .status.ready::before { background: #3f8053; }

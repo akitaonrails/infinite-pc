@@ -83,6 +83,9 @@ FAT_FILES = {
 PCEM = {"pcdos-100", "pcdos-200", "msdos-4-beta", "os2-debugger", "os2-13",
         "os2-warp3", "os2-warp4", "chicago-58s", "winme"}
 FLOPPY_ONLY = {"pcdos-100", "pcdos-200", "msdos-4-beta", "os2-debugger", "win-101"}
+DOS_SB16 = {"msdos-330", "msdos-622", "freedos"}
+BLASTER = b"SET BLASTER=A220 I5 D1 H5 P330 T6"
+SOUND_GUIDE = b"Sound Blaster 16: port 220h, IRQ 5, DMA 1, high DMA 5."
 FAT_TYPES = {1, 4, 6, 11, 12, 14}
 NTFS_FILES = {"win2000": "/Documents and Settings/All Users/Desktop/README.TXT"}
 LINUX_FILES = {
@@ -96,6 +99,8 @@ def guide(exhibit, bbs=False):
     if exhibit in DOS:
         lines = [heading, "-" * len(heading), "", *DOS[exhibit]]
         lines += ["", "Open Software library to find period programs and games."]
+        if exhibit in DOS_SB16:
+            lines.append(SOUND_GUIDE.decode("ascii"))
         if bbs:
             lines += [r"Install Terminate to C:\TER500 from the Software library CD.",
                       r"Run C:\BBS.BAT. Use COM1 and dial ATDT1 for Bottomless Abyss.",
@@ -160,7 +165,15 @@ def partition(path, drive):
     raise ValueError(f"{path}: expected a bootable primary partition")
 
 
-def fat_write(exhibit, image, media, folder, bbs_tools=None):
+def dos_blaster_startup(original):
+    lines = original.rstrip(b"\r\n\x1a").splitlines()
+    lines = [line for line in lines if not re.match(rb"\s*@?SET\s+BLASTER\s*=", line, re.I)]
+    position = 1 if lines and re.fullmatch(rb"\s*@?ECHO\s+OFF\s*", lines[0], re.I) else 0
+    lines.insert(position, BLASTER)
+    return b"\r\n".join(lines) + b"\r\n"
+
+
+def fat_write(exhibit, image, media, folder, bbs_tools=None, sound_only=False):
     kind, start, _ = partition(image, media["drive"])
     if start and kind not in FAT_TYPES:
         raise ValueError(f"{exhibit}: expected a FAT partition")
@@ -178,6 +191,19 @@ def fat_write(exhibit, image, media, folder, bbs_tools=None):
             raise ValueError(f"{exhibit}: failed to verify {target}")
 
     readme = folder / "README.TXT"
+    if sound_only:
+        name = "FDAUTO.BAT" if exhibit == "freedos" else "AUTOEXEC.BAT"
+        startup = folder / name
+        startup.write_bytes(dos_blaster_startup(fat("mtype", "::" + name)))
+        put(startup, name)
+        text = fat("mtype", "::README.TXT").rstrip(b"\r\n\x1a").splitlines()
+        if SOUND_GUIDE not in text:
+            text.append(SOUND_GUIDE)
+        if len(text) > 22 or any(len(line) >= 80 for line in text):
+            raise ValueError(f"{exhibit}: quick-start guide exceeds its display budget")
+        readme.write_bytes(b"\r\n".join(text) + b"\r\n")
+        put(readme, readme.name)
+        return
     readme.write_bytes(guide(exhibit, bbs=bool(bbs_tools)))
     for target in FAT_FILES.get(exhibit, ("README.TXT",)):
         put(readme, target)
@@ -218,6 +244,8 @@ def fat_write(exhibit, image, media, folder, bbs_tools=None):
         original = fat("mtype", "::" + name).rstrip(b"\r\n\x1a") + b"\r\n"
         managed = b"REM Infinite PC quick start\r\nCLS\r\nTYPE C:\\README.TXT\r\n"
         updated = original.removesuffix(managed) + managed
+        if exhibit in DOS_SB16:
+            updated = dos_blaster_startup(updated)
     startup = folder / name
     startup.write_bytes(updated)
     put(startup, name)
@@ -267,7 +295,7 @@ def native_write(exhibit, image, media, folder):
     ], check=True)
 
 
-def prepare(source, output, exhibits, slowdown=None):
+def prepare(source, output, exhibits, slowdown=None, sound_only=False):
     source, output = source.resolve(), output.resolve()
     if source == output or source in output.parents:
         raise ValueError("Choose a staging media directory outside the source tree")
@@ -281,8 +309,9 @@ def prepare(source, output, exhibits, slowdown=None):
 
     for exhibit in exhibits:
         entries = index[exhibit]
-        suffix = " (with BBS guide)" if slowdown else " (with quick start)"
-        entries[:] = [entry for entry in entries if not entry["name"].endswith(suffix)]
+        suffix = " (with Sound Blaster)" if sound_only else " (with BBS guide)" if slowdown else " (with quick start)"
+        if not sound_only:
+            entries[:] = [entry for entry in entries if not entry["name"].endswith(suffix)]
         drive = "fda" if exhibit in FLOPPY_ONLY else "hda"
         position = next(i for i, entry in enumerate(entries) if entry["drive"] == drive)
         entry = entries[position]
@@ -303,13 +332,13 @@ def prepare(source, output, exhibits, slowdown=None):
                             tool = folder / Path(member).name
                             tool.write_bytes(archive.read(member))
                             bbs_tools.append(tool)
-                fat_write(exhibit, image, entry, folder, bbs_tools)
+                fat_write(exhibit, image, entry, folder, bbs_tools, sound_only)
             digest = checksum(image)
             name = digest + ".img"
             target = objects / name
             if not target.exists():
                 os.replace(image, target)
-        updated = {**entry, "name": entry["name"].removesuffix(" (with quick start)") + suffix,
+        updated = {**entry, "name": entry["name"].removesuffix(" (with quick start)").removesuffix(suffix) + suffix,
                    "url": f"/media/objects/{name}", "sha256": digest}
         entries[position:position] = [updated] if updated["sha256"] != entry["sha256"] else []
         print(f"{exhibit}: {name}", flush=True)
@@ -322,7 +351,10 @@ def main():
     parser.add_argument("output", type=Path, help="New staging directory on the same filesystem as source")
     supported = sorted(DOS.keys() | FAT_FILES.keys() | NTFS_FILES.keys() | LINUX_FILES.keys())
     parser.add_argument("exhibit", nargs="*", help="Exhibit IDs. Omit to prepare all supported guests.")
-    parser.add_argument("--bbs-slowdown", type=Path, help="Pinned FreeDOS SLOWDOWN package for the BBS guide")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--bbs-slowdown", type=Path, help="Pinned FreeDOS SLOWDOWN package for the BBS guide")
+    mode.add_argument("--dos-sound-blaster", action="store_true",
+                      help="Configure the v86 Sound Blaster on existing installed DOS disks")
     args = parser.parse_args()
     if invalid := set(args.exhibit) - set(supported):
         parser.error(f"unsupported exhibit(s): {', '.join(sorted(invalid))}")
@@ -330,7 +362,10 @@ def main():
             or set(args.exhibit) - {"msdos-330", "msdos-622", "freedos"}
             or checksum(args.bbs_slowdown) != "48d169b2ccde74a272502a4772b93b5a51872c298d63bbc749a6f2ed835d129f"):
         parser.error("Use the pinned SLOWDOWN archive with the networked DOS exhibits")
-    prepare(args.source, args.output, list(dict.fromkeys(args.exhibit)) or supported, args.bbs_slowdown)
+    if args.dos_sound_blaster and set(args.exhibit) - DOS_SB16:
+        parser.error("Sound Blaster setup requires an installed v86 DOS exhibit")
+    defaults = sorted(DOS_SB16) if args.dos_sound_blaster else supported
+    prepare(args.source, args.output, list(dict.fromkeys(args.exhibit)) or defaults, args.bbs_slowdown, args.dos_sound_blaster)
 
 
 if __name__ == "__main__":

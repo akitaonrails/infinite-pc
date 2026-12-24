@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const base = process.env.ORIGIN || 'http://127.0.0.1:3200';
+const checkExtensions = process.env.CHECK_LIBRARY_EXTENSIONS === '1';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const check = (page, selector, value) => page.waitForFunction(
     ({ selector, value }) => document.querySelector(selector)?.textContent === value, { selector, value });
@@ -57,7 +58,29 @@ async function eject(page, card, drive) {
 }
 
 try {
+    const home = await browser.newPage();
+    await home.goto(base + '/');
+    await home.getByRole('searchbox', { name: 'Search operating systems' }).fill('MS-DOS 3.30');
+    const monitor = home.getByRole('link', { name: 'Open MS-DOS 3.30', exact: true });
+    await monitor.waitFor();
+    const exhibitCard = home.locator('.card').filter({ has: monitor });
+    assert.equal(await exhibitCard.getByRole('link').count(), 1);
+    assert.equal(await exhibitCard.locator('.card-bottom').count(), 0);
+    await monitor.focus();
+    await home.keyboard.press('Enter');
+    await home.waitForURL('**/1987/msdos-330');
+    await home.close();
+
     const dos = await boot('/1987/msdos-330');
+    if (checkExtensions) {
+        await dos.waitForFunction(() => /C:\\[^>\n]*>/i.test(document.querySelector('.guest-screen > div').innerText));
+        await dos.locator('.guest-screen').focus();
+        await dos.keyboard.type('set', { delay: 85 });
+        await dos.keyboard.press('Enter');
+        await dos.waitForFunction(() =>
+            document.querySelector('.guest-screen > div').innerText.includes('A220 I5 D1 H5 P330 T6'));
+        console.log('MS-DOS reported the emulated Sound Blaster settings');
+    }
     const library = dos.locator('#software');
     const cd = await findSoftware(dos, 'Terminate 5.0');
     const cdLabel = dos.locator('[data-mounted=cdrom]');
@@ -192,6 +215,29 @@ try {
     await pcemDisk.locator('.media-art.is-empty').waitFor({ state: 'detached' });
     await pcem.close();
     console.log('PCem verified catalog CD and saved floppy mount and eject');
+
+    if (checkExtensions) {
+        const windows = await boot('/1992/win-31');
+        const pageMaker = await findSoftware(windows, 'Aldus PageMaker');
+        const mountFloppy = pageMaker.getByRole('button', { name: 'Mount disk', exact: true });
+        const floppy = windows.locator('[data-mounted=fda]');
+        if (await floppy.textContent() === 'Empty') await mountFloppy.click();
+        else await respondToSwap(windows, true, () => mountFloppy.click(), /Eject.*PageMaker/i);
+        await pageMaker.locator('.media-art.is-empty').waitFor({ state: 'attached' });
+        await pageMaker.getByRole('button', { name: 'Mount next disk', exact: true }).click();
+        await windows.waitForFunction(() => /PageMaker.*Disk 2/.test(document.querySelector('[data-mounted=fda]').textContent));
+        await eject(windows, pageMaker, 'fda');
+
+        const visualBasic = await findSoftware(windows, 'Visual Basic 3.0');
+        const mountCd = visualBasic.getByRole('button', { name: 'Mount CD', exact: true });
+        if (await windows.locator('[data-mounted=cdrom]').textContent() === 'Empty') await mountCd.click();
+        else await respondToSwap(windows, true, () => mountCd.click(), /Eject.*Visual Basic/i);
+        await visualBasic.locator('.media-art.is-empty').waitFor({ state: 'attached' });
+        await visualBasic.getByRole('button', { name: 'Show in Disk drives' }).click();
+        assert.match(await windows.locator('[data-mounted=cdrom]').textContent(), /Visual Basic 3.0/);
+        await windows.close();
+        console.log('Windows 3.1 verified PageMaker disk sequencing and the Visual Basic CD mount');
+    }
 } finally {
     await browser.close();
 }

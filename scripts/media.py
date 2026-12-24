@@ -113,6 +113,23 @@ def replace_media_text(content, change, filename):
     return text.replace(change["from"], change["to"]).encode("ascii")
 
 
+def floppy_archive_members(archive, directory, exclude):
+    prefix = f"{directory}/" if directory else ""
+    members = []
+    for item in archive.infolist():
+        if item.filename in exclude:
+            continue
+        if prefix and (not item.filename.startswith(prefix) or item.filename == prefix):
+            continue
+        name = item.filename.removeprefix(prefix).upper()
+        if not re.fullmatch(r"[A-Z0-9_][A-Z0-9_-]{0,7}(\.[A-Z0-9_-]{1,3})?", name):
+            raise ValueError(f"{item.filename}: expected a DOS 8.3 filename directly inside the floppy directory")
+        members.append((item, name))
+    if not members:
+        raise ValueError("The archive contains no files for this floppy")
+    return members
+
+
 def add_media(root, source, label, drive):
     size = source.stat().st_size
     if not size or size % (2048 if drive == "cdrom" else 512):
@@ -362,12 +379,7 @@ def external_entry(media, exhibit, spec, base, cache):
             files.mkdir()
             exclude = set(spec.get("exclude", []))
             with ZipFile(source) as archive:
-                for item in archive.infolist():
-                    if item.filename in exclude:
-                        continue
-                    name = item.filename.upper()
-                    if not re.fullmatch(r"[A-Z0-9_][A-Z0-9_-]{0,7}(\.[A-Z0-9_-]{1,3})?", name):
-                        raise ValueError(f"{item.filename}: expected a flat ZIP with DOS 8.3 filenames")
+                for item, name in floppy_archive_members(archive, spec.get("directory"), exclude):
                     staged = files / name
                     with staged.open("xb") as output:
                         config = spec.get("replaceText", {}).get(item.filename)

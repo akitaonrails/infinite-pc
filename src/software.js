@@ -8,7 +8,10 @@ export const software = [
     { name: 'WordPerfect 5.1', families: ['DOS'], years: [1989, 1995], kind: 'Floppy', source: 'wordperfect/5x-dos', note: 'A benchmark for keyboard-driven word processing.' },
     { name: 'Microsoft Word 5.5 for DOS', families: ['DOS'], years: [1990, 1995], kind: 'CD', source: 'microsoft-word/55-dos', url: 'https://winworldpc.com/product/microsoft-word/5x-dos', note: 'The CD contains Microsoft’s self-extracting DOS package. Copy it to a writable directory before running it. DOS needs a CD-ROM driver.' },
     { name: 'Borland Turbo Pascal 5.5', families: ['DOS'], years: [1987, 1995], kind: 'Floppy', source: 'turbo-pascal', note: 'An integrated compiler and editor for DOS.' },
-    { name: 'Borland Turbo C 2.0', families: ['DOS'], years: [1987, 1994], kind: 'Floppy', source: 'borland-turbo-c/2x', note: 'A DOS C compiler with an integrated debugger.' },
+    { name: 'Borland Turbo Pascal 7.0', families: ['DOS'], years: [1992, 2025], alsoOn: ['msdos-330'], exhibits: ['msdos-330', 'msdos-622', 'freedos'], kind: 'Floppy', source: 'turbo-pascal/7x', requiresMedia: true, note: 'The DOS Pascal IDE and compiler. Run INSTALL from the first floppy and install to your personal C: drive.' },
+    { name: 'Borland Turbo C 2.0', families: ['DOS'], years: [1987, 1994], alsoOn: ['pcdos-200', 'freedos'], kind: 'Floppy', source: 'borland-turbo-c/2x', note: 'Run INSTALL from the Install, Help disk. The IDE requires DOS 2.0 or later and 448 KB of available memory.' },
+    { name: 'Nantucket Clipper Summer ′87', families: ['DOS'], years: [1987, 1994], exhibits: ['msdos-330', 'msdos-622'], kind: 'Floppy', source: 'clipper/summer87', requiresMedia: true, note: 'An early dBASE compiler for DOS. Use your personal C: drive for source files and compiled programs.' },
+    { name: 'CA-Clipper 5.2', families: ['DOS'], years: [1993, 2025], exhibits: ['msdos-622', 'freedos'], kind: 'Floppy', source: 'clipper/52', requiresMedia: true, note: 'The later DOS database development toolkit. Start with disk 1 and install to your personal C: drive.' },
     { name: 'Borland Sidekick 1.56', families: ['DOS'], years: [1984, 1994], kind: 'Floppy', source: 'sidekick/1x', note: 'A resident calculator, calendar, and notepad.' },
     { name: 'XTree 1.06', families: ['DOS'], years: [1985, 1994], kind: 'Floppy', source: 'xtree/106', url: 'https://dosdays.co.uk/topics/Software/file_utilities.php', note: 'An early directory-tree file manager. Run XT.EXE from the mounted disk.' },
     { name: 'Norton Utilities 4.00', families: ['DOS'], years: [1987, 1994], kind: 'Floppy', source: 'norton-utilities/40', url: 'https://www.pcjs.org/software/pcx86/util/norton/4.00/', note: 'Disk and file utilities from the 1987 two-disk standard edition.' },
@@ -26,29 +29,66 @@ export const software = [
     { name: 'The New Print Shop 3.0', families: ['DOS'], years: [1987, 1994], kind: 'Floppy', source: 'the-print-shop/1x-dos', note: 'The 1989 edition makes cards, signs, and banners. Copy the disk contents to C:\\PRINT and run PS.EXE there.' },
     { name: 'Springboard The Newsroom Pro', families: ['DOS'], years: [1987, 1994], kind: 'Floppy', source: 'springboard-the-newsroom/pro-1989', note: 'Create newspaper pages with the 1989 four-disk edition. Run SETUP.EXE from disk 1. Its optional mouse support expects a serial mouse.' },
     { name: 'PKZIP 1.x', families: ['DOS'], years: [1987, 1994], kind: 'Floppy', source: 'pkzip/1x', note: 'An early ZIP archiver for DOS.' },
-    { name: 'Aldus PageMaker', families: ['Windows'], years: [1987, 1994], kind: 'Floppy', source: 'aldus-pagemaker', note: 'Desktop publishing for the early Windows environment.' },
+    { name: 'Aldus PageMaker 4.0', families: ['Windows'], years: [1990, 1995], kind: 'Floppy', source: 'aldus-pagemaker', url: 'https://archive.org/details/aldus-pagemaker-for-windows-4', note: 'Start Setup from disk 1 in Windows. Use Mount next disk as Setup requests each disk. The printer drivers come on a separate floppy.' },
     { name: 'Microsoft Excel 2.0', families: ['Windows'], years: [1987, 1992], kind: 'Floppy', source: 'microsoft-excel/2x', url: 'https://www.pcjs.org/software/pcx86/app/microsoft/excel/2.0/', note: 'The first Excel for Windows and a showcase for graphical spreadsheets.' },
     { name: 'Micrografx In-A-Vision', families: ['Windows'], years: [1985, 1987], kind: 'Floppy', source: 'in-a-vision/123', note: 'One of the first drawing applications for Windows 1.x.' },
     { name: 'Microsoft Word 2.0c', families: ['Windows'], years: [1992, 1995], kind: 'Floppy', source: 'microsoft-word/2x-windows', note: 'Mount disk 1 in drive A, then run A:\\SETUP.EXE from Program Manager. If Setup repeats a disk prompt, press Enter again with that disk still mounted.' },
-    { name: 'Microsoft Office 4.x', families: ['Windows', 'Windows NT'], years: [1992, 1996], kind: 'Floppy or CD', source: 'microsoft-office/4x', note: 'A representative office suite for Windows 3.x.' },
-    { name: 'Microsoft Office 95', families: ['Windows', 'Windows NT'], years: [1995, 1998], kind: 'CD', source: 'microsoft-office/95', note: 'Microsoft’s office suite for the transition to 32-bit Windows.' },
-    { name: 'Microsoft Office 97 Professional', families: ['Windows', 'Windows NT'], years: [1995, 2000], kind: 'CD', source: 'microsoft-office/97', note: 'The late-1990s suite that introduced the Office Assistant and bundled Access in the Professional edition.' },
-    { name: 'Microsoft Visual Basic 3.0', families: ['Windows'], years: [1990, 1995], kind: 'Floppy', source: 'microsoft-visual-bas/30', note: 'A visual development environment for 16-bit Windows.' },
-    { name: 'Borland Delphi 1.0', families: ['Windows'], years: [1992, 1995], kind: 'CD', source: 'delphi/1x', note: 'Borland’s Object Pascal IDE for Windows 3.1.' },
+    { name: 'Microsoft Office 4.3', families: ['Windows'], years: [1992, 1992], exhibits: ['win-31'], kind: 'CD', source: 'microsoft-office/4x', note: 'The 16-bit office suite for Windows 3.1.' },
+    { name: 'Microsoft Office 95', families: ['Windows'], years: [1995, 1995], exhibits: ['win95'], kind: 'CD', source: 'microsoft-office/95', note: 'Microsoft’s office suite for the transition to 32-bit Windows.' },
+    { name: 'Microsoft Office 97 Professional', families: ['Windows', 'Windows NT'], years: [1995, 2000], exhibits: ['win95', 'win98se', 'winnt-40', 'winme', 'win2000'], kind: 'CD', source: 'microsoft-office/97', note: 'The late-1990s suite that introduced the Office Assistant and bundled Access in the Professional edition.' },
+    { name: 'Microsoft Office 2000 Professional', families: ['Windows', 'Windows NT'], years: [1999, 2000], exhibits: ['win98se', 'winme', 'win2000'], requiresMedia: true, kind: 'CD', source: 'microsoft-office/2000', note: 'The Professional application CD includes Word, Excel, PowerPoint, and Access.' },
+    { name: 'Microsoft Visual Basic 1.0', families: ['Windows'], years: [1990, 1990], exhibits: ['win-30'], kind: 'Floppy', source: 'microsoft-visual-bas/10', requiresMedia: true, note: 'The first Visual Basic release, for Windows 3.0.' },
+    { name: 'Microsoft Visual Basic 3.0', families: ['Windows'], years: [1992, 1992], exhibits: ['win-31'], kind: 'CD', source: 'microsoft-visual-bas/30', url: 'https://archive.org/details/ms-vbpro-30', note: 'Mount the Professional Edition CD and run SETUP\\DISK1\\SETUP.EXE from Windows.' },
+    { name: 'Microsoft Visual Basic 4.0', families: ['Windows'], years: [1995, 1995], exhibits: ['win95'], kind: 'CD', source: 'microsoft-visual-bas/40', requiresMedia: true, note: 'Use the 32-bit Professional Edition setup on Windows 95.' },
+    { name: 'Microsoft Visual Basic 6.0', families: ['Windows', 'Windows NT'], years: [1996, 2000], exhibits: ['win98se', 'winme', 'winnt-40', 'win2000'], kind: 'CD', source: 'microsoft-visual-bas/60', requiresMedia: true, note: 'The final classic Visual Basic IDE. Windows NT 4.0 requires Service Pack 3 or later.' },
+    { name: 'Borland Delphi 1.0', families: ['Windows'], years: [1992, 1992], exhibits: ['win-31'], kind: 'CD', source: 'delphi/1x', note: 'Borland’s 16-bit Object Pascal IDE for Windows 3.1.' },
+    { name: 'Borland Delphi 2.0', families: ['Windows'], years: [1995, 1995], exhibits: ['win95'], kind: 'CD', source: 'delphi/2x', requiresMedia: true, note: 'Borland’s 32-bit Object Pascal IDE for Windows 95.' },
+    { name: 'Borland Delphi 6', families: ['Windows'], years: [1999, 2000], exhibits: ['win98se', 'winme'], kind: 'CD', source: 'delphi/6x', requiresMedia: true, note: 'The 2001 edition supports both Windows 98 Second Edition and Windows Me.' },
     { name: 'Microsoft FrontPage 97', families: ['Windows', 'Windows NT'], years: [1995, 2000], kind: 'CD', source: 'microsoft-frontpage/97-v2', note: 'A visual editor for early websites.' },
-    { name: 'WinZip 6', families: ['Windows'], years: [1992, 1995], kind: 'Floppy', source: 'winzip/6x', note: 'The 16-bit edition brought ZIP archive management to Windows 3.1.' },
+    { name: 'WinZip 6', families: ['Windows'], years: [1992, 1995], kind: 'Floppy', source: 'winzip/6x', url: 'https://oldos.org/downloads/win3x/', note: 'Run WINZIP60.EXE from the mounted floppy in Windows to install the 16-bit shareware edition.' },
     { name: 'Microsoft Encarta ’95', families: ['Windows'], years: [1992, 1995], kind: 'CD', source: 'encarta/1995', url: 'https://archive.org/details/microsoft-encarta-95', note: 'A multimedia encyclopedia on CD-ROM.' },
-    { name: 'Netscape Navigator', families: ['Windows', 'Windows NT'], years: [1994, 2000], kind: 'Floppy or CD', source: 'netscape-navigator', note: 'A browser for the early public web. Run historical content offline.' },
+    { name: 'Netscape Navigator', families: ['Windows', 'Windows NT'], years: [1994, 2000], kind: 'CD', source: 'netscape-navigator', url: 'https://netscape.retropc.se/', note: 'Copy N16E304.EXE from the CD to a writable directory and run it there to start the 16-bit Navigator 3.04 installer.' },
     { name: 'Adobe Photoshop 5.x', families: ['Windows', 'Windows NT'], years: [1998, 2000], kind: 'CD', source: 'ad-ps/5x', note: 'Image editing from the late-1990s desktop.' },
+    { name: 'Macromedia Flash 4', families: ['Windows'], years: [1995, 1995], exhibits: ['win95'], requiresMedia: true, kind: 'CD', source: 'flash/4x', note: 'Author vector animations on Windows 95.' },
+    { name: 'Macromedia Flash 5', families: ['Windows', 'Windows NT'], years: [1999, 2000], exhibits: ['win98se', 'winme', 'win2000'], requiresMedia: true, kind: 'CD', source: 'flash/5x', note: 'Create interactive animations with the first version branded with ActionScript.' },
+    { name: 'Macromedia Director 8', families: ['Windows', 'Windows NT'], years: [1999, 2000], exhibits: ['win98se', 'winme', 'win2000'], requiresMedia: true, kind: 'CD', source: 'director/8x', note: 'Author interactive multimedia with Director and Lingo. Run SETUP.EXE from the mounted CD.' },
+    { name: 'Macromedia Dreamweaver 2', families: ['Windows'], years: [1995, 1995], exhibits: ['win95'], requiresMedia: true, kind: 'CD', source: 'dreamweaver/2x', note: 'A visual web authoring tool for Windows 95.' },
+    { name: 'Macromedia Dreamweaver 4', families: ['Windows', 'Windows NT'], years: [1999, 2000], exhibits: ['win98se', 'winme', 'win2000'], requiresMedia: true, kind: 'CD', source: 'dreamweaver/4x', note: 'Visual web authoring and source editing for the late Windows 9x era.' },
+    { name: 'CorelDRAW 3', families: ['Windows'], years: [1992, 1992], exhibits: ['win-31'], requiresMedia: true, kind: 'CD', source: 'coreldraw/3x', note: 'Vector drawing for 16-bit Windows.' },
+    { name: 'CorelDRAW 6', families: ['Windows'], years: [1995, 1995], exhibits: ['win95'], requiresMedia: true, kind: 'CD', source: 'coreldraw/6x', note: 'The first 32-bit CorelDRAW release for Windows 95.' },
+    { name: 'CorelDRAW 10', families: ['Windows', 'Windows NT'], years: [1999, 2000], exhibits: ['win98se', 'winme', 'win2000'], requiresMedia: true, kind: 'CD', source: 'coreldraw/10x', note: 'Mount the program CD for the vector graphics suite.' },
     { name: 'Lotus SmartSuite for OS/2', families: ['OS/2'], years: [1994, 2001], kind: 'CD', source: 'lotus-smartsuite', note: 'An office suite with a native OS/2 release.' },
     { name: 'WordPerfect 5.2 for OS/2', families: ['OS/2'], years: [1994, 1996], kind: 'CD', source: 'wordperfect/5x-os-2', note: 'Mount the CD, switch to D: at an OS/2 command prompt, and run USINSTAL.CMD. For the UK or Central European edition, use UKINSTAL.CMD or CEINSTAL.CMD.' },
     { name: 'IBM Works', families: ['OS/2'], years: [1994, 1996], kind: 'CD', source: 'os-2-3x/os-2-30', note: 'Productivity tools from the Warp BonusPak.' },
-    { name: 'GeoWrite and GeoDraw', families: ['Other'], years: [1992, 1992], kind: 'Floppy', source: 'geoworks', note: 'Publish and draw using the applications bundled with Ensemble.' },
+    { name: 'GeoWrite and GeoDraw', families: ['Other'], years: [1992, 1992], kind: 'Floppy', source: 'geoworks', bundledWith: 'geos', note: 'These applications come with GeoWorks Ensemble. Use the installation floppies to reinstall them.' },
     { name: 'FreeDOS packages', families: ['DOS'], years: [2025, 2025], kind: 'Floppy', source: 'freedos-floppy', url: 'https://www.freedos.org/download/', note: 'Editors, tools, and applications from the FreeDOS distribution.' },
 ];
 
 export function softwareFor(exhibit, titles = software, network) {
     return titles.filter(item => item.families.includes(exhibit.family)
         && (!item.requiresNetwork || item.requiresNetwork === network)
+        && (!item.exhibits || item.exhibits.includes(exhibit.id))
         && (item.alsoOn?.includes(exhibit.id) || (exhibit.year >= item.years[0] && exhibit.year <= item.years[1])));
+}
+
+export function collectLibraryMedia(media, titles) {
+    const library = [...(media.library || [])];
+    for (const { source, bundledWith } of titles) {
+        if (!bundledWith || library.some(disk => disk.software === source)) continue;
+        for (const disk of media[bundledWith] || []) {
+            if (disk.drive === 'fda' || disk.drive === 'fdb' || disk.drive === 'cdrom') {
+                library.push({ ...disk, software: source });
+            }
+        }
+    }
+    return library;
+}
+
+export function compatibleLibraryMedia(entries, drives) {
+    return entries.filter(entry => drives.includes(entry.drive));
+}
+
+export function visibleSoftwareTitles(titles, library) {
+    const available = new Set(library.map(entry => entry.software));
+    return titles.filter(title => !title.requiresMedia || available.has(title.source));
 }

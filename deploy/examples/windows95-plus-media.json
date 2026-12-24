@@ -1,0 +1,22 @@
+{
+  "libraryTitles": [
+    {
+      "source": "plus/1995",
+      "name": "Microsoft Plus! for Windows 95",
+      "families": ["Windows"],
+      "years": [1995, 1995],
+      "exhibits": ["win95"],
+      "kind": "CD",
+      "url": "https://winworldpc.com/product/plus/1995",
+      "note": "Mount your Microsoft Plus! CD and run SETUP.EXE from Windows 95. Install to your personal C: drive."
+    }
+  ],
+  "library": [
+    {
+      "software": "plus/1995",
+      "name": "Microsoft Plus! for Windows 95 installation CD",
+      "drive": "cdrom",
+      "file": "plus95.iso"
+    }
+  ]
+}
