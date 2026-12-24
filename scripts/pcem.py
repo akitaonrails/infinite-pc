@@ -43,6 +43,22 @@ PROFILES = {
     "winme": ("Windows Millennium Edition", "p55tvp4", 131072, "stealth3d_2000", 5, True, 7),
 }
 
+ERA_PROFILES = {
+    # Display name, KiB of RAM, CPU table index, MiB of video RAM
+    "pcdos-100": ("IBM PC 5150 · 8088 4.77 MHz", 256, 0, 4 / 1024),
+    "pcdos-200": ("IBM PC XT · 8088 4.77 MHz", 640, 0, 16 / 1024),
+    "msdos-4-beta": ("IBM PC XT · 8088 4.77 MHz", 640, 0, 16 / 1024),
+    "os2-debugger": ("IBM PC AT · 80286 8 MHz", 8192, 1, 0.25),
+    "os2-13": ("IBM PC AT · 80286 8 MHz", 4096, 1, 0.25),
+    "os2-1302": ("AMI 486 · Intel 486DX2/66", 32768, 10, 0.25),
+    "chicago-58s": ("AMI 486 · Intel 486DX2/66", 32768, 10, 0.25),
+    "os2-warp3": ("AMI 486 · Intel DX4/100", 65536, 12, 0.25),
+    "os2-warp4": ("ASUS P/I-P55TVP4 · Pentium 200", 131072, 8, 0.25),
+    "solaris-26": ("ASUS P/I-P55TVP4 · Pentium MMX 233", 131072, 11, 0.25),
+    "winme": ("ASUS P/I-P55TVP4 · Pentium MMX 233 · S3 ViRGE", 131072, 11, 4),
+}
+ERA_PROFILE_VERSION = "era-v2"
+
 WEB_FILES = ("index.html", "coi-sw.js", "css", "js", "pcem")
 
 
@@ -148,6 +164,32 @@ def firmware(exhibit):
     return None
 
 
+def prepare_era_profiles(destination):
+    profiles = destination / "profiles"
+    manifest = {}
+    for exhibit, (machine, ram, cpu, video) in ERA_PROFILES.items():
+        variants = [exhibit]
+        if exhibit in {"os2-warp4", "winme"}:
+            variants.append(f"{exhibit}-pci")
+        elif exhibit == "solaris-26":
+            variants.append("solaris-26-ne2000")
+        for variant in variants:
+            profile = json.loads((profiles / f"{variant}.json").read_text())
+            profile.update(mem_kb=ram, cpu=cpu)
+            if profile.get("nvr") and profile["machine"] in {"ibmat", "ami486", "p55tvp4"}:
+                nvram = profile["nvr"][0]
+                data = bytearray((profiles / nvram["url"]).read_bytes())
+                extended = ram - (640 if profile["machine"] == "ibmat" else 1024)
+                for offset in (0x17, 0x30):
+                    struct.pack_into("<H", data, offset, min(extended, 64512))
+                nvram["url"] = f"{variant}-{ERA_PROFILE_VERSION}.nvr"
+                atomic_write(profiles / nvram["url"], lambda out: out.write(seal_cmos(data)))
+            filename = f"{variant}-{ERA_PROFILE_VERSION}.json"
+            atomic_write(profiles / filename, lambda out: out.write(json.dumps(profile, indent=2).encode()))
+            manifest[variant] = {"file": filename, "machine": machine, "ram": ram / 1024, "video": video}
+    atomic_write(profiles / f"{ERA_PROFILE_VERSION}.json", lambda out: out.write(json.dumps(manifest, indent=2).encode()))
+
+
 def prepare(checkout, runtime, roms):
     destination = runtime / "pcem"
     with tempfile.TemporaryDirectory(prefix="infinite-pc-pcem-") as temporary:
@@ -217,16 +259,23 @@ def prepare(checkout, runtime, roms):
             atomic_write(destination / "profiles" / f"{exhibit}-{name}.json",
                          lambda handle: handle.write(json.dumps(network_profile, indent=2).encode()))
     atomic_write(destination / "index.json", lambda handle: handle.write(json.dumps(list(PROFILES)).encode()))
+    prepare_era_profiles(destination)
     prepare_fast_start(destination)
     print(f"Prepared PCem {REVISION[:8]} with {len(PROFILES)} profiles at {destination}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--roms", type=Path, required=True, help="Operator-supplied 86Box ROM directory")
+    parser.add_argument("--roms", type=Path, help="Operator-supplied 86Box ROM directory")
     parser.add_argument("--runtime", type=Path, required=True, help="Private runtime directory")
+    parser.add_argument("--era-profiles-only", action="store_true", help="Prepare era profiles from a staged PCem runtime")
     parser.add_argument("--checkout", type=Path, default=ROOT / ".infinite-pc" / "pcem")
     args = parser.parse_args()
+    if args.era_profiles_only:
+        prepare_era_profiles(args.runtime / "pcem")
+        return
+    if not args.roms:
+        parser.error("--roms is required to prepare a full runtime")
     load_upstream(args.checkout)
     prepare(args.checkout, args.runtime, args.roms)
 

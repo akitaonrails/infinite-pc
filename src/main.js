@@ -193,7 +193,7 @@ function memoryLabel(size) {
 }
 
 function profile(exhibit) {
-    return `<div class="profile"><dl><div><dt>Period reference</dt><dd>${escape(exhibit.machine)}</dd></div>
+    return `<div class="profile"><dl><div><dt>${exhibit.engine === 'pcem' ? 'Emulated hardware' : 'Period reference'}</dt><dd>${escape(exhibit.machine)}</dd></div>
         <div><dt>Guest RAM</dt><dd>${memoryLabel(exhibit.ram)}</dd></div><div><dt>Video RAM</dt><dd>${memoryLabel(exhibit.video)}</dd></div>
         <div><dt>Suggested disk</dt><dd>${exhibit.disk ? `${exhibit.disk} MiB` : 'Floppy only'}</dd></div></dl>
         <p>${escape(exhibit.note)}</p></div>`;
@@ -362,8 +362,11 @@ function signInHint(exhibit, bootingInstalledDisk) {
 
 async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const runtime = '/runtime/pcem/';
+    const eraVersion = 'era-v2';
     const fastStart = fetch(runtime + 'index-fast.html', { method: 'HEAD' })
         .then(response => response.ok).catch(() => false);
+    const eraProfiles = fetch(`${runtime}profiles/${eraVersion}.json`)
+        .then(response => response.ok ? response.json() : null).catch(() => null);
     let profiles;
     try {
         const response = await fetch(runtime + 'index.json');
@@ -390,7 +393,10 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const solarisNetwork = exhibit.id === 'solaris-26' && boot?.network === 'dhcp';
     const profile = refresh ? 'os2-1302' : pciNetwork ? `${exhibit.id}-pci`
         : solarisNetwork ? 'solaris-26-ne2000' : exhibit.id;
-    const params = new URLSearchParams({ system: `${runtime}profiles/${profile}.json` });
+    const candidate = (await eraProfiles)?.[profile];
+    const era = candidate?.file === `${profile}-${eraVersion}.json` ? candidate : null;
+    const profileFile = era?.file ?? `${profile}.json`;
+    const params = new URLSearchParams({ system: `${runtime}profiles/${profileFile}` });
     const disk = boot || media.blank?.[refresh ? 504 : exhibit.disk];
     for (const [name, item] of [['disk', disk], ['fd', floppy], ['cd', optical]]) {
         const asset = libraryLink(item);
@@ -444,9 +450,12 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const storage = boot ? drawer('Personal storage', `<p>Changes are saved on guest shutdown. To save manually, first let the guest flush its files.</p>
         <button class="button small" type="button" data-runtime disabled data-action="save-pcem">Save personal disk</button>`) : '';
     const drawers = disks + storage + tools;
-    const hardware = refresh ? { machine: 'AMI 486DX2', ram: 32, disk: 504 }
+    const legacyHardware = refresh ? { machine: 'AMI 486DX2', ram: 32, disk: 504 }
         : exhibit.id === 'winme' && boot ? { machine: 'Pentium 166 · S3 ViRGE', ram: 128, video: 4, disk: boot.size / (1024 * 1024) }
         : exhibit.id === 'chicago-58s' && boot ? { disk: boot.size / (1024 * 1024) } : {};
+    const hardware = era ? {
+        ...legacyHardware, machine: era.machine, ram: era.ram, video: era.video,
+    } : legacyHardware;
     return { html, drawers, pciNetwork, network: boot?.network, drives: diskDrives.map(([drive]) => drive), url, hardware, diskPath: boot?.url, installed: Boolean(boot), os2: exhibit.family === 'OS/2', initial: { fda: floppy?.name, cdrom: optical?.name } };
 }
 

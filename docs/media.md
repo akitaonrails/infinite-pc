@@ -103,6 +103,22 @@ python3 scripts/media.py --cache "$root/downloads" --media "$root/private/media"
 
 The catalog also accepts `media/index-dos-office-v1.json` for an existing deployment that uses immutable releases. Publish its referenced objects before adding the versioned index. Use a fresh release prefix when changing an existing published index again.
 
+### Select period hardware
+
+The **Machine details** drawer shows the selected PCem hardware and the guest RAM and video RAM. For v86 exhibits, the period reference identifies a comparable historical PC. v86 supplies a generic CPU and chipset, with configurable guest RAM, video RAM and CPUID compatibility settings. The PC model names in those entries are reference points for the period.
+
+Select the highest tested configuration on the provisioned motherboard that preserves the guest's storage controller, disk geometry, video and network drivers. Use the OS release era and the actual board's limits when choosing the CPU and RAM. The 5150 retains its 1981 launch-era 256 KiB limit. The XT supports 640 KiB with expansion. The ASUS P/I-P55TVP4 supports up to 128 MiB, with the Pentium 200 available in 1996 and Pentium MMX 233 in 1997. [IBM 5150 announcement](https://www.minuszerodegrees.net/5150/doco/IBM%20Product%20Announcement%20-%20IBM%20PC%205150.pdf) · [IBM system specifications](https://bitsavers.trailing-edge.com/pdf/datapro/programmable_terminals/Datapro_C21_IBM.pdf#page=56) · [ASUS motherboard manual](https://dlcdnets.asus.com/pub/ASUS/mb/sock7/430vx/p55tvp4/p55tvp4-233.pdf#page=8) · [Intel processor chronology](https://www.intel.com/pressroom/kits/quickrefyr.htm)
+
+Keep Windows 3.0 at 16 MiB for its memory-manager compatibility. Windows 3.1 boots with 64 MiB, and Windows 95 boots with 128 MiB using the installed OSR2 image. [Windows 3.0 and memory above 16 MB](https://www.betaarchive.com/wiki/index.php/Microsoft_KB_Archive/82440)
+
+A full `scripts/pcem.py` run generates the versioned hardware profiles and their CMOS files. To add them to an existing self-hosted runtime, run:
+
+```sh
+python3 scripts/pcem.py --runtime "$root/private/runtime" --era-profiles-only
+```
+
+Publish the files ending in `-era-v2.json` and `-era-v2.nvr` before `runtime/pcem/profiles/era-v2.json`. The manifest lets the app select the verified profile and older runtimes continue to use the original profiles. Personal disk identities stay tied to the installed image. Existing v86 checkpoints restore with the RAM they were saved with. New sessions use the catalog default.
+
 ### Check Windows startup disks
 
 Run `scripts/win98-clean-media.py` against a prepared catalog to check its Windows 98 FAT16 partitions with `fsck.fat` and publish `index-win98-clean-v1.json`. Pass `--media` for the directory containing `objects/`, `--index` for the existing catalog, and `--output` for the new index. The script stores the small repair as startup blocks for fresh sessions and sets 256 KiB reads on aligned disks. Use Windows **Start → Shut Down** for a clean shutdown, or **Infinite PC → Home** to suspend a running v86 session.

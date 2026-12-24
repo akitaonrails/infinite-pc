@@ -126,7 +126,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     const hostedImage = entry => foundImage(entry, resolveMedia);
     const defaultMaster = !installer && !cleanBoot && entries.find(item => item.drive === 'hda');
     const needsGuestShutdown = !installer && !cleanBoot && ['win95', 'win98se', 'winme'].includes(exhibit.id);
-    const checkpointKeyFor = master => `v86-session-0.5.494:${exhibit.id}:${master.sha256}:${exhibit.ram}:${exhibit.video}:${exhibit.cpuid ?? ''}`;
+    // Checkpoints carry their RAM setting. Keep looking up saves under the original key after raising the default.
+    const checkpointKeyFor = master => `v86-session-0.5.494:${exhibit.id}:${master.sha256}:${exhibit.checkpointKeyRam ?? exhibit.ram}:${exhibit.video}:${exhibit.cpuid ?? ''}`;
     const generationKey = `checkpoint-generation:${exhibit.id}`;
     const preferenceKey = `infinite-pc-save-states:${exhibit.id}`;
     let saveStates = true;

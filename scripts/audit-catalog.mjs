@@ -110,10 +110,13 @@ async function screenText(target, pcem, image, zoom = false) {
             results.push(await run('tesseract', [crop, 'stdout', '--psm', earlyWindows ? '6' : '11'], { env }));
         }
         if (image.endsWith('/win95.png')) {
-            // Isolate the first desktop label from the busy default wallpaper.
+            // Isolate the desktop label and network prompt from the default wallpaper.
             const icon = image.replace(/\.png$/, '-desktop-label.png');
             await run('magick', [image, '-crop', '69x16+2+36', '+repage', '-filter', 'point', '-resize', '600%', icon]);
             results.push(await run('tesseract', [icon, 'stdout', '--psm', '7'], { env }));
+            const prompt = image.replace(/\.png$/, '-network-prompt.png');
+            await run('magick', [image, '-gravity', 'north', '-crop', '55%x27%+0+120', '+repage', '-filter', 'point', '-resize', '230%', prompt]);
+            results.push(await run('tesseract', [prompt, 'stdout', '--psm', '6'], { env }));
         }
     }
     return results.map(result => result.stdout).join('\n');
@@ -207,7 +210,7 @@ async function boot(browser, exhibit) {
         } else if (graphical[id]) {
             step = 'signIn';
             const [user, password, desktop] = graphical[id];
-            const consoleLogin = !await target.locator('canvas').isVisible();
+            const consoleLogin = !await target.locator('canvas:not(.crt-scanline-raster)').isVisible();
             const keysForLogin = id === 'mandrake-61' && !consoleLogin
                 ? ['Control+a', [user], 'Tab', 'Control+a', [password], 'Enter']
                 : [[user], 'Enter', [password], 'Enter'];
@@ -242,7 +245,7 @@ async function boot(browser, exhibit) {
             await page.getByRole('link', { name: 'Home', exact: true }).evaluate(link => link.click());
             await page.waitForURL(origin + '/', { timeout: 60000 });
             await page.goto(origin + path);
-            await page.getByText('Session resumed. Click the screen to use the PC.').waitFor({ timeout: 65000 });
+            await page.getByText(/^Session resumed\./).waitFor({ timeout: 65000 });
             result.persistence = 'resumed';
         } else {
             result.persistence = 'floppy-only';
