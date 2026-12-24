@@ -2,7 +2,7 @@
 
 The site runs as one Compose project named `infinite-pc`. Nginx serves the frontend and can read a prepared collection from read-only mounts or use an HTTPS asset release. Disk fetches use HTTP ranges and the origin sends COOP, COEP, and CORP headers. See [asset hosting](asset-hosting.md#docker) for Compose settings and S3-backed examples.
 
-Deploy production changes to both the Docker homelab and Netlify. Push `main` for Netlify, run the Docker deployment below for the Docker host, then verify each site against its own media and runtime storage.
+Deploy production changes to both Netlify and the Docker homelab. Push `main` and verify the Netlify production site first. Then run the Docker deployment below for the Docker host and verify it against its own media and runtime storage.
 
 ## the Docker host deployment
 
