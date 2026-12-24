@@ -277,6 +277,12 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 finishing = false;
                 return;
             }
+            if (suspend && persistentDisk && !originDisk && !confirm(
+                'Leave and discard changes to the local disk image? To keep them, cancel and use Export hard disk under Personal storage.',
+            )) {
+                finishing = false;
+                return;
+            }
             if (wasRunning) await emulator.stop();
             let checkpoint;
             if (canSuspend) {
@@ -546,7 +552,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 attachInput();
                 const cdLetter = originDisk?.dosDevices ? 'E:'
                     : exhibit.id === 'freedos' && originDisk ? (hdb ? 'E:' : 'D:') : '';
-                root.querySelector('[data-mounted="cdrom"]').previousElementSibling.textContent =
+                root.querySelector('[data-mounted="cdrom"]').parentElement.querySelector('[data-drive-label]').textContent =
                     cdLetter ? `CD-ROM (${cdLetter})` : 'CD-ROM';
                 if (checkpoint) {
                     drives.restore(checkpoint);
