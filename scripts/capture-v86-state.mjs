@@ -23,14 +23,21 @@ const ready = {
     'win-203': /MS.DOS Executive/i,
     'win-30': /Program Manager/i,
     'win-31': /Program Manager/i,
-    'winnt-31': /Logon Information|Log On|Ctrl.{0,6}Alt.{0,6}Del/i,
+    'winnt-31': /Logon Information|Alt.{0,5}Del to log|Ctrl.{0,6}Alt.{0,6}Del/i,
     'winnt-40': /Logon Information|Log On|Ctrl.{0,6}Alt.{0,6}Del/i,
     win95: /Network Password|Recycle Bin|My Computer/i,
     win98se: desktop,
     winme: desktop,
     win2000: /Log On|Logon Information|Ctrl.{0,6}Alt.{0,6}Del|My Documents|Recycle Bin/i,
 }[id];
+const promptCrop = { 'winnt-31': '54%x29%+0+100', win95: '55%x27%+0+160' }[id];
 if (exhibit?.engine !== 'v86' || !master || !ready) throw new Error(`No supported installed disk for ${id}.`);
+
+function recognize(image, mode) {
+    return spawnSync('tesseract', ['stdin', 'stdout', '--psm', mode], {
+        input: image, encoding: 'utf8', env: { ...process.env, OMP_THREAD_LIMIT: '1' },
+    }).stdout || '';
+}
 const mapping = new Map([
     ['/libv86.mjs', ['node_modules/v86/build/libv86.mjs', 'text/javascript']],
     ['/v86.wasm', ['node_modules/v86/build/v86.wasm', 'application/wasm']],
@@ -116,9 +123,15 @@ try {
             continue;
         }
         const data = await canvas.evaluate(element => element.toDataURL().split(',')[1]);
-        const { stdout = '' } = spawnSync('tesseract', ['stdin', 'stdout', '--psm', '11'], {
-            input: Buffer.from(data, 'base64'), encoding: 'utf8', env: { ...process.env, OMP_THREAD_LIMIT: '1' },
-        });
+        const image = Buffer.from(data, 'base64');
+        let stdout = recognize(image, '11');
+        if (promptCrop && !ready.test(stdout)) {
+            const { stdout: crop, error } = spawnSync('magick', [
+                'png:-', '-gravity', 'north', '-crop', promptCrop, '+repage', '-filter', 'point', '-resize', '200%', 'png:-',
+            ], { input: image });
+            if (error) throw error;
+            stdout += '\n' + recognize(crop, '6');
+        }
         if (/Microsoft ScanDisk|not properly shut down|Checking disks for errors|CHKDSK is verifying/i.test(stdout)) {
             throw new Error(`${id} presents a disk check during startup.`);
         }

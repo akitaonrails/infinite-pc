@@ -109,14 +109,14 @@ Run `scripts/win98-clean-media.py` against a prepared catalog to check its Windo
 
 Use `--exhibit win95` or `--exhibit winme` to check FAT32 masters. For Windows 95, publish the verified blocks in `index-windows-clean-v1.json`. The browser applies those blocks only to a fresh session. Windows can still check a personal disk if it was shut down abruptly.
 
-To start fresh Windows sessions on the desktop or at sign-in, use Chromium, Tesseract, and the Playwright setup from the [compatibility audit](compatibility-audit.md#reproduce). Capture the snapshot from the prepared media root and pass the reported master hash to the provisioner. These commands use Windows 95 as an example:
+To start fresh Windows sessions on the desktop or at sign-in, use Chromium, Tesseract, ImageMagick, and the Playwright setup from the [compatibility audit](compatibility-audit.md#reproduce). Capture the snapshot from the prepared media root and pass the reported master hash to the provisioner. For Windows NT 3.1, capture the sign-in prompt before entering credentials.
 
 ```sh
-node scripts/capture-v86-state.mjs "$root/private" /tmp/win95-desktop.state.gz win95 index-windows-clean-v1.json
+node scripts/capture-v86-state.mjs "$root/private" /tmp/winnt31-sign-in.state.gz winnt-31 index-windows-fast-v1.json
 python3 scripts/win98-clean-media.py --media "$root/private/media" \
-  --exhibit win95 --index "$root/private/media/index-windows-clean-v1.json" \
-  --output "$root/private/media/index-windows-fast-v1.json" \
-  --desktop-state /tmp/win95-desktop.state.gz --disk-sha256 "$master_sha256"
+  --exhibit winnt-31 --index "$root/private/media/index-windows-fast-v1.json" \
+  --output "$root/private/media/index-windows-fast-v2.json" \
+  --desktop-state /tmp/winnt31-sign-in.state.gz --disk-sha256 "$master_sha256"
 ```
 
 Regenerate the snapshot after changing the default disk, firmware, emulator version, or machine profile. Upload the referenced snapshot object before the versioned index. Existing personal disks and suspended sessions use their own state.
