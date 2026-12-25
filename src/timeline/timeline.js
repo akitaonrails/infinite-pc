@@ -57,6 +57,8 @@ function attachRail(root, exhibits) {
     };
 }
 
+const DEFAULT_EXHIBIT = 'win95';
+
 export async function attachTimeline(root, catalog, { start, details }) {
     const exhibits = furnishTimeline(catalog);
     const name = root.querySelector('.timeline-name');
@@ -67,8 +69,9 @@ export async function attachTimeline(root, catalog, { start, details }) {
     const views = [...root.querySelectorAll('[data-view]')];
     const moveRail = attachRail(root, exhibits);
     const atId = id => exhibits.findIndex(exhibit => exhibit.id === id);
-    const requested = [location.hash.slice(1), start, 'win95'].map(atId).find(index => index >= 0) ?? 0;
+    const requested = [location.hash.slice(1), start, DEFAULT_EXHIBIT].map(atId).find(index => index >= 0) ?? 0;
     let shownIndex;
+    let sharedIndex;
     let shownPosition;
     let desk;
 
@@ -87,7 +90,17 @@ export async function attachTimeline(root, catalog, { start, details }) {
         root.style.setProperty('--era', rooms[exhibit.era].accent);
     }
 
+    // The address names the desk in view, so a copied link opens on the same machine.
+    function share(index) {
+        if (index === sharedIndex) return;
+        sharedIndex = index;
+        const { id } = exhibits[index];
+        if (location.hash ? location.hash.slice(1) === id : id === DEFAULT_EXHIBIT) return;
+        history.replaceState(history.state, '', `#${id}`);
+    }
+
     function onMove(position, index) {
+        if (position === index) share(index);
         if (index !== shownIndex) {
             shownIndex = index;
             describe(index);
