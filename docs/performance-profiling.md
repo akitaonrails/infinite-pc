@@ -45,15 +45,15 @@ Publish the two content-addressed cache files under `media/objects/` and the ver
 
 ## Reads after startup
 
-The startup caches only hold what a guest reads while it boots. Opening an application afterwards reads its files from the asset host, and the guest waits for each read before it asks for the next. The browser reads v86 hard disks and CDs in 128 KiB blocks and fetches the rest of the surrounding MiB in parallel. At most 14 of those extra reads run at once, so a slow connection stays free for the read the guest needs.
+The startup caches only hold what a guest reads while it boots. Opening an application afterwards reads its files from the asset host, and the guest waits for each read before it asks for the next. The browser reads v86 hard disks and CDs in 128 KiB blocks and fetches the rest of the surrounding MiB in parallel. At most 14 of those extra reads run at once, so a slow connection stays free for the read the guest needs. The extra reads use `cache: 'no-store'`. Chromium otherwise queues simultaneous requests for one URL behind its HTTP cache entry and answers them one at a time. Playwright turns that cache off when a test intercepts requests, so time disk reads without `page.route`.
 
 On December 25, 2026, Windows 98 SE was timed on the public CDN from São Paulo, one run each, from pressing Enter in **Run** to the taskbar button.
 
 | Command | 256 KiB reads | With read-ahead |
 | --- | --- | --- |
-| `notepad` | 2.9 s | 1.1 s |
-| `mspaint` | 6.6 s | 3.4 s |
-| `explorer c:\windows` | 17.4 s | 8.5 s |
+| `notepad` | 4.3 s | 1.5 s |
+| `mspaint` | 6.6 s | 2.5 s |
+| `explorer c:\windows` | 14.6 s | 8.3 s |
 
 Every CDN request missed the edge cache and took about 450 ms to reach the first byte, while the TLS handshake with the edge took about 10 ms. See the [cache policy](netlify.md) before tuning reads further.
 

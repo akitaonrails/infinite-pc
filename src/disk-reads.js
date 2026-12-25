@@ -110,7 +110,8 @@ export function cacheHostedReads(buffer, image, mergeWrites = false) {
             if (blocks.has(start) || readsAhead >= maxReadsAhead) continue;
             readsAhead++;
             const finished = () => { readsAhead--; };
-            fetchBlock(start, { priority: 'low' }).then(finished, finished);
+            // Browsers queue simultaneous requests for one URL behind its HTTP cache entry, so stay out of it.
+            fetchBlock(start, { priority: 'low', cache: 'no-store' }).then(finished, finished);
         }
     }
 

@@ -68,17 +68,18 @@ test('The read cache evicts cold blocks after 128 MiB', async t => {
 
 test('A missed read fetches the surrounding MiB and leaves a slow connection to the guest', async t => {
     const priorities = [];
-    t.mock.method(globalThis, 'fetch', (_url, { headers, priority }) => {
-        priorities.push([Number(/\d+/.exec(headers.Range)[0]) / sizeOfBlock, priority]);
+    t.mock.method(globalThis, 'fetch', (_url, { headers, priority, cache }) => {
+        priorities.push([Number(/\d+/.exec(headers.Range)[0]) / sizeOfBlock, priority, cache]);
         return new Promise(() => {});
     });
     const disc = medium(64 * sizeOfBlock);
     for (const index of [2, 3, 20, 40, 50]) disc.buffer.get(index * sizeOfBlock, 1, () => {});
     // The guest's own read goes first. Its neighbors follow, so the read of block 3 sends nothing new.
-    assert.deepEqual(priorities.slice(0, 8), [[2, undefined], ...[0, 1, 3, 4, 5, 6, 7].map(index => [index, 'low'])]);
-    assert.deepEqual(priorities[8], [20, undefined]);
+    assert.deepEqual(priorities.slice(0, 8), [[2, undefined, undefined],
+        ...[0, 1, 3, 4, 5, 6, 7].map(index => [index, 'low', 'no-store'])]);
+    assert.deepEqual(priorities[8], [20, undefined, undefined]);
     // Two areas are still on their way, so later misses only fetch what the guest needs.
-    assert.deepEqual(priorities.slice(16), [[40, undefined], [50, undefined]]);
+    assert.deepEqual(priorities.slice(16), [[40, undefined, undefined], [50, undefined, undefined]]);
 });
 
 test('A failed aligned range falls back to v86 and can be retried on a later read', async t => {
