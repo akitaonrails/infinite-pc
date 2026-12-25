@@ -38,3 +38,23 @@ test('Each notch of a mouse wheel moves one desk', () => {
 test('Small wheel movements add up to one desk', () => {
     assert.deepEqual(steps(createWheelSteps(), Array(20).fill(4), 1000, 120), [1]);
 });
+
+test('Fast mouse wheel notches each move one desk', () => {
+    for (const interval of [90, 50, 16]) {
+        assert.deepEqual(steps(createWheelSteps(), Array(6).fill(100), 1000, interval), Array(6).fill(1));
+    }
+    assert.deepEqual(steps(createWheelSteps(), [120, 120, -120, -120], 1000, 50), [1, 1, -1, -1]);
+});
+
+test('Swipe events merged by a busy browser do not move a second desk', () => {
+    const events = swipe().map((delta, index) => ({ delta, time: 1000 + index * 16 }));
+    for (const count of [2, 3, 5]) {
+        for (let start = 0; start + count <= events.length; start++) {
+            const group = events.slice(start, start + count);
+            const merged = { delta: group.reduce((sum, { delta }) => sum + delta, 0), time: group.at(-1).time };
+            const wheelStep = createWheelSteps();
+            const moves = events.toSpliced(start, count, merged).map(({ delta, time }) => wheelStep(delta, time));
+            assert.deepEqual(moves.filter(Boolean), [1], `${count} events merged at ${start}`);
+        }
+    }
+});
