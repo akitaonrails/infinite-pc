@@ -43,4 +43,18 @@ python3 scripts/pcem.py --runtime RELEASE/runtime --cache-launcher-only
 
 Publish the two content-addressed cache files under `media/objects/` and the versioned launcher and its modules under `runtime/pcem/` before publishing the new index. The cache loader bounds each archive to 96 MiB of disk data and serves reads while the archive is still downloading. It cancels the download after 20 seconds without data, and discards the cache after 90 seconds without a cached read. Regular range requests handle misses, failed downloads, and reads whose data would take more than 1.5 seconds to arrive. Published launcher names are immutable, so raise the version suffix in `scripts/pcem.py` and `src/main.js` when the loader changes. Rebuild the trace and cache after changing the default disk or emulator hardware.
 
+## Reads after startup
+
+The startup caches only hold what a guest reads while it boots. Opening an application afterwards reads its files from the asset host, and the guest waits for each read before it asks for the next. The browser reads v86 hard disks and CDs in 128 KiB blocks and fetches the rest of the surrounding MiB in parallel. At most 14 of those extra reads run at once, so a slow connection stays free for the read the guest needs.
+
+On December 25, 2026, Windows 98 SE was timed on the public CDN from São Paulo, one run each, from pressing Enter in **Run** to the taskbar button.
+
+| Command | 256 KiB reads | With read-ahead |
+| --- | --- | --- |
+| `notepad` | 2.9 s | 1.1 s |
+| `mspaint` | 6.6 s | 3.4 s |
+| `explorer c:\windows` | 17.4 s | 8.5 s |
+
+Every CDN request missed the edge cache and took about 450 ms to reach the first byte, while the TLS handshake with the edge took about 10 ms. See the [cache policy](netlify.md) before tuning reads further.
+
 Keep the fastest stable era-correct profile as the default. Consider a higher clock only after those checks. On PCem, compare the configured CPU clocks and verify that the guest stays responsive on a representative host. Disclose the original and configured clocks in **Machine details** before release. The period-reference label on a v86 exhibit does not set an emulated clock.

@@ -39,7 +39,7 @@ test('A mounted CD shares aligned reads across sequential and overlapping reques
     const data = await Promise.all([disc.read(offset, 4), disc.read(offset + 2, 2)]);
     assert.deepEqual(data, [Uint8Array.of(0, 0, 1, 1), Uint8Array.of(1, 1)]);
     assert.deepEqual(await disc.read(0, 2), Uint8Array.of(0, 0));
-    assert.deepEqual(requests, [[0, sizeOfBlock - 1], [sizeOfBlock, 2 * sizeOfBlock - 1]]);
+    assert.deepEqual(requests, [0, 1, 2].map(index => [index * sizeOfBlock, (index + 1) * sizeOfBlock - 1]));
     assert.deepEqual(disc.reads, []);
 });
 
@@ -50,19 +50,35 @@ test('A short final ISO block and replacing the disc each read the correct range
     assert.deepEqual(await first.read(size - 2, 2), Uint8Array.of(1, 1));
     const second = medium(size);
     assert.deepEqual(await second.read(size - 2, 2), Uint8Array.of(1, 1));
-    assert.deepEqual(requests, [[sizeOfBlock, size - 1], [sizeOfBlock, size - 1]]);
+    const wholeDisc = [[sizeOfBlock, size - 1], [0, sizeOfBlock - 1]];
+    assert.deepEqual(requests, [...wholeDisc, ...wholeDisc]);
 });
 
-test('Optical read-ahead evicts cold blocks after caching eight MiB', async t => {
+test('The read cache evicts cold blocks after 128 MiB', async t => {
     const requests = rangedResponses(t);
-    const disc = medium(65 * sizeOfBlock);
-    for (let index = 0; index < 64; index++) await disc.read(index * sizeOfBlock, 1);
+    const disc = medium(1025 * sizeOfBlock);
+    for (let index = 0; index < 1024; index++) await disc.read(index * sizeOfBlock, 1);
     await disc.read(0, 1);
-    await disc.read(64 * sizeOfBlock, 1);
+    await disc.read(1024 * sizeOfBlock, 1);
     await disc.read(0, 1);
+    assert.equal(requests.length, 1025);
     await disc.read(sizeOfBlock, 1);
-    assert.equal(requests.length, 66);
-    assert.deepEqual(requests.at(-1), [sizeOfBlock, 2 * sizeOfBlock - 1]);
+    assert.deepEqual(requests[1025], [sizeOfBlock, 2 * sizeOfBlock - 1]);
+});
+
+test('A missed read fetches the surrounding MiB and leaves a slow connection to the guest', async t => {
+    const priorities = [];
+    t.mock.method(globalThis, 'fetch', (_url, { headers, priority }) => {
+        priorities.push([Number(/\d+/.exec(headers.Range)[0]) / sizeOfBlock, priority]);
+        return new Promise(() => {});
+    });
+    const disc = medium(64 * sizeOfBlock);
+    for (const index of [2, 3, 20, 40, 50]) disc.buffer.get(index * sizeOfBlock, 1, () => {});
+    // The guest's own read goes first. Its neighbors follow, so the read of block 3 sends nothing new.
+    assert.deepEqual(priorities.slice(0, 8), [[2, undefined], ...[0, 1, 3, 4, 5, 6, 7].map(index => [index, 'low'])]);
+    assert.deepEqual(priorities[8], [20, undefined]);
+    // Two areas are still on their way, so later misses only fetch what the guest needs.
+    assert.deepEqual(priorities.slice(16), [[40, undefined], [50, undefined]]);
 });
 
 test('A failed aligned range falls back to v86 and can be retried on a later read', async t => {

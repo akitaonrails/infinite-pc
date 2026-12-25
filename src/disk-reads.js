@@ -33,8 +33,8 @@ export async function readDiskImage(url, { name, size }) {
     return (await readExactBytes(response, size, `Incorrect image size for ${name}.`)).buffer;
 }
 
-export async function readDiskRange(url, start, end) {
-    const response = await fetch(url, { headers: { Range: `bytes=${start}-${end - 1}` } });
+export async function readDiskRange(url, start, end, options) {
+    const response = await fetch(url, { headers: { Range: `bytes=${start}-${end - 1}` }, ...options });
     if (response.status !== 206) {
         await response.body?.cancel().catch(() => {});
         throw new Error('The server did not return a disk range.');
@@ -76,7 +76,10 @@ export async function readCompressedMedia(url, resolve, stallLimit = 20000) {
 }
 
 const blockSize = 128 * 1024;
-const cachedBlocks = 64;
+const cachedBlocks = 1024;
+// A distant origin takes longer to answer than to send this much, and files are mostly contiguous.
+const readAheadSize = 8 * blockSize;
+const maxReadsAhead = 14;
 
 export function cacheHostedReads(buffer, image, mergeWrites = false) {
     if (!image?.async || !image.url || !Number.isSafeInteger(image.size) || image.size <= 0
@@ -84,18 +87,43 @@ export function cacheHostedReads(buffer, image, mergeWrites = false) {
     if (mergeWrites && (typeof buffer.get_from_cache !== 'function' || typeof buffer.handle_read !== 'function')) return;
 
     const blocks = new Map();
+    let readsAhead = 0;
     const readOriginal = buffer.get.bind(buffer);
-    function getBlock(start) {
-        let block = blocks.get(start);
-        if (block) blocks.delete(start);
-        else {
-            block = readDiskRange(image.url, start, Math.min(start + blockSize, image.size));
-            block.catch(() => {
-                if (blocks.get(start) === block) blocks.delete(start);
-            });
-        }
+    function store(start, block) {
         blocks.set(start, block);
         if (blocks.size > cachedBlocks) blocks.delete(blocks.keys().next().value);
+    }
+
+    function fetchBlock(start, options) {
+        const block = readDiskRange(image.url, start, Math.min(start + blockSize, image.size), options);
+        block.catch(() => {
+            if (blocks.get(start) === block) blocks.delete(start);
+        });
+        store(start, block);
+        return block;
+    }
+
+    // Fetch the rest of the surrounding area. A slow connection stays free for the reads the guest waits on.
+    function readAhead(missed) {
+        const first = missed - missed % readAheadSize;
+        for (let start = first; start < Math.min(first + readAheadSize, image.size); start += blockSize) {
+            if (blocks.has(start) || readsAhead >= maxReadsAhead) continue;
+            readsAhead++;
+            const finished = () => { readsAhead--; };
+            fetchBlock(start, { priority: 'low' }).then(finished, finished);
+        }
+    }
+
+    function getBlock(start) {
+        const cached = blocks.get(start);
+        if (cached) {
+            // Reinsert the block so the least recently used one is dropped first.
+            blocks.delete(start);
+            store(start, cached);
+            return cached;
+        }
+        const block = fetchBlock(start);
+        readAhead(start);
         return block;
     }
 

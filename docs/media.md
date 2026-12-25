@@ -358,7 +358,7 @@ root=/mnt/infinite-pc-storage/infinite-pc
 python3 scripts/v86-disk.py winnt-31 "$root/web/private/masters/winnt-31.img"
 ```
 
-Record the final disk's SHA-256 in the private `hda` manifest. Set `readChunkSize` to `262144` for a disk aligned to 256 KiB, or `8192` for an 8 KiB aligned disk, to reduce range requests during boot. Keep the image in the authenticated deployment. The original installer remains separate. [v86 demo profiles](https://github.com/copy/v86/blob/master/src/browser/main.js).
+Record the final disk's SHA-256 in the private `hda` manifest. Set `readChunkSize` to `262144` for a disk aligned to 256 KiB, or `8192` for an 8 KiB aligned disk. `scripts/capture-v86-state.mjs` uses this size. The player reads every hosted disk in 128 KiB blocks. Keep the image in the authenticated deployment. The original installer remains separate. [v86 demo profiles](https://github.com/copy/v86/blob/master/src/browser/main.js).
 
 The installed Windows Me exhibit uses the PCem `winme` profile. It pairs the ASUS P/I-P55TVP4 with an S3 ViRGE PCI adapter and a 1 GiB IDE disk. On a working copy of the prepared disk, stage the original Windows Me `WIN9X` cabinet files in `C:\SETUP` before starting the PCem hardware detection pass. Install the inbox S3 ViRGE driver and the Plug and Play Monitor, then restart and verify that Windows reaches the desktop with both removable drives empty. Import that disk as the master. The original setup remains available from PCem tools.
 
