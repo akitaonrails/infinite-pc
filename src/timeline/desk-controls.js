@@ -1,8 +1,7 @@
 import * as THREE from 'three';
+import { createWheelSteps } from './wheel-steps.js';
 
 const DRAG_THRESHOLD = 6;
-const WHEEL_THRESHOLD = 55;
-const WHEEL_PAUSE_MS = 220;
 
 function createPicker({ canvas, camera, stations, shelf, position, onShelf }) {
     const raycaster = new THREE.Raycaster();
@@ -37,8 +36,7 @@ export function attachDeskControls(root, desk, open) {
     const range = root.querySelector('.timeline-range');
     const picker = createPicker(desk);
     let press;
-    let travel = 0;
-    let lastWheel = 0;
+    const wheelStep = createWheelSteps();
 
     canvas.addEventListener('pointerdown', event => {
         if (event.button !== 0) return;
@@ -99,13 +97,9 @@ export function attachDeskControls(root, desk, open) {
 
     canvas.addEventListener('wheel', event => {
         event.preventDefault();
-        const now = performance.now();
-        if (now - lastWheel > WHEEL_PAUSE_MS) travel = 0;
-        lastWheel = now;
-        travel += Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-        if (Math.abs(travel) <= WHEEL_THRESHOLD) return;
-        desk.goTo(desk.index() + Math.sign(travel));
-        travel = 0;
+        const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        const step = wheelStep(delta, event.timeStamp);
+        if (step) desk.goTo(desk.index() + step);
     }, { passive: false });
 
     root.addEventListener('keydown', event => {
