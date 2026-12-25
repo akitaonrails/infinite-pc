@@ -2,6 +2,7 @@
 """Provision the pinned PCem browser player with operator-supplied ROMs."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -59,6 +60,14 @@ ERA_PROFILES = {
 }
 ERA_PROFILE_VERSION = "era-v2"
 
+# The core ignores the PS/2 mouse command 0xEA, "set stream mode". Solaris waits for its reply,
+# so the X server never draws. Entry 0xEA of the jump table in mouse_ps2_write() now goes to the
+# handler for 0xE6, which acknowledges it. The mouse is always in stream mode, and the scaling
+# flag that 0xE6 clears only appears in status replies.
+CORE_SHA256 = "26ddc87421a7f7a842e12a76f4e83b578cf6c1c64c40e2893e390d0a47d9e377"
+MOUSE_REPLY_OFFSET = 0x1F1512
+MOUSE_CORE_SHA256 = "5d6cb5caec3cd3a61acaf28edffd98fc94d2e5b3660621c8cc25fe1baca11693"
+
 WEB_FILES = ("index.html", "coi-sw.js", "css", "js", "pcem")
 
 
@@ -85,6 +94,7 @@ def prepare_fast_start(destination):
     launcher = html.replace(script, f"{import_map}\n{script}")
     atomic_write(destination / "index-fast.html", lambda handle: handle.write(launcher.encode()))
     prepare_cache_launcher(destination)
+    prepare_mouse_launcher(destination)
 
 
 def prepare_cache_launcher(destination):
@@ -102,6 +112,34 @@ def prepare_cache_launcher(destination):
     atomic_write(destination / "js/emulator-cache-v3.js", lambda handle: handle.write(emulator.encode()))
     launcher = launcher.replace(reference, "./js/emulator-cache-v3.js")
     atomic_write(destination / "index-cache-v3.html", lambda handle: handle.write(launcher.encode()))
+
+
+def acknowledge_stream_mode(core):
+    if hashlib.sha256(core).hexdigest() != CORE_SHA256:
+        raise ValueError("The pinned PCem core changed. Locate the mouse command table again.")
+    patched = bytearray(core)
+    patched[MOUSE_REPLY_OFFSET] = 0
+    if hashlib.sha256(patched).hexdigest() != MOUSE_CORE_SHA256:
+        raise ValueError("The patched PCem core has an unexpected checksum.")
+    return bytes(patched)
+
+
+def prepare_mouse_launcher(destination):
+    """Add a launcher whose core answers every command Solaris sends to the mouse."""
+    launcher = (destination / "index-fast.html").read_text(encoding="utf-8")
+    emulator = (destination / "js/emulator-fast.js").read_text(encoding="utf-8")
+    reference = "./js/emulator-fast.js"
+    locate = "locateFile: (f) => 'pcem/' + f + '?' + BUILD_TAG,"
+    if launcher.count(reference) != 1 or emulator.count(locate) != 1:
+        raise ValueError("The pinned PCem core loader changed.")
+    core = acknowledge_stream_mode((destination / "pcem/pcem.wasm").read_bytes())
+    atomic_write(destination / "pcem/pcem-mouse-v1.wasm", lambda handle: handle.write(core))
+    emulator = emulator.replace(
+        locate, "locateFile: (f) => 'pcem/' + f.replace(/^pcem\\.wasm$/, 'pcem-mouse-v1.wasm') + '?' + BUILD_TAG,"
+    )
+    atomic_write(destination / "js/emulator-mouse-v1.js", lambda handle: handle.write(emulator.encode()))
+    launcher = launcher.replace(reference, "./js/emulator-mouse-v1.js")
+    atomic_write(destination / "index-mouse-v1.html", lambda handle: handle.write(launcher.encode()))
 
 
 def git(*args, cwd):
@@ -289,6 +327,7 @@ def main():
     update = parser.add_mutually_exclusive_group()
     update.add_argument("--era-profiles-only", action="store_true", help="Prepare era profiles from a staged PCem runtime")
     update.add_argument("--cache-launcher-only", action="store_true", help="Prepare the startup cache launcher")
+    update.add_argument("--mouse-launcher-only", action="store_true", help="Prepare the Solaris mouse launcher")
     parser.add_argument("--checkout", type=Path, default=ROOT / ".infinite-pc" / "pcem")
     args = parser.parse_args()
     if args.era_profiles_only:
@@ -296,6 +335,9 @@ def main():
         return
     if args.cache_launcher_only:
         prepare_cache_launcher(args.runtime / "pcem")
+        return
+    if args.mouse_launcher_only:
+        prepare_mouse_launcher(args.runtime / "pcem")
         return
     if not args.roms:
         parser.error("--roms is required to prepare a full runtime")

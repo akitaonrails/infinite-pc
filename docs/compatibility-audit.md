@@ -47,7 +47,7 @@ Chromium rejected the approximately 134 MiB Windows 2000 snapshot when the playe
 ## Follow-up
 
 - Windows 2000 still opens the upstream v86 welcome box, which describes its older network setup. The new guest README provides the current workflow.
-- Solaris reached a console. Graphical login remains unverified.
+- Solaris reaches a console. OpenWindows and CDE open from it with the [mouse fix](research/unix-guests.md) added on December 25, 2026.
 - The early Award BIOS memory count can add startup time. The scripted check uses Esc where the BIOS offers the option to skip the count.
 - Keep the [guest guides](media.md#refresh-the-in-guest-quick-start-guides) in step with default drive letters, launcher paths, and save behavior.
 

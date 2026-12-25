@@ -100,7 +100,7 @@ const looks = {
         poster: poster('robot', 'HACK NIGHT', 'bring your own PC', '#1c1c1c', '#e02c2c', '#f2f2f2'),
     },
     'solaris-26': {
-        build: 'tower', options: { height: 5.3, cdDrives: 1, emptyBays: 2, bigMonitor: true, rounded: true }, outside: 'sunset',
+        build: 'ultra1', outside: 'sunset',
         poster: poster('sunset', 'SOLSTICE', 'open-air concert', '#6b2a8a', '#ffb02e', '#1a1038'),
     },
     'mandrake-61': {

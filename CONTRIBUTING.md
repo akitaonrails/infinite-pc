@@ -16,6 +16,7 @@ Use Node.js 24 and Python 3.12 or later. Follow the [local setup](README.md#run-
 npm ci
 npm test
 python3 scripts/test-media-import.py
+python3 scripts/test-pcem.py
 npm run build
 git diff --check
 ```

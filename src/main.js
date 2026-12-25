@@ -455,7 +455,10 @@ function showMachineGuide(root) {
 
 function signInHint(exhibit, bootingInstalledDisk) {
     if (!bootingInstalledDisk || !exhibit.signIn) return '';
-    if (exhibit.family !== 'Windows NT') return `<p class="player-status">${escape(exhibit.signIn)}</p>`;
+    if (exhibit.family !== 'Windows NT') {
+        const text = escape(exhibit.signIn).replace(/`([^`]+)`/g, '<code>$1</code>');
+        return `<p class="player-status">${text}</p>`;
+    }
     return `<details class="sign-in-card" open>
         <summary>Sign-in help</summary>
         <p>Open <strong>Infinite PC</strong> at the bottom left of the monitor and choose <strong>Send Ctrl+Alt+Del</strong>.</p>
@@ -488,6 +491,9 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const startupCache = libraryLink({ url: boot?.pcemBootCache });
     const cachedLauncher = startupCache && fetch(runtime + 'index-cache-v3.html', { method: 'HEAD' })
         .then(response => response.ok).catch(() => false);
+    // The Solaris X server needs a core that answers every PS/2 mouse command.
+    const mouseLauncher = exhibit.id === 'solaris-26' && fetch(runtime + 'index-mouse-v1.html', { method: 'HEAD' })
+        .then(response => response.ok).catch(() => false);
     const refreshDisks = exhibit.id === 'os2-13' ? owned.filter(item => item.installerSet === 'os2-1302') : [];
     const refresh = refreshDisks.length > 0 && profiles.includes('os2-1302') && (!boot || boot.size === media.blank?.[504]?.size);
     const setupDisks = refresh ? refreshDisks : owned;
@@ -511,7 +517,10 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     if (exhibit.id === 'os2-13' && !refresh && !libraryLink(boot)) params.set('disk', runtime + 'profiles/at-type-2.img');
     const useCache = await cachedLauncher;
     if (useCache) params.set('disk-cache', startupCache);
-    const launcher = useCache ? 'index-cache-v3.html' : await fastStart ? 'index-fast.html' : 'index.html';
+    let launcher = 'index.html';
+    if (await mouseLauncher) launcher = 'index-mouse-v1.html';
+    else if (useCache) launcher = 'index-cache-v3.html';
+    else if (await fastStart) launcher = 'index-fast.html';
     const url = `${runtime}${launcher}?${params}`;
     if (!params.has('fd') && !params.has('cd') && !libraryLink(boot)) {
         return { html: `<p class="notice">Add boot media to this exhibit in <a href="${escape(url + '&autostart=0')}">PCem setup</a>.</p>` };

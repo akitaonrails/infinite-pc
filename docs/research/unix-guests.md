@@ -10,9 +10,16 @@ The May 1998 Intel Software CD has no El Torito boot catalog. Boot the 1.44 MB M
 | `SOL_2_6_598_X86.iso` | Member of the archive above | `6d1c99d0f250563279a1062a2741256c38982b8d34decb65216133de9f781b0e` |
 | `solaris26-dca-mu3.img` | [DCA images, MU3 edition](https://drive.google.com/drive/folders/1-5WFJ7jc_E-0Flvn4gBQqXTVMh6jQp2a) | `f33358f6255945c5f7e1832a14563a7b1e170380a92df615a656b0add1998653` |
 
-On December 23, 2026, v86 0.5.494 loaded the secondary boot program and stalled before the assistant. PCem-WebAssembly `1a3c3de7` on the ASUS P/I-P55T2P4 completed the installation and cold-booted the resulting IDE disk to the Solaris console. The generic VGA test in `kdmconfig` produced a black screen. The staged image starts in text mode and keeps the CDE packages on disk. [Solaris 2.6 desktop login controls](https://docs.oracle.com/cd/E19504-01/802-5737/802-5737.pdf#page=13)
+On December 23, 2026, v86 0.5.494 loaded the secondary boot program and stalled before the assistant. PCem-WebAssembly `1a3c3de7` on the ASUS P/I-P55T2P4 completed the installation and cold-booted the resulting IDE disk to the Solaris console. The generic VGA test in `kdmconfig` produced a black screen, which the mouse fix below resolves for the desktops. The staged image starts in text mode and keeps the CDE packages on disk. [Solaris 2.6 desktop login controls](https://docs.oracle.com/cd/E19504-01/802-5737/802-5737.pdf#page=13)
 
-A separate browser trial with the Cirrus Logic GD5434 and the Kelvin 64 PCI ROM also reached the console. Its 800 × 600, 256-color test switched video modes and produced a black raster. The exhibit continues to start at the console. [Solaris 2.6 display compatibility list](https://docs.oracle.com/cd/E19504-01/802-5739/802-5739.pdf#page=115)
+A separate browser trial with the Cirrus Logic GD5434 and the Kelvin 64 PCI ROM also reached the console. Its 800 × 600, 256-color test switched video modes and produced a black raster. That trial predates the mouse fix. The exhibit continues to start at the console. [Solaris 2.6 display compatibility list](https://docs.oracle.com/cd/E19504-01/802-5739/802-5739.pdf#page=115)
+
+On December 25, 2026, `pstack` showed the X server waiting inside `ioctl(I_PUSH)` while it opened the mouse. The Solaris `vuid2ps2` module sends the PS/2 command `0xEA`, set stream mode, and waits for an acknowledgment. `mouse_ps2_write()` in the pinned PCem core has no case for that command. `scripts/pcem.py` changes one byte in a copy of the core so that `0xEA` reaches the handler for `0xE6`, which acknowledges it. The equivalent source fix is a `case 0xea:` in `core/src/mouse/mouse_ps2.c` that selects stream mode and queues `0xfa`. Only the Solaris exhibit uses the changed core.
+
+With the change, both desktops run at 640 × 480 in 16 colors on the generic VGA card. Sign in as root at the console, then enter one of these commands:
+
+- `/usr/openwin/bin/openwin` opens OpenWindows.
+- `/usr/dt/bin/dtlogin -daemon; exit` opens the CDE login screen. Keep both commands on one line, because the login screen interrupts typing at the console.
 
 The catalog preview shows the Solaris 2.6 x86 CDE desktop captured by Aptivi on an MSI MS-5146 with an ISA GD5434 in 86Box. The asset is cropped to the guest display. [Aptivi’s Solaris 2.6 walkthrough and capture](https://officialaptivi.wordpress.com/2026/02/28/solaris-2-6-x86-on-86box-with-socket-7-1996/)
 

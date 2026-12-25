@@ -154,6 +154,14 @@ A full `scripts/pcem.py` run generates the versioned hardware profiles and their
 python3 scripts/pcem.py --runtime "$root/private/runtime" --era-profiles-only
 ```
 
+The Solaris desktops need a PCem core that answers every PS/2 mouse command. A full run also prepares that core and its launcher. To add them to an existing runtime, run:
+
+```sh
+python3 scripts/pcem.py --runtime "$root/private/runtime" --mouse-launcher-only
+```
+
+Publish `pcem/pcem-mouse-v1.wasm` and `js/emulator-mouse-v1.js` before `index-mouse-v1.html`.
+
 Publish the files ending in `-era-v2.json` and `-era-v2.nvr` before `runtime/pcem/profiles/era-v2.json`. The manifest lets the app select the verified profile and older runtimes continue to use the original profiles. Personal disk identities stay tied to the installed image. Existing v86 checkpoints restore with the RAM they were saved with. New sessions use the catalog default.
 
 ### Check Windows startup disks
@@ -419,7 +427,7 @@ Obtain the May 1998 Intel CD and the MU3 Device Configuration Assistant floppy. 
 
 Boot the Device Configuration Assistant floppy, scan for devices, and select the IDE CD. In the text installer, choose End User System Support. If the disk is blank, open the fdisk editor and create one Solaris partition before accepting the suggested UFS slices. Use manual reboot, eject the startup floppy when prompted, and let the post-install patches finish.
 
-On the first boot from disk, bypass the VGA configuration and finish system identification. For the console profile, boot again with `b -s`, run `/usr/dt/bin/dtconfig -d`, and move `/etc/rc2.d/S80kdmconfig` to `/etc/kdmconfig-startup`. Use `init 0` to flush the filesystems before exporting the master. The exhibit reaches the text login with both removable drives empty.
+On the first boot from disk, bypass the VGA configuration and finish system identification. For the console profile, boot again with `b -s`, run `/usr/dt/bin/dtconfig -d`, and move `/etc/rc2.d/S80kdmconfig` to `/etc/kdmconfig-startup`. Use `init 0` to flush the filesystems before exporting the master. The exhibit reaches the text login with both removable drives empty. The [Unix compatibility notes](research/unix-guests.md#solaris-26-for-intel) list the commands that open its desktops.
 
 Save the export as `masters/solaris-26.img` and stage it through the Unix manifest. Keep a separate manifest entry for the original boot floppy and CD. Regenerate the PCem profiles with `scripts/pcem.py`. The installed exhibit starts from the IDE disk with the floppy and CD ejected.
 

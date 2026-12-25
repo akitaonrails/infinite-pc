@@ -22,6 +22,8 @@ export async function attachBackdrop(root, exhibit) {
     sun.position.set(-7, 15, 11);
     // The player has its own power lamp, so the ones on the case stay dark.
     for (const { light } of station.leds) light.color.set('#5b4a35');
+    // Its controls also cover the part of the monitor that carries a logo.
+    station.monitorLogo?.removeFromParent();
     screenMesh.material = new THREE.MeshBasicMaterial({ color: '#101813' });
 
     function draw() {

@@ -142,3 +142,16 @@ export function addLedDisplay(parent, text, x, y, z) {
     display.position.set(x, y, z);
     parent.add(display);
 }
+
+// Artwork printed on a case. `draw` paints a canvas with 200 pixels per unit.
+export function addDecal(parent, [width, height], draw, x, y, z) {
+    const map = canvasTexture(width * 200, height * 200, draw);
+    const decal = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, height),
+        new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.72, envMapIntensity: 0.45 }),
+    );
+    decal.position.set(x, y, z);
+    decal.receiveShadow = true;
+    parent.add(decal);
+    return decal;
+}

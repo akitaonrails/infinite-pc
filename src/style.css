@@ -496,6 +496,7 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-
     margin: 10px 0 0;
     overflow-wrap: anywhere;
 }
+.player-status code { white-space: nowrap; }
 .sign-in-card { width: fit-content; max-width: 100%; margin: 8px auto 0; padding: 8px 14px; border-radius: 6px; background: var(--paper); font-size: .88rem; }
 .sign-in-card summary { cursor: pointer; font-weight: 700; }
 .sign-in-card p { margin: 4px 0 0; }

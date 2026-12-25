@@ -103,9 +103,9 @@ export function addMonitor(
     }
 }
 
-function keyboardLayout(rows, functionKeys) {
+function keyboardLayout(rows, functionKeys, firstColumn) {
     const keys = [];
-    const addKey = (column, width, z, dark) => keys.push({ column, width, z, dark });
+    const addKey = (column, width, z, dark) => keys.push({ column: column + firstColumn, width, z, dark });
     for (let row = 0; row < rows; row++) {
         const z = -0.58 + row * 0.235;
         const isFunctionRow = functionKeys && row === 0;
@@ -127,6 +127,7 @@ function keyboardLayout(rows, functionKeys) {
         }
         if (!isFunctionRow) for (let i = 0; i < 4; i++) addKey(18 + i, 0.88, z, i === 3);
         if (row !== rows - 3) for (let i = 0; i < 3; i++) addKey(14.7 + i, 0.88, z, true);
+        for (let column = -firstColumn; column < -1; column++) addKey(column, 0.88, z, true);
     }
     return keys;
 }
@@ -135,14 +136,16 @@ export function addKeyboard(
     parent,
     x,
     z,
-    { width = 4.3, color = BEIGE, keyColor = '#ece2c8', darkKeyColor = '#a89a7a', functionKeys = false } = {},
+    { width = 4.3, color = BEIGE, keyColor = '#ece2c8', darkKeyColor = '#a89a7a', functionKeys = false, leftKeys = false } = {},
 ) {
     const keyboard = addGroup(parent, x, 0.2, z);
     keyboard.rotation.x = 0.09;
     addRoundedBox(keyboard, [width, 0.24, 1.55], 0.09, material(color), 0, 0, 0);
 
-    const unit = (width - 0.3) / 22;
-    const keys = keyboardLayout(functionKeys ? 6 : 5, functionKeys);
+    // Two extra columns and a gap, for boards with a block of keys on the left.
+    const firstColumn = leftKeys ? 2.4 : 0;
+    const unit = (width - 0.3) / (22 + firstColumn);
+    const keys = keyboardLayout(functionKeys ? 6 : 5, functionKeys, firstColumn);
     const keyGeometry = sharedGeometry('key', () => {
         const box = new THREE.BoxGeometry(1, 0.13, 0.19);
         const { position } = box.attributes;
@@ -170,15 +173,28 @@ export function addKeyboard(
     keyboard.add(mesh);
 }
 
-export function addMouse(parent, x, z, color = BEIGE, darkColor = BEIGE_DARK) {
-    const body = sharedGeometry('mouse', () => {
+function mouseBody() {
+    return sharedGeometry('mouse', () => {
         const dome = new THREE.SphereGeometry(0.38, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2);
         dome.scale(0.8, 0.75, 1.3);
         return dome;
     });
-    addMesh(parent, body, material(color), x, 0.02, z);
+}
+
+export function addMouse(parent, x, z, color = BEIGE, darkColor = BEIGE_DARK) {
+    addMesh(parent, mouseBody(), material(color), x, 0.02, z);
     addBox(parent, [0.02, 0.02, 0.42], material(darkColor), x, 0.27, z - 0.26);
     addBox(parent, [1.7, 0.03, 1.5], material('#17459e'), x, 0.015, z);
+}
+
+// Sun's optical mouse, which only tracks on its own metal pad.
+export function addSunMouse(parent, x, z, color, darkColor) {
+    addMesh(parent, mouseBody(), material(color), x, 0.02, z);
+    // Thin slices of the same shape follow its curve as the gaps between three buttons.
+    for (const side of [-0.09, 0.09]) {
+        addMesh(parent, mouseBody(), material(darkColor), x + side, 0.02, z - 0.03).scale.set(0.05, 0.99, 0.95);
+    }
+    addBox(parent, [1.6, 0.03, 1.4], material('#8f959d', 0.35), x, 0.015, z);
 }
 
 export function addFloppyDrive525(parent, x, y, z, { fullHeight = false } = {}) {
