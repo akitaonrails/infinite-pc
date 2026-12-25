@@ -328,7 +328,7 @@ async function boot(browser, exhibit) {
         } else if (await page.locator('#boot-options input[name="hda"]').count() && !['win-101'].includes(id)) {
             await page.locator('.crt-menu').evaluate(menu => { menu.open = true; });
             await page.getByRole('link', { name: 'Home', exact: true }).evaluate(link => link.click());
-            await page.waitForURL(origin + '/', { timeout: 60000 });
+            await page.waitForURL(url => url.origin === origin && url.pathname === '/', { timeout: 60000 });
             await page.goto(origin + path);
             await page.getByText(/^Session resumed\./).waitFor({ timeout: 65000 });
             result.persistence = 'resumed';

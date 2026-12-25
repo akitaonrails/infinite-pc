@@ -3,6 +3,7 @@ import { furnishTimeline, rooms } from './looks.js';
 import { loadFonts } from './scene.js';
 import { createDesk } from './desk.js';
 import { attachDeskControls } from './desk-controls.js';
+import { createDeskAddress } from './desk-address.js';
 
 function attachRail(root, exhibits) {
     const lastIndex = exhibits.length - 1;
@@ -68,10 +69,10 @@ export async function attachTimeline(root, catalog, { start, details }) {
     const card = root.querySelector('.timeline-details');
     const views = [...root.querySelectorAll('[data-view]')];
     const moveRail = attachRail(root, exhibits);
+    const address = createDeskAddress(DEFAULT_EXHIBIT);
     const atId = id => exhibits.findIndex(exhibit => exhibit.id === id);
     const requested = [location.hash.slice(1), start, DEFAULT_EXHIBIT].map(atId).find(index => index >= 0) ?? 0;
     let shownIndex;
-    let sharedIndex;
     let shownPosition;
     let desk;
 
@@ -90,17 +91,8 @@ export async function attachTimeline(root, catalog, { start, details }) {
         root.style.setProperty('--era', rooms[exhibit.era].accent);
     }
 
-    // The address names the desk in view, so a copied link opens on the same machine.
-    function share(index) {
-        if (index === sharedIndex) return;
-        sharedIndex = index;
-        const { id } = exhibits[index];
-        if (location.hash ? location.hash.slice(1) === id : id === DEFAULT_EXHIBIT) return;
-        history.replaceState(history.state, '', `#${id}`);
-    }
-
     function onMove(position, index) {
-        if (position === index) share(index);
+        address.follow(position === index ? exhibits[index].id : undefined);
         if (index !== shownIndex) {
             shownIndex = index;
             describe(index);
@@ -119,7 +111,8 @@ export async function attachTimeline(root, catalog, { start, details }) {
     async function open() {
         toggleDetails(false);
         root.classList.add('entering');
-        const { href } = exhibits[desk.index()];
+        const { id, href } = exhibits[desk.index()];
+        address.name(id);
         await desk.enter();
         location.assign(href);
     }
