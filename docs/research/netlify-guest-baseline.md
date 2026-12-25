@@ -91,6 +91,8 @@ The `index-guest-performance-v5.json` release adds startup caches for Warp 3 (14
 
 All four passed the floppy, CD, and session checks. The cache builder previously cut traces off at 48 MiB without an error. It now accepts 96 MiB and rejects larger traces. Mandrake's 54.9 MB trace exceeded the old limit, so its unpublished cache needs another test.
 
+Production Netlify then served the caches from the CDN. Windows Me reached the desktop in 37.1 seconds, Warp 3 in 39.3 seconds, Warp 4 in 69.1 seconds, and the FreeBSD console in 57.4 seconds. They made between zero and three disk requests each and passed the same checks. The Docker image deployed to the homelab reached the Windows Me desktop in 28.2 seconds on the test computer.
+
 Reading ahead in 1 MiB blocks was also tested on uncached Windows Me boots. It saved 25 seconds and downloaded 226 MB instead of 91 MB, so it was removed.
 
 ## Loopback follow-up
@@ -160,7 +162,7 @@ No frames observed means the passive startup test saw no traffic. It leaves netw
 
 ## Remaining verification
 
-- Public cold boots of Warp 3, Warp 4, and FreeBSD exceeded the baseline limit before their startup caches. FreeBSD reported an unclean root mount before its automatic check.
+- FreeBSD reported an unclean root mount before its automatic check.
 - Mandrake reached KDE on loopback. The public KDE sign-in remains unverified. Solaris reached a console on loopback. Public CDE startup remains unverified.
 - Guest-side audio playback, display color depth, and end-to-end network reachability still need per-exhibit checks. The matrix records the browser raster and passive Ethernet observations.
 
