@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import {
     BEIGE,
     BEIGE_DARK,
@@ -8,11 +7,9 @@ import {
     GREY_DARK,
     addBox,
     addDisc,
-    addGroup,
     addLedDisplay,
     addRoundedBox,
     material,
-    sharedGeometry,
 } from './primitives.js';
 import {
     addCdDrive,
@@ -251,35 +248,6 @@ function buildHome(model, station) {
     addCdStack(model, -3.6, 2.5);
 }
 
-function buildLaptop(model, station) {
-    const shell = material('#b9c0cb', 0.4);
-    addRoundedBox(model, [5, 0.2, 3.5], 0.08, shell, 0, 0.13, 1.2);
-    addBox(model, [4.5, 0.02, 1.5], material('#30343d'), 0, 0.24, 0.65);
-    addBox(model, [1.5, 0.01, 0.9], material('#9aa2ae'), 0, 0.235, 2.25);
-
-    const columns = 15;
-    const keyCount = columns * 5;
-    const keyGeometry = sharedGeometry('laptop key', () => new THREE.BoxGeometry(0.27, 0.04, 0.21));
-    const keys = new THREE.InstancedMesh(keyGeometry, material(BLACK_DARK), keyCount);
-    const placement = new THREE.Object3D();
-    for (let i = 0; i < keyCount; i++) {
-        placement.position.set(-2.1 + (i % columns) * 0.3, 0.26, 0.1 + Math.floor(i / columns) * 0.27);
-        placement.updateMatrix();
-        keys.setMatrixAt(i, placement.matrix);
-    }
-    model.add(keys);
-
-    const lid = addGroup(model, 0, 0.2, -0.5);
-    lid.rotation.x = -0.2;
-    addRoundedBox(lid, [5, 3.6, 0.12], 0.12, shell, 0, 1.8, 0);
-    addRoundedBox(lid, [4.85, 3.45, 0.04], 0.08, material(BLACK_DARK), 0, 1.8, 0.06);
-    addScreen(lid, station, 3.95, 2.85, 0, 2.02, 0.095, 0);
-    addLed(model, station, 2.2, 0.26, 2.75, '#fff');
-
-    addMug(model, -3.6, 1.8, '#ffb800');
-    addBox(model, [0.35, 0.07, 0.9], material('#ee4570'), 3.4, 0.04, 2.4);
-}
-
 const BUILDERS = {
     xt: buildXt,
     luggable: buildLuggable,
@@ -289,7 +257,6 @@ const BUILDERS = {
     corporate: buildCorporate,
     rack: buildRack,
     home: buildHome,
-    laptop: buildLaptop,
 };
 
 export function buildComputer(station) {

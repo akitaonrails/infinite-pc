@@ -38,10 +38,8 @@ const ready = {
     'redhat-42': /login:|Login name/i,
     'mandrake-61': /K Desktop Environment|Login.*Password/is,
     'freebsd-351': /login:/i,
-    'netbsd-401': /login:/i,
-    freedos: /C:\\>/i,
 }[id];
-const traceConsole = ['redhat-42', 'mandrake-61', 'freebsd-351', 'netbsd-401', 'freedos'].includes(id);
+const traceConsole = ['redhat-42', 'mandrake-61', 'freebsd-351'].includes(id);
 const promptCrop = { 'winnt-31': '54%x29%+0+100', win95: '55%x27%+0+160' }[id];
 if (exhibit?.engine !== 'v86' || !master || !ready) throw new Error(`No supported installed disk for ${id}.`);
 if (traceConsole && !trace) throw new Error(`Pass a JSON output path for ${id}.`);

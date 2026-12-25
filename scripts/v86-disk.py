@@ -21,7 +21,6 @@ IMAGES = {
     "winme": ("windowsme-v3", 1024 * 1024 * 1024, "cad244a578d5bcd9b9fa4ec0b7e53a42c8f57dfdbb0db4476aa7dbd6e5775d5f"),
     "win2000": ("windows2k-v2", 2 * 1024 * 1024 * 1024, "7db44652fbcda11d4d39013ee08aa7e66d15a3c1839880bc1ebc59bf86844de0"),
     "386bsd-10": ("386bsd", 536870912, "d4306273ee60a38feedcc14bc1533e4a8922170b3b5debec529d39ef8d378161", 1024 * 1024),
-    "netbsd-401": ("netbsd", 511000064, "1864506ebba977423a166d18ca7dbdcb49f01033220bfec566b5d4ce51936abd", 1024 * 1024),
 }
 
 

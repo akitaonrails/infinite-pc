@@ -160,25 +160,24 @@ function addBlinds(group, z, slats) {
 function addWindow(station) {
     const {
         group,
-        exhibit: { era, year },
+        exhibit: { era },
     } = station;
     const { x, y, width, height } = WINDOW;
     const z = WALL_Z + 0.12;
-    const isModern = year > 2010;
-    const frame = material(['#7a3a18', '#f3efe2', '#ffffff', isModern ? '#1b1f26' : '#dfe4ec'][era], 0.45);
+    const frame = material(['#7a3a18', '#f3efe2', '#ffffff', '#dfe4ec'][era], 0.45);
 
     addWindowView(station);
     for (const side of [-1, 1]) {
         addBox(group, [0.18, height + 0.36, 0.34], frame, x + side * (width / 2 + 0.09), y, z);
         addBox(group, [width, 0.18, 0.34], frame, x, y + side * (height / 2 + 0.09), z);
     }
-    if (!isModern) addBox(group, [0.1, height, 0.16], frame, x, y, z);
+    addBox(group, [0.1, height, 0.16], frame, x, y, z);
     if (era < 2) addBox(group, [width, 0.1, 0.16], frame, x, y + 0.5, z);
     addBox(group, [width + 0.8, 0.14, 0.75], frame, x, y - height / 2 - 0.22, z + 0.2);
 
     if (era === 0) addCurtains(group, z, '#f6e3b4', '#5a2a10');
     else if (era === 2) addCurtains(group, z, '#ffe14a', '#d9d9d9');
-    else if (!isModern) addBlinds(group, z, era === 1 ? 9 : 7);
+    else addBlinds(group, z, era === 1 ? 9 : 7);
 
     const sillY = y - height / 2;
     if (era === 0) addCylinder(group, 0.2, 0.5, material('#1f49c8', 0.3), x + 0.5, sillY + 0.1, z + 0.32, 0.12);
@@ -192,7 +191,7 @@ function addPoster({ group, exhibit }) {
     holder.rotation.z = ((exhibit.year % 3) - 1) * 0.018;
     const texture = createPosterTexture(exhibit);
     if (poster.framed) {
-        addBox(holder, [2.36, 3.2, 0.1], material(exhibit.year > 2010 ? '#d9b27a' : '#1b1f26', 0.4), 0, 0, 0.04);
+        addBox(holder, [2.36, 3.2, 0.1], material('#1b1f26', 0.4), 0, 0, 0.04);
         addPicture(holder, texture, [2.16, 2.98], 0, 0, 0.1);
         return;
     }

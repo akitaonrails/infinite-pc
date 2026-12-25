@@ -420,7 +420,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 const floppy = checkpoint ? checkpoint.fda && { buffer: checkpoint.fda.buffer }
                     : selected.fda?.size ? localImage(selected.fda, 'fda')
                     : hostedImage(selected.boot === 'hda' ? undefined : bootFloppy);
-                const mountLibrary = master && (master.dosDevices || exhibit.id === 'freedos');
+                const mountLibrary = master?.dosDevices;
                 const bundledCD = mountLibrary && !selected.hda?.size && selected.boot !== 'cdrom'
                     ? libraryCD : attachInstallerMedia && entries.find(item => item.drive === 'cdrom');
                 const savedCD = checkpoint?.cd;
@@ -541,10 +541,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 disconnectLan = connectBrowserLan(emulator.bus);
                 await emulator.run();
                 attachInput();
-                const cdLetter = originDisk?.dosDevices ? 'E:'
-                    : exhibit.id === 'freedos' && originDisk ? (hdb ? 'E:' : 'D:') : '';
                 root.querySelector('[data-mounted="cdrom"]').parentElement.querySelector('[data-drive-label]').textContent =
-                    cdLetter ? `CD-ROM (${cdLetter})` : 'CD-ROM';
+                    originDisk?.dosDevices ? 'CD-ROM (E:)' : 'CD-ROM';
                 if (checkpoint) {
                     drives.restore(checkpoint);
                 } else {

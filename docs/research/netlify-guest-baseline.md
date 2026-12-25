@@ -2,6 +2,8 @@
 
 Measured on December 24, 2026 with Chromium 159 on an AMD Ryzen 9 7950X3D. Each exhibit used a fresh browser context and the public default disk or startup state. The software-only index update from app revision `2a5931a` to `ca1d0c5` preserved all guest masters, startup snapshots, and emulator profiles. The [profiling method](../performance-profiling.md) explains the checks and limitations.
 
+The catalog later removed NetBSD 4.0.1 and FreeDOS 1.4 so that it ends in 2000. Their results remain below as a record of the original run.
+
 All 29 exhibits reached a usable guest screen across the Netlify and loopback runs. Twenty completed startup on Netlify in the baseline. The remaining nine completed startup with the same assets served over loopback.
 
 NT 4.0 accepted sign-in and timed out waiting for the full desktop. The main boot limit was 90 seconds. The IBM OS/2 Debugger rerun used 180 seconds.

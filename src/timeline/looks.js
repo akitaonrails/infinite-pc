@@ -124,14 +124,6 @@ const looks = {
         build: 'rack', outside: 'night',
         poster: poster('sign', 'KEEP IT ON', 'yes, this server', '#ffd400', '#141414', '#141414', true),
     },
-    'netbsd-401': {
-        build: 'corporate', outside: 'rain',
-        poster: poster('robot', 'IT RUNS', 'even on a toaster', '#f6f2ea', '#ff7a1a', '#1f3b35', true),
-    },
-    freedos: {
-        build: 'laptop', outside: 'sunset', released: [4, 5],
-        poster: poster('shapes', 'LESS', '2025', '#f6f2ea', '#1f3b35', '#ff6a3d', true),
-    },
 };
 
 const fallback = {
@@ -144,6 +136,7 @@ export function furnish(exhibit) {
     return { ...exhibit, era, look: { options: {}, ...(looks[exhibit.id] || fallback) } };
 }
 
+// The catalog lists exhibits of the same year in release order, and the sort keeps it.
 export function furnishTimeline(catalog) {
     return catalog.map(furnish).toSorted((a, b) => a.year - b.year);
 }

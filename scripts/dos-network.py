@@ -30,7 +30,7 @@ C:\NET\DHCP.EXE
 """
 
 
-def publish_files(base, output, cache, freedos):
+def publish_files(base, output, cache):
     with base.open("rb") as drive:
         mbr = drive.read(512)
     if (len(mbr) != 512 or mbr[510:] != b"\x55\xaa" or mbr[446] != 0x80
@@ -61,17 +61,11 @@ def publish_files(base, output, cache, freedos):
             os.utime(path, (757382400, 757382400))
             subprocess.run(["mcopy", "-m", "-i", volume, path, "::NET/"], check=True)
 
-        name = "FDAUTO.BAT" if freedos else "AUTOEXEC.BAT"
+        name = "AUTOEXEC.BAT"
         startup = folder / name
         original = subprocess.run(["mtype", "-i", volume, f"::{name}"], check=True, capture_output=True).stdout
         line = b"CALL C:\\NET\\NETON.BAT\r\n"
-        if freedos:
-            anchor = b":NONET\r\n"
-            if original.count(anchor) != 1:
-                raise ValueError("Missing the FreeDOS network startup block")
-            updated = original.replace(anchor, anchor + line)
-        else:
-            updated = original.rstrip(b"\r\n\x1a") + b"\r\n" + line
+        updated = original.rstrip(b"\r\n\x1a") + b"\r\n" + line
         startup.write_bytes(updated)
         os.utime(startup, (757382400, 757382400))
         subprocess.run(["mcopy", "-om", "-i", volume, startup, "::"], check=True)
@@ -83,9 +77,8 @@ def main():
     parser.add_argument("base", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--cache", type=Path, default=CACHE)
-    parser.add_argument("--freedos", action="store_true")
     args = parser.parse_args()
-    publish_files(args.base, args.output, args.cache, args.freedos)
+    publish_files(args.base, args.output, args.cache)
 
 
 if __name__ == "__main__":

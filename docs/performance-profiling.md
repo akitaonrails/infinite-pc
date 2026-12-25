@@ -1,6 +1,6 @@
 # Guest performance and configuration audit
 
-Profile the default installed or floppy-boot exhibit for each of the 29 systems in `src/catalog.json`, one at a time. Start with Netlify's reviewed catalog. Repeat outliers on a loopback server using the identical image and runtime to distinguish delivery latency from guest or emulator limits. Keep test writes in a fresh browser session.
+Profile the default installed or floppy-boot exhibit for each of the 27 systems in `src/catalog.json`, one at a time. Start with Netlify's reviewed catalog. Repeat outliers on a loopback server using the identical image and runtime to distinguish delivery latency from guest or emulator limits. Keep test writes in a fresh browser session.
 
 See the [December 24 Netlify baseline](research/netlify-guest-baseline.md) for per-exhibit results.
 
@@ -20,7 +20,7 @@ Pass exhibit IDs after the URL for a subset or to resume a run. Set `AUDIT_COLD_
 
 | Exhibits | In-guest evidence |
 | --- | --- |
-| PC DOS, DOS beta, MS-DOS, and FreeDOS | Read the startup guide. Verify the commands and drive letters in the guide, a writable destination, and CD, mouse, and audio drivers where supported. Check the packet driver and mTCP on network-enabled disks. |
+| PC DOS, DOS beta, and MS-DOS | Read the startup guide. Verify the commands and drive letters in the guide, a writable destination, and CD, mouse, and audio drivers where supported. Check the packet driver and mTCP on network-enabled disks. |
 | GEM, GeoWorks, Windows 1.x–3.x, and Chicago | Open the supplied README in its documented location. Verify keyboard, mouse, display mode, and any DOS-side drivers. Compare the Windows setup or configuration to the selected virtual hardware. |
 | OS/2 Debugger, 1.30, Warp 3, and Warp 4 | Verify the console or Workplace Shell, guide location, and storage drivers in `CONFIG.SYS`. Check the network adapter and IP tools where configured. Confirm a guest can read the mounted CD. |
 | Windows 95, 98 SE, Me, NT 3.1, NT 4.0, and 2000 | Open the README and follow its storage and resume instructions. Inspect display, mouse, audio, and the actual IDE controller and transfer mode. Check `WINIPCFG` or `IPCONFIG /ALL` where applicable and verify a guest network action. |

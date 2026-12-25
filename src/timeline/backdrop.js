@@ -47,7 +47,7 @@ export async function attachBackdrop(root, exhibit) {
 
     page.prepend(canvas);
     page.classList.add('on-desk');
-    page.classList.toggle('dark-case', ['corporate', 'luggable', 'laptop'].includes(furnished.look.build));
+    page.classList.toggle('dark-case', ['corporate', 'luggable'].includes(furnished.look.build));
     const observer = new ResizeObserver(draw);
     observer.observe(page);
     observer.observe(screen);

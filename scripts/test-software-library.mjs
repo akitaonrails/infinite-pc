@@ -62,7 +62,7 @@ test('DOS developer tools stay off the earliest PC DOS exhibit', () => {
     assert.deepEqual(releases('pcdos-100', 1981), []);
     assert.deepEqual(releases('pcdos-200', 1983), ['borland-turbo-c/2x']);
     assert.deepEqual(releases('msdos-330', 1987), ['turbo-pascal/7x', 'borland-turbo-c/2x', 'clipper/summer87']);
-    assert.deepEqual(releases('freedos', 2025), ['turbo-pascal/7x', 'borland-turbo-c/2x', 'clipper/52']);
+    assert.deepEqual(releases('msdos-622', 1994), ['turbo-pascal/7x', 'borland-turbo-c/2x', 'clipper/summer87', 'clipper/52']);
 });
 
 test('Optional software titles stay out of the library until there is real media', () => {

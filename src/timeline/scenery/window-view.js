@@ -56,18 +56,6 @@ function drawClouds(ctx, { outside, random }) {
     }
 }
 
-function drawWindTurbines(ctx) {
-    ctx.strokeStyle = '#d8d4cc';
-    ctx.lineWidth = 8;
-    for (const x of [120, 330, 540]) {
-        strokeLine(ctx, [x, 640], [x, 290]);
-        for (let blade = 0; blade < 3; blade++) {
-            const angle = blade * 2.094 + x;
-            strokeLine(ctx, [x, 290], [x + Math.cos(angle) * 88, 290 + Math.sin(angle) * 88]);
-        }
-    }
-}
-
 // Rooftops follow the decade: TV antennas, satellite dishes, cell towers, solar panels.
 function drawRooftop(ctx, { year, isLit, random }, x, top, width) {
     const center = x + width * 0.5;
@@ -86,14 +74,11 @@ function drawRooftop(ctx, { year, isLit, random }, x, top, width) {
         ctx.arc(center, top - 20, 18, 0.4, 3.5);
         ctx.fill();
         ctx.fillRect(center - 2, top - 18, 5, 18);
-    } else if (year < 2010) {
+    } else {
         if (random() >= 0.65) return;
         strokeLine(ctx, [center - 12, top], [center, top - 88], [center + 12, top]);
         strokeLine(ctx, [center - 8, top - 30], [center + 8, top - 30]);
         fillCircle(ctx, '#e0382c', center, top - 90, 7);
-    } else {
-        fillPolygon(ctx, '#2f66a8', [x + 6, top], [x + 22, top - 22], [x + width - 6, top - 22], [x + width - 20, top]);
-        fillRect(ctx, '#8fbce0', x + 22, top - 22, width - 28, 4);
     }
 }
 
@@ -118,7 +103,6 @@ function drawBuilding(ctx, { palette, isLit, random }, isNear, x, top, width) {
 function drawCity(ctx, canvasWidth, scene, isNear) {
     const { year, random } = scene;
     const density = Math.min(1, (year - 1978) / 24);
-    if (!isNear && year > 2010) drawWindTurbines(ctx);
     let x = 0;
     while (x < canvasWidth - 34) {
         const width = Math.min(canvasWidth - x, 52 + random() * 60);
@@ -177,8 +161,7 @@ function drawCar(ctx, { year, isLit }, { body, trim, ground, facingRight }) {
 
 function secondCarColors(year) {
     if (year < 1990) return { body: '#c9a13a', trim: '#8a6a20' };
-    if (year < 2010) return { body: '#4a6fa0', trim: '#2f4a72' };
-    return { body: '#d8d8d2', trim: '#9a9a96' };
+    return { body: '#4a6fa0', trim: '#2f4a72' };
 }
 
 function drawRain(ctx, width, height, { random }) {

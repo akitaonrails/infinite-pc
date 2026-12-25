@@ -50,16 +50,13 @@ const expected = {
     winme: /Recycle Bin|My Computer|My Documents/i,
     win2000: /Log On|Logon|C[tT][rl][li]?.{0,5}Alt.{0,5}Del|My Documents|[MZ]y Computer|Welcome to Windows 2000 on/i,
     'freebsd-351': /login:/i,
-    'netbsd-401': /login:/i,
-    freedos: /C:\\>|Welcome to the FreeDOS/i,
 };
-const dosGuides = new Set(['pcdos-100', 'pcdos-200', 'msdos-4-beta', 'msdos-330', 'msdos-622', 'freedos']);
+const dosGuides = new Set(['pcdos-100', 'pcdos-200', 'msdos-4-beta', 'msdos-330', 'msdos-622']);
 const dosFloppies = new Set(['pcdos-100', 'pcdos-200', 'msdos-4-beta']);
 const nt = new Set(['winnt-31', 'winnt-40', 'win2000']);
 const shells = {
     '386bsd-10': ['visitor', ''],
     'freebsd-351': ['root', ''],
-    'netbsd-401': ['root', ''],
     'solaris-26': ['root', ''],
 };
 const graphical = {
@@ -279,7 +276,7 @@ async function boot(browser, exhibit) {
             await keyboard(page, keys, [[user], 'Enter']);
             const screen = await screenText(target, pcem, image);
             if (/Password:/i.test(screen)) await keyboard(page, keys, ['Enter']);
-            await waitScreen(page, target, pcem, image, /last login|Sun Microsystems|Welcome to (?:FreeBSD|NetBSD)|terminal type|ROOT LOGIN|386BSD Release 1.0 by William and Lynne/i, 50000);
+            await waitScreen(page, target, pcem, image, /last login|Sun Microsystems|Welcome to FreeBSD|terminal type|ROOT LOGIN|386BSD Release 1.0 by William and Lynne/i, 50000);
             result.signIn = 'pass';
         } else if (graphical[id]) {
             step = 'signIn';

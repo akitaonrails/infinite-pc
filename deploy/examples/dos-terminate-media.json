@@ -3,7 +3,7 @@
     {
       "name": "Terminate 5.0",
       "families": ["DOS"],
-      "years": [1987, 2025],
+      "years": [1987, 2000],
       "requiresNetwork": "mtcp",
       "kind": "CD",
       "source": "terminate/50",

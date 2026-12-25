@@ -26,7 +26,7 @@ function attachRail(root, exhibits) {
 
     ticks.innerHTML = exhibits.map((exhibit, index) => {
         const firstOfEra = exhibit.era !== exhibits[index - 1]?.era;
-        const label = firstOfEra || index === lastIndex ? `<b data-index="${index}" style="left:${percent(index)}%">${exhibit.year}</b>` : '';
+        const label = firstOfEra ? `<b data-index="${index}" style="left:${percent(index)}%">${exhibit.year}</b>` : '';
         return `<i style="left:${percent(index)}%"></i>${label}`;
     }).join('');
     const labels = [...ticks.querySelectorAll('b')];
@@ -51,7 +51,8 @@ function attachRail(root, exhibits) {
         year.textContent = current;
         const clearance = 52 / track.offsetWidth * 100;
         for (const label of labels) {
-            label.classList.toggle('covered', Math.abs(percent(label.dataset.index) - percent(position)) < clearance);
+            const isNear = Math.abs(percent(label.dataset.index) - percent(position)) < clearance;
+            label.classList.toggle('covered', isNear || label.textContent === year.textContent);
         }
     };
 }

@@ -304,7 +304,7 @@ function profile(exhibit) {
 function monitor(exhibit, contents, power, hasSoftware, cleanBoot = false) {
     const family = exhibit.family;
     const badge = family === 'DOS'
-        ? (exhibit.name.match(/^(IBM PC DOS|MS-DOS|PC DOS|FreeDOS|DR DOS)/)?.[0] || 'DOS')
+        ? (exhibit.name.match(/^(IBM PC DOS|MS-DOS|PC DOS|DR DOS)/)?.[0] || 'DOS')
         : family === 'Windows NT' ? 'Windows NT' : family === 'OS/2' && exhibit.name.includes('Warp') ? 'OS/2 Warp' : family;
     const windows = family.startsWith('Windows');
     return `<div class="crt"><div class="bezel">${contents}</div>
@@ -585,7 +585,7 @@ async function player(exhibit) {
     const installerBase = chicagoSetup ? media['msdos-622']?.find(item => item.drive === 'hda' && item.dosDevices)
         : installer && exhibit.id === 'geos' ? media['msdos-330']?.find(item => item.drive === 'hda') : undefined;
     const systemDisks = owned.filter(item => item.drive === 'hda' && libraryLink(item));
-    const dosCDDrive = systemDisks[0]?.dosDevices ? 'E:' : installed && exhibit.id === 'freedos' ? 'D:' : '';
+    const dosCDDrive = systemDisks[0]?.dosDevices ? 'E:' : '';
     const hasInstaller = owned.some(item => ['fda', 'cdrom'].includes(item.drive));
     const installerOnly = desktopFirst && !installer && !installed && hasInstaller;
     const libraryEntries = library.filter(item => isCustom || suggested.some(software => software.source === item.software));
@@ -809,7 +809,9 @@ function room(exhibit) {
 }
 
 const path = location.pathname.replace(/\/$/, '') || '/';
-const exhibit = catalog.find(item => exhibitPath(item) === path || (path === '/1994/chicago-58s' && item.id === 'chicago-58s'));
+// Links shared before a release year was corrected.
+const formerPaths = { '/1991/os2-13': 'os2-13', '/1992/geos': 'geos', '/1994/chicago-58s': 'chicago-58s' };
+const exhibit = catalog.find(item => exhibitPath(item) === path || formerPaths[path] === item.id);
 if (path === '/' || path === '/catalog') {
     const ids = await previewIndex;
     const previews = new Set(Array.isArray(ids) ? ids : []);

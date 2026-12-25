@@ -65,12 +65,12 @@ After staging the CD, download the [FreeDOS SLOWDOWN package](https://www.ibibli
 
 ```sh
 python3 scripts/guest-guides.py "$root/private/media" "$root/dos-bbs-staging" \
-  --bbs-slowdown "$root/downloads/terminate/slowdown.zip" msdos-330 msdos-622 freedos
+  --bbs-slowdown "$root/downloads/terminate/slowdown.zip" msdos-330 msdos-622
 ```
 
 This adds the DOS configuration and startup wrapper needed by Terminate. Previous master disks remain selectable in **Boot options** so users can return to their existing personal disks. Publish the new disk objects before the updated index.
 
-In the guest, mount Terminate from **Software library** and run `E:\INSTALL.EXE` in MS-DOS or `D:\INSTALL.EXE` in FreeDOS unless you attached another hard disk. If FreeDOS reports that the drive is unready after a disc swap, choose **Retry**. Accept the default folder `C:\TER500`, select **Small** for the basic terminal, and run `C:\BBS.BAT`. In the first-run setup, autodetect the modem and choose COM1. Once the terminal opens, type `ATDT1` and press Enter. This dials [The Bottomless Abyss](https://bbs.bottomlessabyss.net/connect/) over the BBS operator’s secure WebSocket endpoint. The browser modem supports WebSocket endpoints, so a Telnet-only board needs a WebSocket relay.
+In the guest, mount Terminate from **Software library** and run `E:\INSTALL.EXE`. Accept the default folder `C:\TER500`, select **Small** for the basic terminal, and run `C:\BBS.BAT`. In the first-run setup, autodetect the modem and choose COM1. Once the terminal opens, type `ATDT1` and press Enter. This dials [The Bottomless Abyss](https://bbs.bottomlessabyss.net/connect/) over the BBS operator’s secure WebSocket endpoint. The browser modem supports WebSocket endpoints, so a Telnet-only board needs a WebSocket relay.
 
 ## Stage the classic games collection
 
@@ -110,7 +110,6 @@ python3 scripts/media.py \
   --cache "$root/web/downloads" \
   --runtime "$root/web/private/runtime" \
   --media "$root/web/private/media" \
-  --builder-master "$root/images/hdd/doom-486dx2-66/freedos" \
   --builder-master "$root/images/hdd/amstrad-pc1512/gem" \
   --manifest deploy/archival-media.json --workbench
 python3 scripts/pcem.py --roms "$root/roms" --runtime "$root/web/private/runtime"
@@ -302,7 +301,7 @@ Add `msdos330.img` as an `hda` entry under `msdos-330` in the private manifest. 
 
 Run `python3 scripts/dos-devices.py BASE.img PREPARED.img --cache "$root/web/downloads"` on the installed MS-DOS 3.30 or 6.22 disk. The script downloads pinned CuteMouse, XCDROM, and SHSUCDX packages, then adds their startup commands to a copy of the disk.
 
-For installed MS-DOS 3.30, MS-DOS 6.22, and FreeDOS guests, run `python3 scripts/guest-guides.py SOURCE STAGING --dos-sound-blaster` to add the v86 Sound Blaster 16 settings to copies of the current masters. DOS software that drives the card directly can use port 220h, IRQ 5, DMA 1, and high DMA 5. Use an explicit guest driver for systems that require one.
+For installed MS-DOS 3.30 and 6.22 guests, run `python3 scripts/guest-guides.py SOURCE STAGING --dos-sound-blaster` to add the v86 Sound Blaster 16 settings to copies of the current masters. DOS software that drives the card directly can use port 220h, IRQ 5, DMA 1, and high DMA 5. Use an explicit guest driver for systems that require one.
 
 Use `--expand-622` on the original MS-DOS 6.22 master to make a 63 MiB FAT16 disk with room for applications. This option requires dosfstools and QEMU. It runs DOS 6.22’s own `SYS` command in a local VM and copies the original installation.
 
@@ -320,16 +319,16 @@ The local builder puts completed, boot-verified masters in `images/hdd/<preset>/
 
 ```sh
 cd /mnt/infinite-pc-storage/infinite-pc
-builder/build.py doom-486dx2-66 freedos
+builder/build.py amstrad-pc1512 gem
 cd /mnt/data/Projects/infinite-pc
 python3 scripts/media.py \
   --cache "$root/web/downloads" \
   --runtime "$root/web/private/runtime" \
   --media "$root/web/private/media" \
-  --builder-master "$root/images/hdd/doom-486dx2-66/freedos"
+  --builder-master "$root/images/hdd/amstrad-pc1512/gem"
 ```
 
-The FreeDOS and GEM masters produced by the builder both boot in v86. Repeat `--builder-master` for finished builds whose OS ID matches an exhibit, or import a verified `disk.img` as an `hda` entry. Test boot, clean shutdown, and save/reload before offering it in a deployment. An 86Box boot check alone establishes compatibility with the 86Box target's drivers, BIOS geometry, and HAL.
+The GEM master produced by the builder boots in v86. Repeat `--builder-master` for finished builds whose OS ID matches an exhibit, or import a verified `disk.img` as an `hda` entry. Test boot, clean shutdown, and save/reload before offering it in a deployment. An 86Box boot check alone establishes compatibility with the 86Box target's drivers, BIOS geometry, and HAL.
 
 | Guest | Suggested approach |
 | --- | --- |
@@ -363,12 +362,11 @@ Cold-boot each expanded image and check free space inside the guest before publi
 
 ## Provision the Unix exhibits
 
-Use the upstream v86 IDE images for 386BSD 1.0 and NetBSD 4.0.1. The script reassembles each download from 1 MiB parts and checks the pinned full-image checksum.
+Use the upstream v86 IDE image for 386BSD 1.0. The script reassembles the download from 1 MiB parts and checks the pinned full-image checksum.
 
 ```sh
 root=/mnt/infinite-pc-storage/infinite-pc/web/private
 python3 scripts/v86-disk.py 386bsd-10 "$root/masters/386bsd-10-upstream.img"
-python3 scripts/v86-disk.py netbsd-401 "$root/masters/netbsd-401.img"
 ```
 
 For 386BSD, boot the upstream disk in **Custom PC** with 64 MiB RAM. Press Space at the boot countdown, type `386bsd -s` to use the disk’s older maintenance kernel, and prepare a local demo account from the maintenance shell.
@@ -400,7 +398,7 @@ python3 scripts/media.py --media "$root/media" --update-index \
   --manifest "$root/unix-installed.json"
 ```
 
-The 386BSD image starts at a console login for `visitor` with a blank password. The NetBSD image starts at a console login. Sign in as `root` with a blank password and run `startx` for X11. Both exhibits start from a read-only master and use the browser’s personal disk overlay. [386BSD release notes](https://386bsd.org/releases), [NetBSD image provenance](https://github.com/copy/v86/issues/350).
+The 386BSD image starts at a console login for `visitor` with a blank password. It starts from a read-only master and uses the browser’s personal disk overlay. [386BSD release notes](https://386bsd.org/releases).
 
 ### Prepare a FreeBSD 3.5.1 disk
 
@@ -436,7 +434,6 @@ Run the following with Python and mtools installed. Start from the corresponding
 
 ```sh
 python3 scripts/dos-network.py /path/to/dos622.img /path/to/dos622-network.img
-python3 scripts/dos-network.py --freedos /path/to/freedos.img /path/to/freedos-network.img
 ```
 
 Boot each disk and run `TYPE C:\NET\MTCP.CFG`. Open a second guest and ping its address. A DOS guest runs its TCP/IP stack while an mTCP program is active. Run `NC -listen 5000` on a DOS guest that should answer a ping.
@@ -468,7 +465,7 @@ Red Hat 4.2 uses its existing `ne` driver at I/O `0x300` and IRQ 10 with `dhcpcd
 
 Prepare the Warp 4 FAT16 installation with `python3 scripts/os2-network.py /path/to/warp4.img /path/to/warp4-network.img`. The script downloads the pinned Realtek OS/2 driver, binds it to the installed IBM TCP/IP stack and starts the DHCP client on `lan0`. Boot the result with `os2-warp4-pci.json` and check `IFCONFIG lan0`.
 
-On NetBSD 4.0.1, add `dhclient=YES` and `dhclient_flags=ne1` to `/etc/rc.conf`. On FreeBSD 3.5.1, use `ifconfig_ed1=DHCP` in the same file. Boot each updated disk without installation media, check the DHCP address, then publish the master with the DHCP flag.
+On FreeBSD 3.5.1, add `ifconfig_ed1=DHCP` to `/etc/rc.conf`. Boot the updated disk without installation media, check the DHCP address, then publish the master with the DHCP flag.
 
 ### Solaris 2.6
 

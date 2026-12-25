@@ -50,14 +50,6 @@ DOS = {
         "For multi-disk installers, keep the same drive and use Mount next disk.",
         "Use Home to suspend. Reset restarts DOS and keeps your C: files.",
     ),
-    "freedos": (
-        r"C:  FreeDOS in C:\FREEDOS. Install programs and save your work here.",
-        "D:  Read-only Library CD by default. The letter can change when you",
-        "    attach Saved HD. Run CDROM STATUS to check the current letter.",
-        "A: and B:  Mount programs or writable disks from My Floppies.",
-        "For multi-disk installers, keep the same drive and use Mount next disk.",
-        "Use Home to suspend. Reset restarts DOS and keeps your C: files.",
-    ),
 }
 
 # On systems without a file-backed desktop, put the guide beside the shell
@@ -83,7 +75,7 @@ FAT_FILES = {
 PCEM = {"pcdos-100", "pcdos-200", "msdos-4-beta", "os2-debugger", "os2-13",
         "os2-warp3", "os2-warp4", "chicago-58s", "winme"}
 FLOPPY_ONLY = {"pcdos-100", "pcdos-200", "msdos-4-beta", "os2-debugger", "win-101"}
-DOS_SB16 = {"msdos-330", "msdos-622", "freedos"}
+DOS_SB16 = {"msdos-330", "msdos-622"}
 BLASTER = b"SET BLASTER=A220 I5 D1 H5 P330 T6"
 SOUND_GUIDE = b"Sound Blaster 16: port 220h, IRQ 5, DMA 1, high DMA 5."
 FAT_TYPES = {1, 4, 6, 11, 12, 14}
@@ -192,7 +184,7 @@ def fat_write(exhibit, image, media, folder, bbs_tools=None, sound_only=False):
 
     readme = folder / "README.TXT"
     if sound_only:
-        name = "FDAUTO.BAT" if exhibit == "freedos" else "AUTOEXEC.BAT"
+        name = "AUTOEXEC.BAT"
         startup = folder / name
         startup.write_bytes(dos_blaster_startup(fat("mtype", "::" + name)))
         put(startup, name)
@@ -211,15 +203,11 @@ def fat_write(exhibit, image, media, folder, bbs_tools=None, sound_only=False):
         return
 
     if bbs_tools:
-        if exhibit == "freedos":
-            config_name = "FDCONFIG.SYS"
-            country = rb"!COUNTRY=044,437,C:\FREEDOS\BIN\COUNTRY.SYS"
-        else:
-            config_name = "CONFIG.SYS"
-            country = rb"COUNTRY=044,437,C:\DOS\COUNTRY.SYS"
+        config_name = "CONFIG.SYS"
+        country = rb"COUNTRY=044,437,C:\DOS\COUNTRY.SYS"
         config = fat("mtype", "::" + config_name).splitlines()
-        config = [line for line in config if not re.match(rb"\s*!?COUNTRY\s*=", line, re.I)]
-        if not any(re.match(rb"\s*!?FILES\s*=", line, re.I) for line in config):
+        config = [line for line in config if not re.match(rb"\s*COUNTRY\s*=", line, re.I)]
+        if not any(re.match(rb"\s*FILES\s*=", line, re.I) for line in config):
             config.append(b"FILES=30")
         config_file = folder / config_name
         config_file.write_bytes(b"\r\n".join([country, *config]) + b"\r\n")
@@ -235,7 +223,7 @@ def fat_write(exhibit, image, media, folder, bbs_tools=None, sound_only=False):
         )
         put(batch, batch.name)
 
-    name = "FDAUTO.BAT" if exhibit == "freedos" else "AUTOEXEC.BAT"
+    name = "AUTOEXEC.BAT"
     if exhibit in {"pcdos-100", "pcdos-200", "msdos-4-beta"}:
         initial = {"pcdos-100": b"", "pcdos-200": b"ECHO OFF\r\nCLS\r\n",
                    "msdos-4-beta": b"ECHO OFF\r\nPROMPT $P$G\r\nPATH A:\\BIN;A:\\\r\nCLS\r\n"}[exhibit]
@@ -359,7 +347,7 @@ def main():
     if invalid := set(args.exhibit) - set(supported):
         parser.error(f"unsupported exhibit(s): {', '.join(sorted(invalid))}")
     if args.bbs_slowdown and (not args.exhibit
-            or set(args.exhibit) - {"msdos-330", "msdos-622", "freedos"}
+            or set(args.exhibit) - {"msdos-330", "msdos-622"}
             or checksum(args.bbs_slowdown) != "48d169b2ccde74a272502a4772b93b5a51872c298d63bbc749a6f2ed835d129f"):
         parser.error("Use the pinned SLOWDOWN archive with the networked DOS exhibits")
     if args.dos_sound_blaster and set(args.exhibit) - DOS_SB16:

@@ -4,6 +4,8 @@ Browser checks on December 23, 2026 used Chromium 159 and the Docker build at `9
 
 ## Results
 
+The catalog later removed NetBSD 4.0.1 and FreeDOS 1.4 so that it ends in 2000. Their results remain below as a record of the original run.
+
 All 29 default exhibits reached an operating system, Program Selector, desktop, or sign-in screen. The 24 installed systems used their hard-disk masters. The other five used boot floppies.
 
 | Exhibit(s) | Guest startup observed | Browser storage |

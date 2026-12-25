@@ -27,10 +27,6 @@ SOURCES = {
                        "b9fc8b511f3713e780f6bae49119b4417d46c70ecea63803c56671998db37b31"),
     "seabios.bin": (BIOS + "seabios.bin", "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98"),
     "vgabios.bin": (BIOS + "vgabios.bin", "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880"),
-    "FD14-FloppyEdition.zip": (
-        "https://download.freedos.org/1.4/FD14-FloppyEdition.zip",
-        "45b1fa7c52dd996c3bfa5e352ffcd410781b952a6ad629f15a4c9ec4bbaefc5a",
-    ),
 }
 FREEDOS_PACKAGES = "https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/"
 LIBRARY_TOOLS = {
@@ -165,16 +161,6 @@ def prepare_firmware(runtime, cache):
 def defaults(media, runtime, cache, *, include_blank=True):
     if runtime is not None:
         prepare_firmware(runtime, cache)
-    archive = download("FD14-FloppyEdition.zip", *SOURCES["FD14-FloppyEdition.zip"], cache=cache)
-    with ZipFile(archive) as floppy_set, tempfile.TemporaryDirectory() as temporary:
-        entries = []
-        for member in sorted(floppy_set.namelist()):
-            if not (member.startswith("144m/") and member.endswith(".img")):
-                continue
-            path = Path(temporary) / Path(member).name
-            path.write_bytes(floppy_set.read(member))
-            label = "FreeDOS boot floppy" if "BOOT" in path.name else f"FreeDOS setup disk {int(path.stem[-2:])}"
-            entries.append(add_media(media, path, label, "fda"))
     blank = {}
     sizes = {item["disk"] for item in CATALOG.values()} | {64, 128, 256, 512, 1024, 2048, 4096}
     for size in sizes if include_blank else ():
@@ -192,8 +178,7 @@ def defaults(media, runtime, cache, *, include_blank=True):
         name = f"DRDOS{number}_IMD.img"
         disk = download(name, *SOURCES[name], cache=cache)
         dos.append(add_media(media, disk, f"Multitasking DOS disk {number}", "fda"))
-    library = [dict(entry, software="freedos-floppy") for entry in entries if "setup disk" in entry["name"]]
-    return {"freedos": entries, "msdos-4-beta": dos, "library": library, "blank": blank}
+    return {"msdos-4-beta": dos, "library": [], "blank": blank}
 
 
 def decode_pcjs_floppy(source, destination):
