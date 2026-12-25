@@ -8,6 +8,16 @@ Inspired by [Infinite Mac](https://infinitemac.org/), Infinite PC organizes mach
 
 ## Use a machine
 
+Move along the timeline with the on-screen arrows, the mouse wheel, a swipe, or the keyboard. You don't need to click the desk first.
+
+| Key | Action |
+| --- | --- |
+| Left and Right, Up and Down, Page Up and Page Down, A and D, or H and L | Move to another PC. On the shelf, Up and Down move by a row. |
+| Home and End | Go to the first or last PC |
+| Enter or Space | Use the selected PC. On the shelf, return to the desk. |
+| S | Switch between the desk and the shelf |
+| I | Show or hide the machine details |
+
 **Leave PC** returns to the timeline, and `/catalog` lists the same exhibits in a searchable grid. The bezel menu opens display settings, fullscreen, and guest screenshots. Use the bottom drawers to mount a floppy or CD, search the software library, or create a writable floppy under **My Floppies**. Multi-disk installers can use **Mount next disk** to swap media in the same drive.
 
 In the bezel’s **Settings**, you can turn off hard drive or removable drive sounds independently. Floppy seeks and CD spin sounds play when a v86 guest accesses the drive.

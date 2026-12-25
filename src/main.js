@@ -172,7 +172,10 @@ function timelineDetails(exhibit) {
 
 async function timeline(previews) {
     app.innerHTML = `<main id="main" class="timeline">
-        <div class="timeline-stage"><p class="timeline-message" role="status">Setting up the desk…</p></div>
+        <div class="timeline-stage"><p class="timeline-message" role="status">Setting up the desk…</p>
+            <button type="button" class="timeline-arrow prev" data-nav-prev aria-label="Previous PC" title="Previous PC (←)">‹</button>
+            <button type="button" class="timeline-arrow next" data-nav-next aria-label="Next PC" title="Next PC (→)">›</button>
+        </div>
         <header class="timeline-top">
             <a class="timeline-brand" href="/">${mark}<span>Infinite PC</span></a>
             <nav aria-label="Main navigation">${navigation.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}</nav>
