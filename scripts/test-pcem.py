@@ -16,8 +16,8 @@ class MouseLauncherTests(unittest.TestCase):
         self.runtime = Path(temporary.name)
         for folder in ("js", "pcem"):
             (self.runtime / folder).mkdir()
-        (self.runtime / "index-fast.html").write_text('{"./js/emulator.js":"./js/emulator-fast.js"}')
-        (self.runtime / "js/emulator-fast.js").write_text("locateFile: (f) => 'pcem/' + f + '?' + BUILD_TAG,")
+        (self.runtime / "index-cache-v4.html").write_text('{"./js/emulator.js":"./js/emulator-cache-v4.js"}')
+        (self.runtime / "js/emulator-cache-v4.js").write_text("locateFile: (f) => 'pcem/' + f + '?' + BUILD_TAG,")
         self.core = b"\x0b" * (pcem.MOUSE_REPLY_OFFSET + 2)
         (self.runtime / "pcem/pcem.wasm").write_bytes(self.core)
 
@@ -29,13 +29,13 @@ class MouseLauncherTests(unittest.TestCase):
             pcem.prepare_mouse_launcher(self.runtime)
         self.assertEqual((self.runtime / "pcem/pcem-mouse-v1.wasm").read_bytes(), expected)
         self.assertEqual((self.runtime / "pcem/pcem.wasm").read_bytes(), self.core)
-        self.assertIn("pcem-mouse-v1.wasm", (self.runtime / "js/emulator-mouse-v1.js").read_text())
-        self.assertIn("./js/emulator-mouse-v1.js", (self.runtime / "index-mouse-v1.html").read_text())
+        self.assertIn("pcem-mouse-v1.wasm", (self.runtime / "js/emulator-mouse-v2.js").read_text())
+        self.assertIn("./js/emulator-mouse-v2.js", (self.runtime / "index-mouse-v2.html").read_text())
 
     def test_unknown_core_is_left_alone(self):
         with self.assertRaisesRegex(ValueError, "core changed"):
             pcem.prepare_mouse_launcher(self.runtime)
-        self.assertFalse((self.runtime / "index-mouse-v1.html").exists())
+        self.assertFalse((self.runtime / "index-mouse-v2.html").exists())
 
 
 if __name__ == "__main__":

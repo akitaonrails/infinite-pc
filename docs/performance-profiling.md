@@ -41,6 +41,12 @@ python3 scripts/pcem-boot-cache.py RELEASE/media CURRENT-INDEX.json GUEST-PROFIL
 python3 scripts/pcem.py --runtime RELEASE/runtime --cache-launcher-only
 ```
 
+Windows Me keeps reading its disk for about a minute after the desktop appears. List those reads too, so the browser can fetch them in parallel once the startup cache has arrived. Capture a second profile with the new index and `AUDIT_SETTLE_MS=60000`, then add the list. It holds block positions in read order and adds no disk data.
+
+```sh
+python3 scripts/pcem-boot-cache.py --later RELEASE/media NEXT-INDEX.json SETTLED-PROFILE.json FINAL-INDEX.json
+```
+
 Publish the two content-addressed cache files under `media/objects/` and the versioned launcher and its modules under `runtime/pcem/` before publishing the new index. The cache loader bounds each archive to 96 MiB of disk data and serves reads while the archive is still downloading. It cancels the download after 20 seconds without data, and discards the cache after 90 seconds without a cached read. Regular range requests handle misses, failed downloads, and reads whose data would take more than 1.5 seconds to arrive. Published launcher names are immutable, so raise the version suffix in `scripts/pcem.py` and `src/main.js` when the loader changes. Rebuild the trace and cache after changing the default disk or emulator hardware.
 
 ## Reads after startup
@@ -55,6 +61,8 @@ On December 25, 2026, Windows 98 SE was timed on the public CDN from São Paulo,
 | `mspaint` | 6.6 s | 2.5 s |
 | `explorer c:\windows` | 14.6 s | 8.3 s |
 
-Every CDN request missed the edge cache and took about 450 ms to reach the first byte, while the TLS handshake with the edge took about 10 ms. See the [cache policy](netlify.md) before tuning reads further.
+At the time, every CDN request missed the edge cache and took about 450 ms to reach the first byte, while the TLS handshake with the edge took about 10 ms. See the [cache policy](netlify.md) before tuning reads further.
+
+PCem guests don't get this read-ahead. The PCem core already requests up to 512 KiB at a time, and fetching the surrounding MiB made Windows Me and Solaris no faster because their reads are scattered. The later read list covers them instead, since two Windows Me starts shared 292 of about 300 blocks.
 
 Keep the fastest stable era-correct profile as the default. Consider a higher clock only after those checks. On PCem, compare the configured CPU clocks and verify that the guest stays responsive on a representative host. Disclose the original and configured clocks in **Machine details** before release. The period-reference label on a v86 exhibit does not set an emulated clock.

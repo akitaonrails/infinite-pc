@@ -21,6 +21,8 @@ With the change, both desktops run at 640 × 480 in 16 colors on the generic VGA
 - `/usr/openwin/bin/openwin` opens OpenWindows.
 - `/usr/dt/bin/dtlogin -daemon; exit` opens the CDE login screen. Keep both commands on one line, because the login screen interrupts typing at the console.
 
+The login screen stays suspended while a console session is open, so leaving out `exit` prints *Suspending Desktop Login*. The console erases with Delete. Backspace prints `^H`.
+
 The catalog preview shows the Solaris 2.6 x86 CDE desktop captured by Aptivi on an MSI MS-5146 with an ISA GD5434 in 86Box. The asset is cropped to the guest display. [Aptivi’s Solaris 2.6 walkthrough and capture](https://officialaptivi.wordpress.com/2026/02/28/solaris-2-6-x86-on-86box-with-socket-7-1996/)
 
 ## FreeBSD 3.5.1

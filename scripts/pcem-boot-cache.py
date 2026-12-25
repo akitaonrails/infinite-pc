@@ -3,6 +3,7 @@
 
 import argparse
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -12,6 +13,34 @@ import tempfile
 from media import atomic_write, checksum
 
 MAX_BYTES = 96 * 1024 * 1024
+BLOCK_SIZE = 128 * 1024
+MAX_LATER_BLOCKS = 768
+
+
+def add_later_reads(media, index, trace, output):
+    """List the blocks a guest reads after its startup cache, in the order it asks for them."""
+    catalog = json.loads(index.read_text())
+    report = json.loads(trace.read_text())
+    master = next(entry for entry in catalog[report["id"]] if entry["drive"] == "hda")
+    objects = media / "objects"
+    descriptor = json.loads((objects / Path(master["pcemBootCache"]).name).read_text())
+    if report["boot"] != "pass" or descriptor["image"] != Path(master["url"]).name:
+        raise ValueError("Use a passing profile of the disk in the startup cache.")
+    later = {}
+    for start, length in report["profile"]["diskReadTrace"].get(descriptor["image"], []):
+        for block in range(start - start % BLOCK_SIZE, start + length, BLOCK_SIZE):
+            end = min(block + BLOCK_SIZE, descriptor["size"])
+            if not any(first <= block and end <= last for first, last, _ in descriptor["ranges"]):
+                later[block] = True
+    if len(later) > MAX_LATER_BLOCKS:
+        raise ValueError("The trace exceeds the PCem later read limit.")
+    descriptor["later"] = list(later)
+    contents = (json.dumps(descriptor) + "\n").encode()
+    filename = f"{hashlib.sha256(contents).hexdigest()}.pcem-boot.json"
+    atomic_write(objects / filename, lambda target: target.write(contents))
+    master["pcemBootCache"] = f"/media/objects/{filename}"
+    atomic_write(output, lambda target: target.write((json.dumps(catalog, indent=2) + "\n").encode()))
+    print(f"{report['id']}: {len(later)} later blocks")
 
 
 def prepare(media, index, trace, output):
@@ -75,5 +104,7 @@ if __name__ == "__main__":
     parser.add_argument("index", type=Path)
     parser.add_argument("trace", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--later", action="store_true", help="add reads made after the existing startup cache")
     args = parser.parse_args()
-    prepare(args.media, args.index, args.trace, args.output)
+    update = add_later_reads if args.later else prepare
+    update(args.media, args.index, args.trace, args.output)

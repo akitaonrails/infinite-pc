@@ -469,8 +469,12 @@ function signInHint(exhibit, bootingInstalledDisk) {
 async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const runtime = '/runtime/pcem/';
     const eraVersion = 'era-v2';
-    const fastStart = fetch(runtime + 'index-fast.html', { method: 'HEAD' })
+    const hasLauncher = name => fetch(runtime + name, { method: 'HEAD' })
         .then(response => response.ok).catch(() => false);
+    // The Solaris X server needs a core that answers every PS/2 mouse command.
+    const mouseLauncher = exhibit.id === 'solaris-26' && hasLauncher('index-mouse-v2.html');
+    const cachedLauncher = hasLauncher('index-cache-v4.html');
+    const fastStart = hasLauncher('index-fast.html');
     const eraProfiles = fetch(`${runtime}profiles/${eraVersion}.json`)
         .then(response => response.ok ? response.json() : null).catch(() => null);
     let profiles;
@@ -489,11 +493,6 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const installerOnly = exhibit.desktopFirst && !installer && !master && owned.some(item => item.drive === 'fda' || item.drive === 'cdrom');
     const boot = installer ? null : master;
     const startupCache = libraryLink({ url: boot?.pcemBootCache });
-    const cachedLauncher = startupCache && fetch(runtime + 'index-cache-v3.html', { method: 'HEAD' })
-        .then(response => response.ok).catch(() => false);
-    // The Solaris X server needs a core that answers every PS/2 mouse command.
-    const mouseLauncher = exhibit.id === 'solaris-26' && fetch(runtime + 'index-mouse-v1.html', { method: 'HEAD' })
-        .then(response => response.ok).catch(() => false);
     const refreshDisks = exhibit.id === 'os2-13' ? owned.filter(item => item.installerSet === 'os2-1302') : [];
     const refresh = refreshDisks.length > 0 && profiles.includes('os2-1302') && (!boot || boot.size === media.blank?.[504]?.size);
     const setupDisks = refresh ? refreshDisks : owned;
@@ -515,11 +514,10 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
         if (asset) params.set(name, asset);
     }
     if (exhibit.id === 'os2-13' && !refresh && !libraryLink(boot)) params.set('disk', runtime + 'profiles/at-type-2.img');
-    const useCache = await cachedLauncher;
-    if (useCache) params.set('disk-cache', startupCache);
+    if (startupCache) params.set('disk-cache', startupCache);
     let launcher = 'index.html';
-    if (await mouseLauncher) launcher = 'index-mouse-v1.html';
-    else if (useCache) launcher = 'index-cache-v3.html';
+    if (await mouseLauncher) launcher = 'index-mouse-v2.html';
+    else if (await cachedLauncher) launcher = 'index-cache-v4.html';
     else if (await fastStart) launcher = 'index-fast.html';
     const url = `${runtime}${launcher}?${params}`;
     if (!params.has('fd') && !params.has('cd') && !libraryLink(boot)) {

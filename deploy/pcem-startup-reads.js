@@ -5,6 +5,9 @@ const maxBytes = 96 * 1024 * 1024;
 const stallLimit = 20_000;
 const cacheGrace = 1_500;
 const idleLimit = 90_000;
+const blockSize = 128 * 1024;
+const maxLaterBlocks = 768;
+const maxLaterRequests = 12;
 const objectDirectory = url => url.pathname.slice(0, url.pathname.lastIndexOf('/') + 1);
 
 // Slow connections may take minutes. Cancel only when no data arrives.
@@ -30,7 +33,7 @@ async function openCache(guard) {
 
     const metadata = await fetch(descriptor, { signal: guard.signal });
     if (!metadata.ok) return;
-    const { image: cachedImage, asset, size, bytes, ranges } = await metadata.json();
+    const { image: cachedImage, asset, size, bytes, ranges, later = [] } = await metadata.json();
     if (cachedImage !== image || !/^[a-f0-9]{64}\.pcem-boot\.gz$/.test(asset) || !Number.isSafeInteger(size)
         || !Number.isSafeInteger(bytes) || bytes <= 0 || bytes > maxBytes
         || !Array.isArray(ranges) || ranges.length > 1024 || metadata.url !== descriptor.href) return;
@@ -44,10 +47,12 @@ async function openCache(guard) {
         packed += end - start;
     }
     if (packed !== bytes) return;
+    if (!Array.isArray(later) || later.length > maxLaterBlocks
+        || !later.every(start => Number.isSafeInteger(start) && start >= 0 && start < size && start % blockSize === 0)) return;
 
     const response = await fetch(new URL(asset, descriptor), { signal: guard.signal });
     if (!response.ok) return;
-    return { disk: source.href, size, ranges, data: new Uint8Array(bytes), received: 0, started: performance.now(), waiters: new Set(), response };
+    return { disk: source.href, size, ranges, later, blocks: new Map(), requests: new Set(), data: new Uint8Array(bytes), received: 0, started: performance.now(), waiters: new Set(), response };
 }
 
 function settle(cache) {
@@ -85,6 +90,25 @@ async function fill(cache, guard) {
     }
 }
 
+// Fetch what the guest reads once its desktop is up, in the order it asks for it.
+async function fetchLater(cache) {
+    for (const start of cache.later) {
+        if (cache !== await startup) return;
+        const end = Math.min(start + blockSize, cache.size);
+        // Browsers queue simultaneous requests for one URL behind its HTTP cache entry, so stay out of it.
+        const block = fetch(cache.disk, {
+            headers: { Range: `bytes=${start}-${end - 1}` }, priority: 'low', cache: 'no-store',
+        }).then(async response => {
+            const bytes = response.status === 206 && new Uint8Array(await response.arrayBuffer());
+            return bytes && bytes.byteLength === end - start ? bytes : undefined;
+        }).catch(() => undefined);
+        cache.blocks.set(start, block);
+        cache.requests.add(block);
+        block.then(() => cache.requests.delete(block));
+        if (cache.requests.size >= maxLaterRequests) await Promise.race(cache.requests);
+    }
+}
+
 let idleTimer;
 function keepCache() {
     clearTimeout(idleTimer);
@@ -96,7 +120,7 @@ let startup = openCache(guard).then(cache => {
     if (!cache) guard.done();
     else {
         keepCache();
-        fill(cache, guard);
+        fill(cache, guard).then(() => fetchLater(cache));
     }
     return cache;
 }, () => { guard.done(); });
@@ -129,9 +153,30 @@ async function readCache(cache, start, end) {
     return partial(cache.data.slice(from, to), start, cache.size);
 }
 
+// The core keeps the blocks it has read, so each one is handed over once.
+async function readLater(cache, start, end) {
+    const parts = [];
+    for (let block = start - start % blockSize; block < end; block += blockSize) {
+        if (!cache.blocks.has(block)) return;
+        parts.push([block, cache.blocks.get(block)]);
+    }
+    const result = new Uint8Array(end - start);
+    for (const [block, pending] of parts) {
+        const bytes = await pending;
+        if (!bytes) return;
+        const from = Math.max(start - block, 0);
+        result.set(bytes.subarray(from, end - block), block + from - start);
+    }
+    for (const [block] of parts) cache.blocks.delete(block);
+    keepCache();
+    return partial(result, start, cache.size);
+}
+
 export async function fetchDiskRange(url, options) {
     const match = startup && /^bytes=(\d+)-(\d+)$/.exec(options?.headers?.Range);
     const cache = match && await startup;
-    const cached = url === cache?.disk && await readCache(cache, Number(match[1]), Number(match[2]) + 1);
-    return cached || fetch(url, options);
+    if (url !== cache?.disk) return fetch(url, options);
+    const start = Number(match[1]);
+    const end = Number(match[2]) + 1;
+    return await readCache(cache, start, end) || await readLater(cache, start, end) || fetch(url, options);
 }

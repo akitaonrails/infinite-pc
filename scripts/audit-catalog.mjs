@@ -18,8 +18,10 @@ const exhibits = catalog.filter(({ id }) => !selected.length || selected.include
 const profileRun = process.env.AUDIT_PROFILE === '1';
 const coldBoot = profileRun && process.env.AUDIT_COLD_BOOT === '1';
 const bootLimit = Number(process.env.AUDIT_BOOT_TIMEOUT_MS || 235000);
+const settleTime = Number(process.env.AUDIT_SETTLE_MS || 0);
 const jobs = profileRun ? 1 : Number(process.env.AUDIT_JOBS || 4);
 assert.ok(Number.isSafeInteger(jobs) && jobs > 0, 'AUDIT_JOBS must be a positive integer.');
+assert.ok(Number.isSafeInteger(settleTime) && settleTime >= 0, 'AUDIT_SETTLE_MS must be zero or a positive integer.');
 assert.ok(Number.isSafeInteger(bootLimit) && bootLimit > 0, 'AUDIT_BOOT_TIMEOUT_MS must be a positive integer.');
 assert.ok(selected.every(id => catalog.some(exhibit => exhibit.id === id)), 'Unknown exhibit in selection.');
 const expected = {
@@ -299,9 +301,10 @@ async function boot(browser, exhibit) {
             await waitScreen(page, target, pcem, image, /Recycle Bin|[MZ]y Computer|Neighborhood|My Briefcase/i, 40000);
             result.signIn = 'pass';
         }
-        recording = false;
         if (profileRun) {
             metrics.usableMs = Math.round(performance.now() - started);
+            // Keep recording what the guest reads after its desktop appears.
+            await page.waitForTimeout(settleTime);
             metrics.hardware = await page.locator('section[aria-label="Machine details"] .profile dl')
                 .evaluate(element => Object.fromEntries([...element.querySelectorAll('div')].map(row =>
                     [row.querySelector('dt').textContent, row.querySelector('dd').textContent])));
@@ -313,6 +316,7 @@ async function boot(browser, exhibit) {
             if (dosGuides.has(id)) metrics.quickStartVisible = /Software library|My Floppies/i.test(bootScreen);
             metrics.network = await page.evaluate(() => window.infinitePcAuditTraffic);
         }
+        recording = false;
         step = 'floppy';
         const floppy = id === 'pcdos-100' ? firstFloppy : Number(year) < 1987 ? earlyFloppy : standardFloppy;
         result.floppy = await mountAndEject(page, pcem, 'fdb', 'AUDIT.IMG', floppy);

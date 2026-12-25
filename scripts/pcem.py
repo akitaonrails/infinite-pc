@@ -105,13 +105,13 @@ def prepare_cache_launcher(destination):
     if launcher.count(reference) != 1 or emulator.count(fetch) != 2:
         raise ValueError("The pinned PCem range reader changed.")
     module = ROOT / "deploy/pcem-startup-reads.js"
-    atomic_write(destination / "js/pcem-startup-reads-v3.js", lambda handle: handle.write(module.read_bytes()))
-    emulator = "import { fetchDiskRange } from './pcem-startup-reads-v3.js';\n" + emulator.replace(
+    atomic_write(destination / "js/pcem-startup-reads-v4.js", lambda handle: handle.write(module.read_bytes()))
+    emulator = "import { fetchDiskRange } from './pcem-startup-reads-v4.js';\n" + emulator.replace(
         fetch, "fetchDiskRange(entry.url, { headers: { Range:"
     )
-    atomic_write(destination / "js/emulator-cache-v3.js", lambda handle: handle.write(emulator.encode()))
-    launcher = launcher.replace(reference, "./js/emulator-cache-v3.js")
-    atomic_write(destination / "index-cache-v3.html", lambda handle: handle.write(launcher.encode()))
+    atomic_write(destination / "js/emulator-cache-v4.js", lambda handle: handle.write(emulator.encode()))
+    launcher = launcher.replace(reference, "./js/emulator-cache-v4.js")
+    atomic_write(destination / "index-cache-v4.html", lambda handle: handle.write(launcher.encode()))
 
 
 def acknowledge_stream_mode(core):
@@ -125,10 +125,10 @@ def acknowledge_stream_mode(core):
 
 
 def prepare_mouse_launcher(destination):
-    """Add a launcher whose core answers every command Solaris sends to the mouse."""
-    launcher = (destination / "index-fast.html").read_text(encoding="utf-8")
-    emulator = (destination / "js/emulator-fast.js").read_text(encoding="utf-8")
-    reference = "./js/emulator-fast.js"
+    """Add a cache launcher whose core answers every command Solaris sends to the mouse."""
+    launcher = (destination / "index-cache-v4.html").read_text(encoding="utf-8")
+    emulator = (destination / "js/emulator-cache-v4.js").read_text(encoding="utf-8")
+    reference = "./js/emulator-cache-v4.js"
     locate = "locateFile: (f) => 'pcem/' + f + '?' + BUILD_TAG,"
     if launcher.count(reference) != 1 or emulator.count(locate) != 1:
         raise ValueError("The pinned PCem core loader changed.")
@@ -137,9 +137,9 @@ def prepare_mouse_launcher(destination):
     emulator = emulator.replace(
         locate, "locateFile: (f) => 'pcem/' + f.replace(/^pcem\\.wasm$/, 'pcem-mouse-v1.wasm') + '?' + BUILD_TAG,"
     )
-    atomic_write(destination / "js/emulator-mouse-v1.js", lambda handle: handle.write(emulator.encode()))
-    launcher = launcher.replace(reference, "./js/emulator-mouse-v1.js")
-    atomic_write(destination / "index-mouse-v1.html", lambda handle: handle.write(launcher.encode()))
+    atomic_write(destination / "js/emulator-mouse-v2.js", lambda handle: handle.write(emulator.encode()))
+    launcher = launcher.replace(reference, "./js/emulator-mouse-v2.js")
+    atomic_write(destination / "index-mouse-v2.html", lambda handle: handle.write(launcher.encode()))
 
 
 def git(*args, cwd):

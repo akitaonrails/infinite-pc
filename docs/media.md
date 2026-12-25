@@ -157,10 +157,11 @@ python3 scripts/pcem.py --runtime "$root/private/runtime" --era-profiles-only
 The Solaris desktops need a PCem core that answers every PS/2 mouse command. A full run also prepares that core and its launcher. To add them to an existing runtime, run:
 
 ```sh
+python3 scripts/pcem.py --runtime "$root/private/runtime" --cache-launcher-only
 python3 scripts/pcem.py --runtime "$root/private/runtime" --mouse-launcher-only
 ```
 
-Publish `pcem/pcem-mouse-v1.wasm` and `js/emulator-mouse-v1.js` before `index-mouse-v1.html`.
+Publish `pcem/pcem-mouse-v1.wasm` and `js/emulator-mouse-v2.js` before `index-mouse-v2.html`.
 
 Publish the files ending in `-era-v2.json` and `-era-v2.nvr` before `runtime/pcem/profiles/era-v2.json`. The manifest lets the app select the verified profile and older runtimes continue to use the original profiles. Personal disk identities stay tied to the installed image. Existing v86 checkpoints restore with the RAM they were saved with. New sessions use the catalog default.
 

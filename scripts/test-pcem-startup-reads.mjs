@@ -12,8 +12,8 @@ const size = 5 * block + 512;
 let copies = 0;
 
 // Load a fresh copy of the reader with a synthetic disk and startup cache.
-async function load(t, { archive }) {
-    const launcher = new URL('https://site.example/runtime/pcem/index-cache-v3.html');
+async function load(t, { archive, later }) {
+    const launcher = new URL('https://site.example/runtime/pcem/index-cache-v4.html');
     launcher.search = new URLSearchParams({
         disk: new URL(disk).pathname, 'disk-cache': new URL(manifest).pathname,
     });
@@ -23,7 +23,7 @@ async function load(t, { archive }) {
     const requests = [];
     t.mock.method(globalThis, 'fetch', async (url, options) => {
         if (String(url) === manifest) {
-            const response = Response.json({ image, asset, size, bytes: 4, ranges: [[8, 12, 0]] });
+            const response = Response.json({ image, asset, size, bytes: 4, ranges: [[8, 12, 0]], later });
             Object.defineProperty(response, 'url', { value: manifest });
             return response;
         }
@@ -89,6 +89,37 @@ test('A stalled startup cache falls back to the disk image', async t => {
 
 test('A read outside the startup cache requests exactly its own range', async t => {
     const { read, requests } = await load(t, { archive: () => new Response(packed) });
+    assert.equal((await read(block, block + 512)).length, 512);
+    assert.deepEqual(requests, [1]);
+});
+
+test('PCem fetches the listed later reads once the startup cache is complete', async t => {
+    const part = 128 * 1024;
+    const { read, requests } = await load(t, {
+        archive: () => new Response(packed), later: [2 * block + part, 2 * block, 5 * block],
+    });
+    for (let turn = 0; turn < 50 && requests.length < 3; turn++) await new Promise(setImmediate);
+    assert.deepEqual(requests, [2 + part / block, 2, 5]);
+    const bytes = await read(2 * block + 512, 2 * block + 2 * part);
+    assert.equal(bytes.length, 2 * part - 512);
+    assert.ok(bytes.every((value, index) => index % 512 || value));
+    assert.equal((await read(5 * block, size)).length, 512);
+    assert.equal(requests.length, 3);
+    await read(2 * block, 2 * block + 512);
+    assert.equal(requests.length, 4);
+});
+
+test('A failed later read goes back to the disk image', async t => {
+    const { read, requests } = await load(t, { archive: () => new Response(packed), later: [block] });
+    const fetchDisk = globalThis.fetch;
+    let failures = 0;
+    globalThis.fetch = (url, options) => {
+        if (options?.priority !== 'low') return fetchDisk(url, options);
+        failures++;
+        return Promise.reject(new TypeError('Failed to fetch'));
+    };
+    for (let turn = 0; turn < 50 && !failures; turn++) await new Promise(setImmediate);
+    assert.equal(failures, 1);
     assert.equal((await read(block, block + 512)).length, 512);
     assert.deepEqual(requests, [1]);
 });
