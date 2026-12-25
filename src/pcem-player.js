@@ -5,7 +5,7 @@ import { attachMonitorMenu, fitDisplay, os2ShutdownScreen, returnToCatalog, scal
 import { openPCemDisk } from './pcem-disk.js';
 import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
 import { readDiskImage } from './disk-reads.js';
-import { onCatalogReturn } from './workbench.js';
+import { onCatalogReturn, warnBeforeUnload } from './workbench.js';
 import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
 
@@ -94,6 +94,10 @@ export function attachPCem(root, exhibit, config, entries) {
             personalDisk?.release();
             returnToCatalog(root);
         } catch {
+            if (confirm('The browser could not save this session. Leave without saving? To keep it, cancel and use Export session under PCem tools.')) {
+                returnToCatalog(root);
+                return;
+            }
             finishing = false;
             if (pausedForSave) emu.setPaused(false);
             say('The browser could not save this session. Use Export session under PCem tools.');
@@ -381,6 +385,7 @@ export function attachPCem(root, exhibit, config, entries) {
     onCatalogReturn(root, () => Boolean(pc), () => {
         finish(pc.emu, pc.emu.diskPathId(pc.ui.runningProfile.hdd?.[0]?.file), true);
     });
+    warnBeforeUnload(() => pc && !finishing);
 
     addEventListener('pageshow', event => {
         if (event.persisted) location.reload();

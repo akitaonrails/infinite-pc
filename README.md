@@ -2,13 +2,13 @@
 
 Boot a classic IBM-compatible PC in your browser. Explore the operating systems that ran on it, from PC DOS and Windows 3.1 to OS/2 Warp, Windows 2000, and early Linux and Unix desktops.
 
-Inspired by [Infinite Mac](https://infinitemac.org/), Infinite PC organizes machines by era. Pick an exhibit, flip the power switch, and use the guest from its CRT. Each prepared exhibit has a configured machine and the media it needs to boot.
+Inspired by [Infinite Mac](https://infinitemac.org/), Infinite PC organizes machines by era. Travel along the timeline from 1981 to 2025, pick an exhibit from the desk or the shelf, flip the power switch, and use the guest from its screen. Each prepared exhibit has a configured machine and the media it needs to boot.
 
-![The Infinite PC catalog showing Windows 95, IBM OS/2 Warp 4, and Windows NT 4.0 on three CRT monitors](docs/screenshots/catalog.webp)
+![The Infinite PC timeline showing Windows 95 on a desk in a 1995 room](docs/screenshots/catalog.webp)
 
 ## Use a machine
 
-The bezel menu opens the catalog, display settings, fullscreen, and guest screenshots. Use the bottom drawers to mount a floppy or CD, search the software library, or create a writable floppy under **My Floppies**. Multi-disk installers can use **Mount next disk** to swap media in the same drive.
+**Leave PC** returns to the timeline, and `/catalog` lists the same exhibits in a searchable grid. The bezel menu opens display settings, fullscreen, and guest screenshots. Use the bottom drawers to mount a floppy or CD, search the software library, or create a writable floppy under **My Floppies**. Multi-disk installers can use **Mount next disk** to swap media in the same drive.
 
 In the bezel’s **Settings**, you can turn off hard drive or removable drive sounds independently. Floppy seeks and CD spin sounds play when a v86 guest accesses the drive.
 

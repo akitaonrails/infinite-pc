@@ -12,6 +12,7 @@
   },
   "type": "module",
   "dependencies": {
+    "three": "0.188.0",
     "v86": "0.5.494"
   },
   "devDependencies": {
