@@ -95,13 +95,13 @@ def prepare_cache_launcher(destination):
     if launcher.count(reference) != 1 or emulator.count(fetch) != 2:
         raise ValueError("The pinned PCem range reader changed.")
     module = ROOT / "deploy/pcem-startup-reads.js"
-    atomic_write(destination / "js/pcem-startup-reads-v2.js", lambda handle: handle.write(module.read_bytes()))
-    emulator = "import { fetchDiskRange } from './pcem-startup-reads-v2.js';\n" + emulator.replace(
+    atomic_write(destination / "js/pcem-startup-reads-v3.js", lambda handle: handle.write(module.read_bytes()))
+    emulator = "import { fetchDiskRange } from './pcem-startup-reads-v3.js';\n" + emulator.replace(
         fetch, "fetchDiskRange(entry.url, { headers: { Range:"
     )
-    atomic_write(destination / "js/emulator-cache-v2.js", lambda handle: handle.write(emulator.encode()))
-    launcher = launcher.replace(reference, "./js/emulator-cache-v2.js")
-    atomic_write(destination / "index-cache-v2.html", lambda handle: handle.write(launcher.encode()))
+    atomic_write(destination / "js/emulator-cache-v3.js", lambda handle: handle.write(emulator.encode()))
+    launcher = launcher.replace(reference, "./js/emulator-cache-v3.js")
+    atomic_write(destination / "index-cache-v3.html", lambda handle: handle.write(launcher.encode()))
 
 
 def git(*args, cwd):

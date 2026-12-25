@@ -43,6 +43,8 @@ Configure CloudFront with an S3 REST origin and Origin Access Control. Grant `s3
 
 The distribution must serve disk requests as normal `206 Partial Content` responses and serve the index from the same release. Apply [the S3 CORS example](../deploy/infinitepc-s3-cors.example.json) after replacing the Netlify hostname. Allow `GET`, `HEAD`, and `OPTIONS` on the CloudFront behavior. Forward `Origin`, `Access-Control-Request-Method`, and `Access-Control-Request-Headers` to S3. Keep `OPTIONS` uncached unless the cache key includes those three headers. v86 sends `X-Accept-Encoding` with its range requests, which requires a CORS preflight. Keep binary responses uncompressed. Supply `Cross-Origin-Embedder-Policy: require-corp` and `Cross-Origin-Resource-Policy: same-origin` on runtime responses so Netlify’s same-origin proxy can serve the PCem iframe and keep it cross-origin isolated. Preserve MIME types for JavaScript and WebAssembly. [CloudFront byte ranges](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RangeGETs.html) · [Netlify proxy rewrites](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/)
 
+Attach a cache policy that keeps `/site/*` objects at the edge, with a long default TTL and `Origin` in the cache key. S3 objects from the uploader carry no `Cache-Control` header, so the policy's default TTL decides how long they stay. Request the same range twice and look for `X-Cache: Hit from cloudfront` on the second response. On December 24, 2026, every repeated request to the current distribution returned a miss, which adds a round trip to S3 to each disk read.
+
 Check the CDN using a real object from the release index:
 
 ```sh

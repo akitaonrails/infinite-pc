@@ -74,6 +74,25 @@ Production Netlify reached the desktop in 37.4 seconds with one hard-disk range 
 
 A local run of the paired Docker image reached the desktop in 31.8 seconds with four range requests and passed the same checks. The deployed Docker service was healthy and served the verified frontend, catalog, and launcher module. The final Netlify smoke also reached Windows 2000 in 7.3 seconds and confirmed its media controls and resume.
 
+## Slow connections, OS/2 Warp and FreeBSD
+
+The earlier launcher cancelled a startup cache that took longer than 18 seconds in total. Windows Me then read its disk through single small requests. With the cache blocked, the public site needed 209.4 seconds and 196 range requests for 90.6 MB, compared with 36.6 seconds with the cache. Repeating one 10 MB region as 20 sequential 512 KiB requests took 17.4 seconds. A single 10 MB request took 1.6 seconds.
+
+The version 3 launcher keeps a download that is still making progress and serves reads from the part that has arrived. The v86 startup snapshots follow the same rule. On a local server limited to about 10 Mbps per connection, the previous release lost the Windows Me cache and made 200 disk requests. The new release kept it, made 48 requests, and reached the desktop in 37.7 seconds. That test had no CDN latency, so the previous release still finished in 43.3 seconds.
+
+The `index-guest-performance-v5.json` release adds startup caches for Warp 3 (14.7 MB compressed), Warp 4 (33.4 MB), and FreeBSD (23.2 MB). The disks, emulator settings, and software library are unchanged. The candidates read disk images from the public CDN and caches from the test computer, so these times exclude the cache download.
+
+| Exhibit | Public baseline | Candidate | Disk requests |
+| --- | ---: | ---: | ---: |
+| IBM OS/2 Warp 3 | over 90 s | 35.9 s | 1 |
+| IBM OS/2 Warp 4 | over 90 s | 66.0 s | 0 |
+| FreeBSD 3.5.1 | over 90 s | 57.7 s | 4 |
+| Windows Millennium Edition | over 90 s | 35.8 s | 2 |
+
+All four passed the floppy, CD, and session checks. The cache builder previously cut traces off at 48 MiB without an error. It now accepts 96 MiB and rejects larger traces. Mandrake's 54.9 MB trace exceeded the old limit, so its unpublished cache needs another test.
+
+Reading ahead in 1 MiB blocks was also tested on uncached Windows Me boots. It saved 25 seconds and downloaded 226 MB instead of 91 MB, so it was removed.
+
 ## Loopback follow-up
 
 The same installed disks and emulator profiles reached the desktop on a local Docker server. Each guest passed the removable-media controls and saved or resumed its session.
@@ -141,8 +160,8 @@ No frames observed means the passive startup test saw no traffic. It leaves netw
 
 ## Remaining verification
 
-- Public cold boots of Warp 3, Warp 4, and FreeBSD exceeded the baseline limit. Each reached a usable guest over loopback. FreeBSD reported an unclean root mount before its automatic check.
+- Public cold boots of Warp 3, Warp 4, and FreeBSD exceeded the baseline limit before their startup caches. FreeBSD reported an unclean root mount before its automatic check.
 - Mandrake reached KDE on loopback. The public KDE sign-in remains unverified. Solaris reached a console on loopback. Public CDE startup remains unverified.
 - Guest-side audio playback, display color depth, and end-to-end network reachability still need per-exhibit checks. The matrix records the browser raster and passive Ethernet observations.
 
-The release passed 38 JavaScript tests and five media-import tests. The NAS and S3 checks verified the published installer inventory and the added startup assets.
+The version 4 release passed 38 JavaScript tests and five media-import tests. The NAS and S3 checks verified the published installer inventory and the added startup assets.

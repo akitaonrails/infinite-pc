@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cacheHostedReads, readDiskImage, readDiskRange } from '../src/disk-reads.js';
+import { gzipSync } from 'node:zlib';
+import { cacheHostedReads, readCompressedMedia, readDiskImage, readDiskRange } from '../src/disk-reads.js';
 
 const url = 'https://media.example/disk.img?pc-media=refreshed';
 
@@ -79,4 +80,30 @@ test('An unaligned hard disk batches reads, clips the last block and preserves c
     const clean = await new Promise(resolve => buffer.get(boundary, 512, resolve));
     assert.equal(clean[0], 4);
     assert.equal(fetchDisk.mock.calls.length, 2);
+});
+
+test('A compressed snapshot survives a slow download and gives up on a stalled one', async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const packed = gzipSync(Uint8Array.of(5, 6));
+    let stream;
+    t.mock.method(globalThis, 'fetch', async (_url, { signal }) => new Response(new ReadableStream({
+        start(controller) {
+            stream = controller;
+            signal.addEventListener('abort', () => controller.error(signal.reason));
+        },
+    })));
+    const slow = readCompressedMedia(url, value => value);
+    await new Promise(setImmediate);
+    for (const byte of packed) {
+        t.mock.timers.tick(15_000);
+        stream.enqueue(Uint8Array.of(byte));
+        await new Promise(setImmediate);
+    }
+    stream.close();
+    assert.deepEqual(new Uint8Array(await slow), Uint8Array.of(5, 6));
+
+    const stalled = readCompressedMedia(url, value => value);
+    await new Promise(setImmediate);
+    t.mock.timers.tick(20_000);
+    assert.equal(await stalled, undefined);
 });

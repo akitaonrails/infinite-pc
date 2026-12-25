@@ -48,6 +48,33 @@ export async function readDiskRange(url, start, end) {
     return readExactBytes(response, end - start, 'The disk range has an incorrect length.');
 }
 
+// Slow connections may need minutes for a snapshot. Give up only when no data arrives.
+export async function readCompressedMedia(url, resolve, stallLimit = 20000) {
+    if (!url || !globalThis.DecompressionStream) return undefined;
+    const controller = new AbortController();
+    let timer;
+    const progress = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => controller.abort(), stallLimit);
+    };
+    progress();
+    try {
+        const response = await fetch(resolve(url), { signal: controller.signal });
+        if (!response.ok) return undefined;
+        const body = response.body.pipeThrough(new TransformStream({
+            transform(chunk, stream) {
+                progress();
+                stream.enqueue(chunk);
+            },
+        })).pipeThrough(new DecompressionStream('gzip'));
+        return await new Response(body).arrayBuffer();
+    } catch {
+        return undefined;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 const blockSize = 128 * 1024;
 const cachedBlocks = 64;
 

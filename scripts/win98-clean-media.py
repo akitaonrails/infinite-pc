@@ -17,7 +17,7 @@ V86_BLOCK = 256
 SECTOR = 512
 CHUNK = 2 * 1024 * 1024
 READ_CHUNK = 256 * 1024
-MAX_BOOT_CACHE = 48 * 1024 * 1024
+MAX_BOOT_CACHE = 96 * 1024 * 1024
 
 
 def partition_region(disk):
@@ -74,27 +74,23 @@ def stage_boot_cache(media, master, trace):
         if not trace.get("ready") or not master.get("startupState"):
             raise ValueError("Sign-in reads require a verified trace and a startup snapshot.")
         ranges = [*ranges, *master.get("bootCache", {}).get("ranges", [])]
-    spans = []
-    remaining = MAX_BOOT_CACHE
     for start, length in ranges:
         if start < 0 or length <= 0 or start % V86_BLOCK or length % V86_BLOCK or start + length > master["size"]:
             raise ValueError("The trace contains an invalid disk range.")
-        length = min(remaining, length)
-        if not length:
-            break
-        spans.append((start, length))
-        remaining -= length
-    if not spans:
+    if not ranges:
         raise ValueError("The trace contains no startup reads.")
 
     merged = []
-    for start, length in sorted(spans):
+    for start, length in sorted(ranges):
         end = start + length
         if merged and start <= merged[-1][0] + merged[-1][1]:
             previous_start, previous_length = merged[-1]
             merged[-1] = (previous_start, max(previous_start + previous_length, end) - previous_start)
         else:
             merged.append((start, length))
+    total = sum(length for _, length in merged)
+    if total > MAX_BOOT_CACHE:
+        raise ValueError(f"The trace covers {total:,} bytes, which exceeds the startup cache limit.")
     source = media / Path(master["url"]).relative_to("/media")
     with TemporaryDirectory(prefix="infinitepc-v86-boot-") as temp:
         packed = Path(temp) / "boot.gz"

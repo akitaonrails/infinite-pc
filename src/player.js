@@ -5,7 +5,7 @@ import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk, machineStates } from './storage.js';
 import { transferFiles, transferFloppy } from './floppy.js';
 import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
-import { cacheHostedReads, readDiskImage, readDiskRange } from './disk-reads.js';
+import { cacheHostedReads, readCompressedMedia, readDiskImage, readDiskRange } from './disk-reads.js';
 import { cacheHostedCd } from './optical-reads.js';
 import { connectBrowserLan } from './network.js';
 import { attachMonitorMenu, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
@@ -43,18 +43,6 @@ function foundImage(entry, resolve = mediaUrl) {
             ? entry.readChunkSize : diskReadSizes.find(size => entry.size % size === 0);
     }
     return image;
-}
-
-async function readCompressedMedia(url, resolve, timeout = 15000) {
-    if (!url || !globalThis.DecompressionStream) return undefined;
-    try {
-        const response = await fetch(resolve(url), { signal: AbortSignal.timeout(timeout) });
-        if (!response.ok) return undefined;
-        const body = response.body.pipeThrough(new DecompressionStream('gzip'));
-        return await new Response(body).arrayBuffer();
-    } catch {
-        return undefined;
-    }
 }
 
 function warmDiskReads(disk, ranges, buffer) {
@@ -441,8 +429,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     && !selected.hda?.size && selected.boot === 'auto' && ram === exhibit.ram;
                 const initialSnapshot = freshDefault && master?.startupState;
                 if (initialSnapshot && exhibit.id === 'win2000') text('Loading the Windows 2000 desktop…');
-                const stateBytes = initialSnapshot && readCompressedMedia(initialSnapshot, resolveMedia,
-                    exhibit.id === 'win2000' ? 60000 : 15000);
+                const stateBytes = initialSnapshot && readCompressedMedia(initialSnapshot, resolveMedia);
                 const bootCache = !checkpoint && originDisk?.bootCache;
                 const signInBytes = bootCache?.includesSignIn && readCompressedMedia(bootCache.url, resolveMedia);
                 const startupState = await stateBytes || undefined;
