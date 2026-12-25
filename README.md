@@ -73,3 +73,9 @@ Read the [contributor guide](CONTRIBUTING.md) for code quality expectations, AI-
 - See [asset hosting](docs/asset-hosting.md) to configure local mounts, an S3-backed release, or a mix of the two. The [compatibility audit](docs/compatibility-audit.md) records guest boot, sign-in, removable-media, and persistence checks, with commands to rerun them.
 
 Infinite PC uses [v86](https://github.com/copy/v86) and [PCem](https://pcem-emulator.co.uk/) for browser emulation. The bundled demo uses [Microsoft’s MS-DOS archive](https://github.com/microsoft/MS-DOS/tree/2d04cacc5322951f187bb17e017c12920ac8ebe2/v4.0-ozzie). The optional hard-drive sound is from [Klerrp’s CC0 Seagate recording](https://freesound.org/people/klerrp/sounds/143217/).
+
+## License
+
+Infinite PC is licensed under the [GNU Affero General Public License, version 3](LICENSE). If you run a modified version for others over a network, you must offer them its source code.
+
+Third-party work keeps its own license, including the [v86 networking code](src/vendor/v86/LICENSE), the [Archivo](src/fonts/archivo-LICENSE.txt) and [VT323](src/fonts/vt323-LICENSE.txt) fonts, the emulators, and any guest software you supply.
