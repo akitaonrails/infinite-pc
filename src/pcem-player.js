@@ -1,7 +1,7 @@
 import { diskActivity } from './drive-audio.js';
 import { attachMyFloppies } from './my-floppies.js';
 import screenStyles from './pcem-screen.css?inline';
-import { attachMonitorMenu, fitDisplay, os2ShutdownScreen, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
+import { attachMonitorMenu, fitDisplay, needsSmoothing, os2ShutdownScreen, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { openPCemDisk } from './pcem-disk.js';
 import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
 import { readDiskImage } from './disk-reads.js';
@@ -149,6 +149,7 @@ export function attachPCem(root, exhibit, config, entries) {
                     const size = fitDisplay(width, displayHeight, display.clientWidth, display.clientHeight, true);
                     display.style.setProperty('--integer-width', `${size.width}px`);
                     const raster = canvas.getBoundingClientRect();
+                    canvas.toggleAttribute('data-fine', needsSmoothing(raster.width, width));
                     setScanlineRaster(screen, raster.width, raster.height, canvas.height);
                 };
                 new MutationObserver(fit).observe(canvas, { attributeFilter: ['style', 'height'] });

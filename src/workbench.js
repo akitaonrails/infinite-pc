@@ -51,7 +51,8 @@ export function attachDrawerDock(root) {
         }
     });
     dock.addEventListener('keydown', event => {
-        if (event.key !== 'Escape' || event.defaultPrevented || !openDrawer()) return;
+        // A dialog opened from a drawer closes first.
+        if (event.key !== 'Escape' || event.defaultPrevented || !openDrawer() || event.target.closest('dialog[open]')) return;
         event.preventDefault();
         closeDrawer(true);
     });

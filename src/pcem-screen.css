@@ -14,6 +14,7 @@ html, body { background: #141b17; overflow: hidden; }
 #boot-overlay { background: #141b17; }
 :root[data-scaling=sharp] #screen { image-rendering: pixelated; }
 :root[data-scaling=integer] #screen { width: var(--integer-width, 100cqw) !important; image-rendering: pixelated; }
+:root[data-scaling=auto] #screen[data-fine],
 :root[data-scaling=smooth] #screen { image-rendering: auto; }
 #toasts { max-width: calc(100% - 24px); }
 .toast:not(.error):not(.err) { display: none; }

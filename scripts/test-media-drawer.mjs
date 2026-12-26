@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { carouselTarget } from '../src/carousel.js';
 import { mediaFormat } from '../src/media-drawer.js';
-import { mediaKinds } from '../src/media-filter.js';
+import { categoryFilterMarkup, mediaKinds } from '../src/media-filter.js';
+import { softwareCategory } from '../src/software-categories.js';
+import { software } from '../src/software.js';
 
 const flexible = { drive: 'fda', size: 360 * 1024 };
 const rigid = { drive: 'fdb', size: 1440 * 1024 };
@@ -21,6 +23,12 @@ test('The media filter files a release under every medium it ships on', () => {
     assert.deepEqual(mediaKinds([rigid, optical]), ['floppy', 'cdrom']);
     assert.deepEqual(mediaKinds([], 'CD'), ['cdrom']);
     assert.deepEqual(mediaKinds([], '5¼-inch floppies'), ['floppy']);
+});
+
+test('Every program has a category, and the buttons list only those on the shelf', () => {
+    assert.deepEqual(software.filter(title => softwareCategory(title) === 'Other'), []);
+    const markup = categoryFilterMarkup([{ source: 'game/doom', gameYear: 1993 }, { source: 'winzip/6x' }]);
+    assert.deepEqual([...markup.matchAll(/data-filter-value="([^"]*)"/g)].map(match => match[1]), ['', 'Games', 'Utilities']);
 });
 
 test('Navigation keys move along the shelf and stop at its ends', () => {

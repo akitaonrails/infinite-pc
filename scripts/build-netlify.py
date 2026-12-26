@@ -11,7 +11,7 @@ from media import CACHE, ROOT, atomic_write, prepare_firmware
 from media import defaults as open_media
 
 
-def add_google_analytics(index, measurement_id):
+def add_google_analytics(page, measurement_id):
     snippet = f'''<script async crossorigin="anonymous" src="https://www.googletagmanager.com/gtag/js?id={measurement_id}"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -20,7 +20,7 @@ gtag('js', new Date());
 gtag('config', '{measurement_id}');
 </script>
 '''
-    index.write_text(index.read_text(encoding="utf-8").replace("</head>", snippet + "</head>", 1), encoding="utf-8")
+    page.write_text(page.read_text(encoding="utf-8").replace("</head>", snippet + "</head>", 1), encoding="utf-8")
 
 
 def main():
@@ -33,7 +33,8 @@ def main():
     output = ROOT / "dist"
     subprocess.run(["npm", "run", "build", "--", "--mode", "netlify"], cwd=ROOT, check=True)
     if measurement_id:
-        add_google_analytics(output / "index.html", measurement_id)
+        for page in output.rglob("*.html"):
+            add_google_analytics(page, measurement_id)
     shutil.copytree(ROOT / "public/assets", output / "assets", dirs_exist_ok=True)
     (output / "licenses").mkdir(exist_ok=True)
     shutil.copyfile(ROOT / "node_modules/v86/LICENSE", output / "licenses/v86.txt")
@@ -52,9 +53,8 @@ def main():
         index = open_media(media, None, CACHE, include_blank=False)
         atomic_write(media / "index.json", lambda handle: handle.write(json.dumps(index, indent=2).encode()))
 
-    (output / "404.html").write_text("<!doctype html><title>File not found</title><h1>File not found</h1>\n")
-    rules.extend(["/media/* /404.html 404", "/runtime/* /404.html 404", "/assets/* /404.html 404",
-                  "/* /index.html 200"])
+    # Links shared before a release year was corrected.
+    rules.extend(["/1991/os2-13 /1990/os2-13 301", "/1992/geos /1993/geos 301", "/1994/chicago-58s /1993/chicago-58s 301"])
     (output / "_redirects").write_text("\n".join(rules) + "\n")
 
 

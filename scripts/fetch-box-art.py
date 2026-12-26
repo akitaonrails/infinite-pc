@@ -3,6 +3,9 @@
 
 Covers come from the libretro-thumbnails DOS collection. A JSON file can map
 other titles to a cover: {"SOURCE": "https://…"} or {"SOURCE": "Exact Name"}.
+A photo can be trimmed and turned:
+{"SOURCE": {"url": "https://…", "crop": [left, top, right, bottom], "turn": degrees}},
+with the crop as fractions of the picture and the turn counterclockwise.
 """
 
 import argparse
@@ -77,8 +80,11 @@ def download_cover(path):
     return content
 
 
-def save_cover(content, output):
+def save_cover(content, output, crop=(0, 0, 1, 1), turn=0):
     image = Image.open(io.BytesIO(content)).convert("RGB")
+    left, top, right, bottom = crop
+    image = image.crop((round(left * image.width), round(top * image.height), round(right * image.width), round(bottom * image.height)))
+    image = image.rotate(turn, expand=True)
     image.thumbnail(COVER_SIZE, Image.Resampling.LANCZOS)
     image.save(output, "WEBP", quality=82, method=6)
 
@@ -88,7 +94,7 @@ def main():
     parser.add_argument("output", type=Path, help="The runtime's boxart directory")
     parser.add_argument("--manifest", type=Path, action="append", default=[ROOT / "deploy/game-media.json"])
     parser.add_argument("--overrides", type=Path, default=ROOT / "deploy/box-art.json")
-    parser.add_argument("--index", default="covers-v1.json")
+    parser.add_argument("--index", default="covers-v2.json")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     overrides = json.loads(args.overrides.read_text())
@@ -100,6 +106,8 @@ def main():
         wanted = overrides.get(source, name)
         if wanted is None:
             return source, None
+        photo = wanted if isinstance(wanted, dict) else {}
+        wanted = photo.get("url", wanted)
         filename = re.sub(r"[^a-z0-9]+", "-", source.lower()).strip("-") + ".webp"
         output = args.output / filename
         if output.is_file():
@@ -115,7 +123,7 @@ def main():
         except URLError as error:
             print(f"{source}: {error}")
             return source, None
-        save_cover(content, output)
+        save_cover(content, output, photo.get("crop", (0, 0, 1, 1)), photo.get("turn", 0))
         return source, filename
 
     with ThreadPoolExecutor(4) as pool:

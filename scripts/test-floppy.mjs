@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { transferFiles, transferFloppy, useTwoSidedLayout } from '../src/floppy.js';
+import { skipVerifyTransfers, transferFiles, transferFloppy, useTwoSidedLayout } from '../src/floppy.js';
 
 test('A transfer floppy round-trips fragmented lengths and empty files', async () => {
     const bytes = Uint8Array.from({ length: 1200 }, (_, i) => i % 251);
@@ -39,4 +39,20 @@ test('360 KB disks read from both sides in a 3½-inch drive', () => {
         useTwoSidedLayout(drive);
         assert.deepEqual(drive, { max_track, max_head, max_sect });
     }
+});
+
+test('Verify transfers finish without copying to memory', () => {
+    const copied = [];
+    const copy = name => (buffer, start, length, channel, done) => {
+        copied.push([name, channel]);
+        done(false);
+    };
+    const dma = { channel_mode: [0x46, 0x4a, 0x42], do_read: copy('read'), do_write: copy('write') };
+    skipVerifyTransfers(dma);
+    const errors = [];
+    for (const name of ['do_read', 'do_write']) {
+        for (const channel of [0, 1, 2]) dma[name](null, 0, 512, channel, error => errors.push(error));
+    }
+    assert.deepEqual(copied, [['read', 0], ['read', 1], ['write', 0], ['write', 1]]);
+    assert.deepEqual(errors, Array(6).fill(false));
 });

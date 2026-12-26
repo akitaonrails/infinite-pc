@@ -3,12 +3,12 @@ import { attachMyFloppies } from './my-floppies.js';
 import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk, machineStates } from './storage.js';
-import { transferFiles, transferFloppy, useTwoSidedLayout } from './floppy.js';
+import { transferFiles, transferFloppy, skipVerifyTransfers, useTwoSidedLayout } from './floppy.js';
 import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
 import { cacheHostedReads, finishAfterCommand, readCompressedMedia, readDiskImage, readDiskRange } from './disk-reads.js';
 import { cacheHostedCd } from './optical-reads.js';
 import { connectBrowserLan } from './network.js';
-import { attachMonitorMenu, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
+import { attachMonitorMenu, fitDisplay, needsSmoothing, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { onCatalogReturn, warnBeforeUnload } from './workbench.js';
 import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
@@ -318,9 +318,12 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             const integer = root.querySelector('.crt').dataset.scaling === 'integer';
             const size = fitDisplay(display.width, height, screen.clientWidth - edge, screen.clientHeight - edge, integer);
             display.style.transform = '';
+            display.toggleAttribute('data-fine', needsSmoothing(size.width, display.width));
             display.style.width = `${size.width}px`;
             display.style.height = `${size.height}px`;
-            setScanlineRaster(screen, size.width, size.height, display.height);
+            // VGA draws each line of its 200- and 240-line modes twice.
+            const scans = display.height <= 240 ? 2 : 1;
+            setScanlineRaster(screen, size.width, size.height, display.height * scans);
             return;
         }
         const width = display.offsetWidth;
@@ -472,6 +475,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                         reject(new Error(`Could not load ${event.file_name || 'emulator assets'}.`));
                     });
                 });
+                skipVerifyTransfers(emulator.v86.cpu.devices.dma);
                 if (firstFloppy) await insertFloppy('fda', firstFloppy);
                 persistentDisk = ideDisk(emulator);
                 cacheHostedReads(persistentDisk, hda, true);

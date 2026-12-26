@@ -176,11 +176,14 @@ try {
     assert.equal(await library.locator('.media-card:visible').count(), 0);
     assert.equal(await library.locator('[data-software-empty]').textContent(), 'No software matches your search.');
     await search.clear();
-    const games = library.getByRole('checkbox', { name: 'Games only' });
+    const categories = library.getByRole('group', { name: 'Category' });
+    const games = categories.getByRole('button', { name: /^Games/ });
     if (await games.count()) {
-        await games.check();
+        await games.click();
         assert.equal(await wordstar.isVisible(), false);
-        await games.uncheck();
+        await categories.getByRole('button', { name: /^Productivity/ }).click();
+        assert.equal(await wordstar.isVisible(), true);
+        await categories.getByRole('button', { name: /^All/ }).click();
     }
     await dos.setViewportSize({ width: 375, height: 740 });
     await search.fill('WordStar');

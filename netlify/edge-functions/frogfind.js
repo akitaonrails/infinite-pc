@@ -10,8 +10,15 @@ const responseHeaders = {
     'Cache-Control': 'no-store',
 };
 
+// Browsers mark requests from the site's own pages. Crawlers and scripts using the bridge as a proxy do not.
+function fromThisSite(request, url) {
+    return request.headers.get('Sec-Fetch-Site') === 'same-origin'
+        || (request.headers.get('Referer') || '').startsWith(url.origin + '/');
+}
+
 export default async function frogFind(request) {
     const url = new URL(request.url);
+    if (!fromThisSite(request, url)) return new Response(null, { status: 403 });
     if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
     if (url.pathname === prefix + '/status') return new Response(null, { status: 204, headers: responseHeaders });
     const pagePrefix = prefix + '/page/';

@@ -1,0 +1,44 @@
+.exploded { margin-top: 22px; }
+.exploded h3 { margin-bottom: 6px; font-size: 1.15rem; }
+.exploded > p:first-of-type { max-width: 68ch; }
+.exploded-figure { position: relative; max-width: max(300px, min(760px, 62dvh)); }
+.exploded-figure > .button { position: absolute; right: 10px; bottom: 10px; }
+.exploded-picture { position: relative; overflow: hidden; border-radius: 4px; background: #6b4a3a; }
+.exploded-picture img { display: block; width: 100%; height: auto; }
+.exploded-picture svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.exploded-picture line { stroke: rgb(255 255 255 / .75); stroke-width: 1.5; }
+.exploded-picture line.is-chosen { stroke: var(--lime); stroke-width: 2.5; }
+.part-marker {
+    position: absolute; display: grid; place-items: center; width: clamp(15px, 3.6cqw, 28px); aspect-ratio: 1; padding: 0;
+    border: 1px solid rgb(0 0 0 / .45); border-radius: 50%; background: var(--cream); color: var(--dark-ink);
+    font-size: clamp(9px, 2cqw, 14px); font-weight: 700; line-height: 1; transform: translate(-50%, -50%);
+}
+.exploded-picture { container-type: inline-size; }
+.part-marker:hover, .part-marker[aria-pressed=true] { z-index: 1; background: var(--lime); }
+.part-marker[aria-pressed=true] { transform: translate(-50%, -50%) scale(1.2); }
+/* Two lines are reserved so choosing a part does not move the list. */
+.part-text { min-height: 3.2em; max-width: 860px; margin: 12px 0; }
+.part-text strong { display: block; }
+.part-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px; max-width: 860px; margin: 0 0 14px; padding: 0; list-style: none; }
+.part-list button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 36px; padding: 4px 8px; border: 1px solid transparent; border-radius: 3px; background: none; color: inherit; text-align: left; }
+.part-list button:hover { background: rgb(0 0 0 / .06); }
+.part-list button[aria-pressed=true] { border-color: var(--line); background: var(--field); font-weight: 600; }
+.part-list b { display: grid; flex: none; place-items: center; width: 24px; aspect-ratio: 1; border-radius: 50%; background: var(--dark-ink); color: var(--cream); font-size: .75rem; }
+.exploded-note { color: var(--muted); font-size: .84rem; }
+.exploded-dialog { width: min(1600px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); }
+.exploded-dialog[open] { display: flex; flex-direction: column; }
+.exploded-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.exploded-dialog h2 { margin: 0; font-size: 1.2rem; }
+.exploded-dialog .part-text { flex: none; max-width: none; margin-bottom: 0; }
+.exploded-scroll { flex: 1; min-height: 0; margin-top: 12px; overflow: auto; }
+.exploded-scroll .exploded-picture { width: min(100%, calc((100dvh - 230px) * 4 / 3)); min-width: 900px; margin: 0 auto; }
+@media (max-width: 600px) {
+    .exploded-figure > .button { position: static; margin-top: 10px; }
+}
+@media (min-width: 1000px) {
+    .exploded { display: grid; grid-template-columns: auto minmax(220px, 1fr); column-gap: 24px; align-items: start; }
+    .exploded > h3, .exploded > p:not(.part-text) { grid-column: 1 / -1; }
+    .exploded-figure { width: min(760px, 62dvh); grid-row: 3 / span 2; }
+    .exploded > .part-text { min-height: 6em; }
+    .part-list { align-self: start; }
+}

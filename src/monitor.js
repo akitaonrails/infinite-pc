@@ -11,7 +11,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
     const menu = root.querySelector('.crt-menu');
     const trigger = menu.querySelector('summary');
     const settings = crt.querySelector('.monitor-settings');
-    const { scaling, muted, mouseSpeed, diskSound, removableSound, crtCurvature, crtScanlines, phosphor } = settings.querySelector('form').elements;
+    const { scaling, muted, mouseSpeed, diskSound, removableSound, crtCurvature, crtScanlines, crtGlow, phosphor } = settings.querySelector('form').elements;
     const saveStates = settings.querySelector('[name=saveStates]');
     const clearStates = settings.querySelector('[data-monitor=clear-states]');
     const recoveryStatus = settings.querySelector('[data-recovery-status]');
@@ -34,6 +34,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
         removableSound.checked = preferences?.removableSound !== false;
         crtCurvature.checked = preferences?.crtCurvature !== false;
         crtScanlines.checked = preferences?.crtScanlines !== false;
+        crtGlow.checked = preferences?.crtGlow !== false;
         if ([...mouseSpeed.options].some(option => option.value === preferences?.mouseSpeed)) {
             mouseSpeed.value = preferences.mouseSpeed;
         }
@@ -49,6 +50,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
         crt.dataset.scaling = scaling.value;
         crt.toggleAttribute('data-crt-curvature', crtCurvature.checked);
         crt.toggleAttribute('data-crt-scanlines', crtScanlines.checked);
+        crt.toggleAttribute('data-crt-glow', crtGlow.checked);
         if (phosphor) crt.dataset.phosphor = phosphor.value === 'auto' ? phosphor.dataset.default : phosphor.value;
         const frameRoot = guestDocument?.()?.documentElement;
         if (frameRoot) frameRoot.dataset.scaling = scaling.value;
@@ -70,7 +72,7 @@ export function attachMonitorMenu(root, exhibitId, { capture, sendKeys, applyAud
             localStorage.setItem(preferenceKey, JSON.stringify({
                 scaling: scaling.value, muted: muted.checked, mouseSpeed: mouseSpeed.value, diskSound: diskSound.checked,
                 removableSound: removableSound.checked,
-                crtCurvature: crtCurvature.checked, crtScanlines: crtScanlines.checked,
+                crtCurvature: crtCurvature.checked, crtScanlines: crtScanlines.checked, crtGlow: crtGlow.checked,
             }));
             if (event.target === phosphor) {
                 if (phosphor.value === 'auto') localStorage.removeItem(phosphorKey);
@@ -178,9 +180,15 @@ export function fitDisplay(width, height, maxWidth, maxHeight, integer) {
     return { width: width * scale, height: height * scale };
 }
 
+// Below two screen pixels per guest pixel, hard edges drop or double strokes of small text.
+export function needsSmoothing(shownWidth, guestWidth) {
+    return shownWidth * (window.devicePixelRatio || 1) < guestWidth * 2;
+}
+
 export function setScanlineRaster(screen, width, height, rows) {
     const canvas = screen.querySelector('.crt-scanline-raster');
     const pixels = Math.round(height * (window.devicePixelRatio || 1));
+    screen.style.setProperty('--device-pixel', `${1 / (window.devicePixelRatio || 1)}px`);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     if (canvas.height === pixels && Number(canvas.dataset.rows) === rows) return;
@@ -191,7 +199,8 @@ export function setScanlineRaster(screen, width, height, rows) {
 
     const context = canvas.getContext('2d');
     const raster = context.createImageData(1, pixels);
-    const strength = .14 * Math.min(1, (pitch - 2) * 3);
+    // The soft-light blend leaves black and white alone, so this peak is reached in the midtones.
+    const strength = .44 * Math.min(1, (pitch - 2) * 3);
     const step = Math.PI / pitch;
     // Average the scanline wave over each physical pixel to avoid brightness bands at fractional zoom.
     const coverage = Math.sin(step) / step;

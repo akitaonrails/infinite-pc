@@ -272,6 +272,7 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-
 }
 .crt-filter { position: absolute; }
 .crt[data-crt-curvature] { --crt-warp: url('#crt-screen-warp'); }
+.crt[data-crt-glow] { --crt-glow: url('#crt-screen-glow'); }
 .crt[data-crt-curvature] .guest-screen > :is(div, canvas, iframe) {
     clip-path: inset(0 round clamp(3px, .65vmin, 9px));
 }
@@ -287,11 +288,8 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-
 .crt[data-phosphor=amber] {
     --crt-phosphor-filter: grayscale(1) sepia(1) saturate(2.6) brightness(.97);
 }
-.crt:is([data-crt-curvature], [data-phosphor=green], [data-phosphor=amber]) .guest-screen > :is(div, canvas, iframe):not(.crt-scanline-raster) {
-    filter: var(--crt-phosphor-filter,) var(--crt-warp,);
-}
-.crt:is([data-phosphor=green], [data-phosphor=amber]) .guest-screen > div {
-    text-shadow: 0 0 3px #e8e8e86b;
+.crt:is([data-crt-curvature], [data-crt-glow], [data-phosphor=green], [data-phosphor=amber]) .guest-screen > :is(div, canvas, iframe):not(.crt-scanline-raster) {
+    filter: var(--crt-phosphor-filter,) var(--crt-glow,) var(--crt-warp,);
 }
 .guest-screen[aria-busy="true"]::before {
     content: '';
@@ -317,6 +315,25 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-
     pointer-events: none;
     image-rendering: auto;
     filter: var(--crt-warp, none);
+    /* A bright beam is wider and fills the gaps between its lines. */
+    mix-blend-mode: soft-light;
+}
+/* Phosphor stripes of a color tube, one device pixel each. Monochrome tubes have none. */
+.crt[data-crt-scanlines]:not([data-phosphor=green], [data-phosphor=amber]) .guest-screen:not([aria-busy="true"])::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    --stripes: #966a96 0 var(--device-pixel, 1px), #6a966a 0 calc(2 * var(--device-pixel, 1px));
+    background: repeating-linear-gradient(90deg, var(--stripes));
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+}
+@media (min-resolution: 1.5dppx) {
+    .crt[data-crt-scanlines]:not([data-phosphor=green], [data-phosphor=amber]) .guest-screen:not([aria-busy="true"])::before {
+        --stripes: #a06c6c 0 var(--device-pixel), #6ca06c 0 calc(2 * var(--device-pixel)), #6c6ca0 0 calc(3 * var(--device-pixel));
+    }
 }
 .crt[data-crt-scanlines] .guest-screen > .crt-scanline-raster { display: block; }
 .guest-screen iframe {
@@ -418,6 +435,7 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-
     .machine-guide-steps img { max-width: 320px; }
 }
 .crt .guest-screen > canvas:not(.crt-scanline-raster) { image-rendering: crisp-edges !important; image-rendering: pixelated !important; }
+.crt[data-scaling=auto] .guest-screen > canvas[data-fine],
 .crt[data-scaling=smooth] .guest-screen > canvas:not(.crt-scanline-raster) { image-rendering: auto !important; }
 .crt-emblem { display: inline-flex; align-items: center; gap: 6px; font: 800 1rem/1 Archivo, Tahoma, sans-serif; letter-spacing: -.02em; }
 .crt-os2 { padding: 2px 4px; background: #4c6478; color: #f7eee0; text-shadow: none; border-radius: 2px; }

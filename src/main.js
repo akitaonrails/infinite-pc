@@ -1,4 +1,5 @@
-import catalog from './catalog.json';
+import catalog from './catalog.json' with { type: 'json' };
+import { softwareCategory } from './software-categories.js';
 import { collectLibraryMedia, compatibleLibraryMedia, software, softwareFor, visibleSoftwareTitles } from './software.js';
 import { attachDrawerDock, attachPowerSwitch } from './workbench.js';
 import { floppyDrawer, savedFloppyPicker } from './my-floppies.js';
@@ -9,9 +10,12 @@ import { periods } from './periods.js';
 import { lastExhibit, rememberExhibit } from './last-exhibit.js';
 import { drawerIcon } from './icons.js';
 import { driveArt, mediaFace, mediaFormat } from './media-drawer.js';
-import { attachMediaFilter, mediaFilterMarkup, mediaKinds } from './media-filter.js';
+import { attachShelfFilters, categoryFilterMarkup, mediaFilterMarkup, mediaKinds } from './media-filter.js';
 import { attachCarousel, carouselMarkup } from './carousel.js';
 import { boxColor, coverUrl, loadCovers } from './box-art.js';
+import { exhibitPath, pageTitle } from './pages.js';
+import { escapeHtml as escape } from './escape-html.js';
+import { furnish } from './timeline/looks.js';
 import './style.css';
 import './media-drawer.css';
 import './shelf.css';
@@ -22,9 +26,6 @@ const custom = {
     id: 'custom', name: 'Custom PC', family: 'Custom', engine: 'v86', machine: 'Generic x86 PC',
     ram: 64, video: 8, disk: 128, boot: 'auto', note: 'Choose a bootable floppy, CD, or installed raw IDE disk.',
 };
-const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-})[char]);
 
 async function loadMedia() {
     // Versioned catalogs extend an existing media release without replacing its index.
@@ -53,7 +54,6 @@ function libraryLink(entry) {
     return entry?.url?.startsWith('/media/objects/') ? mediaUrl(entry.url) : '';
 }
 
-const exhibitPath = exhibit => `/${exhibit.year}/${exhibit.id}`;
 const exhibitNetwork = exhibit => media[exhibit.id]?.find(item => item.drive === 'hda')?.network;
 const mark = '<span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>';
 const navigation = [['/catalog', 'Catalog'], ['/library', 'Software'], ['/run', 'Custom PC'], ['/about', 'About']];
@@ -266,32 +266,27 @@ function softwareShelf(suggested, entries, drives) {
     return suggested.map(item => {
         const available = library.filter(media => media.software === item.source);
         const disks = compatibleLibraryMedia(available, drives).filter(media => entries.includes(media));
-        return { item, available, disks, kinds: mediaKinds(disks, item.kind), search: softwareSearchText(item) };
+        return { item, available, disks, kinds: mediaKinds(disks, item.kind), category: softwareCategory(item), search: softwareSearchText(item) };
     }).sort((a, b) => releaseYear(a.item) - releaseYear(b.item) || a.item.name.localeCompare(b.item.name));
 }
 
 function attachSoftwareShelf(drawer, shelf) {
     const search = drawer.querySelector('input[type=search]');
-    const games = drawer.querySelector('[data-games-only]');
     const cards = [...drawer.querySelectorAll('[data-media-disk]')];
     const empty = drawer.querySelector('[data-software-empty]');
     const carousel = attachCarousel(drawer.querySelector('[data-carousel]'), drawer);
-    const formats = attachMediaFilter(drawer.querySelector('.media-filter'), filter);
+    const filters = attachShelfFilters(drawer, filter);
     function filter() {
         const words = search.value.toLowerCase().trim().split(/\s+/);
-        const found = shelf.map(({ item, search: text }) =>
-            (!games?.checked || Boolean(item.gameYear)) && words.every(word => text.includes(word)));
-        formats.count(shelf.filter((title, index) => found[index]).map(title => title.kinds));
+        const matches = new Set(filters.select(shelf.filter(({ search: text }) => words.every(word => text.includes(word)))));
         for (const card of cards) {
-            const index = Number(card.dataset.mediaDisk);
-            card.hidden = !found[index] || !formats.accepts(shelf[index].kinds);
+            card.hidden = !matches.has(shelf[Number(card.dataset.mediaDisk)]);
             if (card.hidden) card.open = false;
         }
         empty.textContent = cards.some(card => !card.hidden) ? '' : 'No software matches your search.';
         carousel.reset();
     }
     search.addEventListener('input', filter);
-    games?.addEventListener('input', filter);
     filter();
 }
 
@@ -353,7 +348,19 @@ function monitor(exhibit, contents, power, hasSoftware, cleanBoot = false) {
             <defs><filter id="crt-screen-warp" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
                 <!-- The map bows the raster vertically across its width, with a smaller horizontal shift. -->
                 <feImage href="/assets/crt-displacement.png" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="displacement" />
-                <feDisplacementMap in="SourceGraphic" in2="displacement" scale=".018" xChannelSelector="R" yChannelSelector="G" />
+                <!-- The beam's soft spot rounds the steps left where the bend skips a pixel. -->
+                <feGaussianBlur in="SourceGraphic" stdDeviation=".0004 .0005" result="beam" />
+                <feDisplacementMap in="beam" in2="displacement" scale=".018" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <filter id="crt-screen-glow" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+                <!-- Bright phosphors spill a tight glow around the beam and a faint, wide one through the glass. -->
+                <feComponentTransfer in="SourceGraphic" result="light">
+                    <feFuncR type="gamma" exponent="2.2" /><feFuncG type="gamma" exponent="2.2" /><feFuncB type="gamma" exponent="2.2" />
+                </feComponentTransfer>
+                <feGaussianBlur in="light" stdDeviation=".0018 .0024" result="beam" />
+                <feGaussianBlur in="light" stdDeviation=".014 .0187" result="glass" />
+                <feComposite in="beam" in2="glass" operator="arithmetic" k1="0" k2=".16" k3=".05" k4="0" result="glow" />
+                <feBlend in="SourceGraphic" in2="glow" mode="screen" />
             </filter></defs>
         </svg>
         <div class="crt-bottom">
@@ -402,7 +409,8 @@ function monitor(exhibit, contents, power, hasSoftware, cleanBoot = false) {
                 <label class="monitor-check"><input type="checkbox" name="diskSound" checked> Mechanical hard drive sound</label>
                 <label class="monitor-check"><input type="checkbox" name="removableSound" checked> Floppy and CD-ROM sounds</label>
                 <label class="monitor-check"><input type="checkbox" name="crtCurvature" checked> Trinitron-style curved glass</label>
-                <label class="monitor-check"><input type="checkbox" name="crtScanlines" checked> CRT scanlines</label>
+                <label class="monitor-check"><input type="checkbox" name="crtScanlines" checked> CRT scanlines and phosphor stripes</label>
+                <label class="monitor-check"><input type="checkbox" name="crtGlow" checked> CRT glow</label>
                 ${exhibit.phosphor ? `<label for="monitor-phosphor">DOS monitor phosphor</label>
                 <select id="monitor-phosphor" name="phosphor" data-default="${exhibit.phosphor}">
                     <option value="auto">Period default</option>
@@ -679,9 +687,11 @@ async function player(exhibit) {
         <h3>Transfer files on B:</h3><p>Use a 1.44 MB FAT floppy to move files between the browser and the guest. Names use DOS 8.3 format.</p>
         <label>Add files to a new floppy <input type="file" multiple data-transfer data-runtime disabled></label>
         <p><button class="button small" data-runtime disabled data-action="files">List files on B:</button></p><div class="transfer-files media-buttons"></div>`) : '';
+    const { attachExplodedView, explodedView } = await import('./exploded-view.js');
     const about = drawer('Machine details', `${isCustom ? '' : `<span class="status ${kind}">${label}</span>`}
         <p>${escape(exhibit.description || 'Configure an x86 PC and boot it from your own media.')}</p>
         ${profile({ ...exhibit, ...alternate.hardware })}
+        ${isCustom ? '' : explodedView(exhibit.id, furnish(exhibit).look.computer)}
         ${chicagoSetup && installerBase ? '<p>At the DOS prompt, enter <code>E:</code> and then <code>DOSSETUP</code>. If Setup asks for <code>_MSNET.INF</code>, select <strong>Skip</strong> and continue without a network adapter.</p>' : ''}
         ${dosCDDrive && libraryCD ? `<p>The prepared DOS disk loads a PS/2 mouse driver. The Library CD starts in ${dosCDDrive} when using the default disk configuration.</p>` : ''}
         ${exhibit.source || exhibit.url ? `<a href="${escape(archiveSource(exhibit))}" target="_blank" rel="noreferrer">Operating system media information ↗</a>` : ''}`);
@@ -709,7 +719,7 @@ async function player(exhibit) {
                 <input type="search" placeholder="Search software…" autocomplete="off" aria-controls="drawer-software-results">
             </label>
             ${mediaFilterMarkup()}
-            ${suggested.some(item => item.gameYear) ? '<label><input type="checkbox" data-games-only> Games only</label>' : ''}
+            ${categoryFilterMarkup(suggested)}
         </div>
         ${carouselMarkup(shelf.map((title, index) => softwareCard(title.item, index, { ...title, entries, defaultFloppy })).join(''),
             { id: 'drawer-software-results', label: 'Software' })}
@@ -733,9 +743,9 @@ async function player(exhibit) {
     const root = document.querySelector('#player');
     attachDrawerDock(root);
     attachPowerSwitch(root);
+    attachExplodedView(root, exhibit.id);
     const softwareDrawer = root.querySelector('#software');
     if (softwareDrawer) attachSoftwareShelf(softwareDrawer, shelf);
-    document.title = `${exhibit.name} — Infinite PC`;
     function showSoftware() {
         if (location.hash !== '#software' || !softwareDrawer) return;
         softwareDrawer.open = true;
@@ -772,7 +782,7 @@ function libraryCard(item) {
             ${images.length && exhibits.length ? `<div class="library-exhibits">${exhibits.slice(0, 3).map(exhibit =>
                 `<a class="button small" href="${exhibitPath(exhibit)}#software">${escape(exhibit.name)} →</a>`).join('')}</div>` : ''}
             ${images.length ? `<div class="disk-images"><strong>${images.length} disk ${images.length === 1 ? 'image' : 'images'}</strong><ul>${images.map(entry => `<li>
-                <a href="${escape(libraryLink(entry))}" download>${escape(entry.name)}</a></li>`).join('')}</ul></div>`
+                <a href="${escape(libraryLink(entry))}" rel="nofollow" download>${escape(entry.name)}</a></li>`).join('')}</ul></div>`
                 : '<span class="status byo">Media pending</span>'}
             <a href="${escape(archiveSource(item))}" target="_blank" rel="noreferrer">Release information ↗</a>
         </div>
@@ -785,14 +795,15 @@ function softwarePage() {
         <p>Find software by title or operating system. Download local disk images or open a compatible PC to mount them.</p></div>
         <section aria-label="Browse software">
             <div class="toolbar library-toolbar">
+                ${categoryFilterMarkup(titles)}
                 <label class="search"><span class="sr-only">Search software</span><input type="search" placeholder="Search software…"></label>
                 ${mediaFilterMarkup()}
                 <label>Operating system <select id="software-family"><option value="">All systems</option>${families.map(name =>
                     `<option>${escape(name)}</option>`).join('')}</select></label>
-                <label>Collection <select id="software-collection">
-                    <option value="">All software</option><option value="games">All games</option>
-                    <option value="1980">Games · 1980s</option><option value="1990">Games · 1990–1994</option>
-                    <option value="1995">Games · 1995–1999</option><option value="2000">Games · 2000 onward</option>
+                <label>Released <select id="software-era">
+                    <option value="">Any year</option><option value="1980">1980s</option>
+                    <option value="1990">1990–1994</option><option value="1995">1995–1999</option>
+                    <option value="2000">2000 onward</option>
                 </select></label>
                 <label><input type="checkbox"> Local media only</label>
                 <span id="software-count" aria-live="polite"></span>
@@ -806,25 +817,22 @@ function softwarePage() {
     const count = document.querySelector('#software-count');
     const search = toolbar.querySelector('input[type=search]');
     const family = toolbar.querySelector('#software-family');
-    const collection = toolbar.querySelector('#software-collection');
+    const era = toolbar.querySelector('#software-era');
     const local = toolbar.querySelector('input[type=checkbox]');
     const empty = document.querySelector('#software-empty');
     const staged = Map.groupBy(library, entry => entry.software);
-    const shelf = titles.map(item => ({ item, kinds: mediaKinds(staged.get(item.source) || [], item.kind) }))
+    const shelf = titles.map(item => ({ item, kinds: mediaKinds(staged.get(item.source) || [], item.kind), category: softwareCategory(item) }))
         .sort((a, b) => releaseYear(a.item) - releaseYear(b.item) || a.item.name.localeCompare(b.item.name));
     const carousel = attachCarousel(document.querySelector('[data-carousel]'), window);
-    const formats = attachMediaFilter(toolbar.querySelector('.media-filter'), filter);
+    const filters = attachShelfFilters(toolbar, filter);
     function filter() {
         const query = search.value.trim().toLowerCase();
-        const gameStart = Number(collection.value);
-        const gameEnd = { 1980: 1989, 1990: 1994, 1995: 1999, 2000: Infinity }[gameStart];
-        const found = shelf.filter(({ item }) => (!local.checked || staged.has(item.source))
+        const from = Number(era.value);
+        const until = { 0: Infinity, 1980: 1989, 1990: 1994, 1995: 1999, 2000: Infinity }[from];
+        const matches = filters.select(shelf.filter(({ item }) => (!local.checked || staged.has(item.source))
             && (!family.value || item.families.includes(family.value))
-            && (!collection.value || (item.gameYear
-                && (!gameStart || (item.gameYear >= gameStart && item.gameYear <= gameEnd))))
-            && softwareSearchText(item).includes(query));
-        formats.count(found.map(title => title.kinds));
-        const matches = found.filter(title => formats.accepts(title.kinds));
+            && releaseYear(item) >= from && releaseYear(item) <= until
+            && softwareSearchText(item).includes(query)));
         count.textContent = `${matches.length} ${matches.length === 1 ? 'title' : 'titles'}`;
         results.innerHTML = matches.map(({ item }) => libraryCard(item)).join('');
         empty.hidden = matches.length > 0;
@@ -851,6 +859,7 @@ const path = location.pathname.replace(/\/$/, '') || '/';
 // Links shared before a release year was corrected.
 const formerPaths = { '/1991/os2-13': 'os2-13', '/1992/geos': 'geos', '/1994/chicago-58s': 'chicago-58s' };
 const exhibit = catalog.find(item => exhibitPath(item) === path || formerPaths[path] === item.id);
+document.title = pageTitle(exhibit ? exhibitPath(exhibit) : path);
 if (path === '/' || path === '/catalog') {
     const ids = await previewIndex;
     const previews = new Set(Array.isArray(ids) ? ids : []);

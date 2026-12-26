@@ -86,7 +86,7 @@ python3 scripts/media.py --media "$root/web/private/media" \
 
 Install dosfstools, mtools, Info-ZIP `unzip`, 7-Zip, and xorriso before provisioning. The manifest packs early DOS programs onto 360 KB FAT12 floppies and larger games onto ISO 9660 CDs. Source downloads are cached separately, and the provisioner publishes the index after staging every disk.
 
-Open **Software library** and use **Collection** to browse games by era. Filter the shelf by **Floppy** or **CD-ROM**. Move along it with the mouse wheel, the arrow keys, Page Up, Page Down, Home, or End. On a running exhibit, open its **Software library** drawer, enable **Games only**, and mount the game's disk. The year on a card describes the game edition. The operating-system filter describes the guest that can use the media. Copy DOS games that write files to your personal `C:` drive before running them. From the MS-DOS 6.22 exhibit, the virtual CD is normally `E:`.
+Open **Software library** and choose a category: games, productivity, development, utilities, graphics, internet, or systems. Filter the shelf by **Floppy** or **CD-ROM**. Move along it with the mouse wheel, the arrow keys, Page Up, Page Down, Home, or End. On a running exhibit, open its **Software library** drawer, choose **Games**, and mount the game's disk. New titles get their category from `src/software-categories.js`. The year on a card describes the game edition. The operating-system filter describes the guest that can use the media. Copy DOS games that write files to your personal `C:` drive before running them. From the MS-DOS 6.22 exhibit, the virtual CD is normally `E:`.
 
 The installed Windows 3.1 disk has no CD driver, so list its games on floppies. The Windows 98 disk runs in high color and plays DirectDraw games. To list a game on selected PCs only, use `exhibits`.
 
@@ -94,13 +94,27 @@ The collection uses preserved downloads from [RGB Classic Games](https://www.cla
 
 ## Add box art
 
-Software cards show a cover when the runtime has one, and a drawn box with a floppy or CD when it does not. `scripts/fetch-box-art.py` downloads covers from the [libretro thumbnails](https://github.com/libretro-thumbnails/DOS) by title. [deploy/box-art.json](../deploy/box-art.json) maps the remaining titles to another name in that collection or to an image URL. Use `null` to keep the drawn box. The script needs Pillow.
+Software cards show a cover when the runtime has one, and a drawn box with a floppy or CD when it does not. `scripts/fetch-box-art.py` downloads covers from the [libretro thumbnails](https://github.com/libretro-thumbnails/DOS) by title. [deploy/box-art.json](../deploy/box-art.json) maps the remaining titles to another name in that collection or to an image URL. Use `null` to keep the drawn box. Use `{"url": "https://…", "crop": [left, top, right, bottom], "turn": degrees}` to trim or turn a photo, with the crop as fractions of the picture. Crop out serial numbers. When no box scan exists, use a photo of the original disk or CD. The script needs Pillow.
 
 ```sh
 python3 scripts/fetch-box-art.py "$root/web/private/runtime/boxart"
 ```
 
-The site reads `runtime/boxart/covers-v1.json`, which maps each software `source` to its image. Covers belong to their publishers. Keep them with the private runtime and out of Git. Published files are immutable, so pass a new name with `--index` and update `src/box-art.js` when covers change after a release.
+The site reads `runtime/boxart/covers-v2.json`, which maps each software `source` to its image. Covers belong to their publishers. Keep them with the private runtime and out of Git. Published files are immutable, so pass a new name with `--index` and update `src/box-art.js` when covers change after a release.
+
+## Update the exploded views
+
+**Machine details** shows the inside of each exhibit's computer as a picture with numbered parts. `scripts/exploded/machines.py` describes the 27 machines, built from the parts in `kit.py`. `src/machine-parts.js` holds the name and text of each part. Render with Blender 5.3 and a Cycles GPU, then export the pictures and label positions:
+
+```sh
+cd scripts/exploded
+blender -b --factory-startup --python-exit-code 1 -P render.py -- /tmp/inside win95 msdos-622
+python3 publish.py /tmp/inside
+```
+
+Add `--draft` after the output directory for a quick preview. `publish.py` expects a render of every exhibit in the directory. It writes `public/assets/inside/` and `src/machine-parts.json`, and it needs Pillow. The pictures are our own drawings and belong in Git. `npm test` checks that every labelled part has a name and text.
+
+Keep the parts right for the model and its year. Where no source shows the inside of a machine, use what was typical of its class and leave exact ratings off the labels.
 
 ## Add catalog screenshots
 

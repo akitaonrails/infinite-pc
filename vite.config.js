@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { sitePages } from './src/site-pages.js';
 
 const headers = {
     'Cross-Origin-Opener-Policy': 'same-origin',
@@ -7,6 +8,7 @@ const headers = {
 };
 export default defineConfig(({ mode }) => ({
     publicDir: mode === 'netlify' ? false : 'public',
+    plugins: [sitePages()],
     server: { headers },
     preview: { headers },
 }));

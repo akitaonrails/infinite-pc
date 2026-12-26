@@ -1,7 +1,7 @@
 .shelf-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
 
-.media-filter { display: inline-flex; gap: 3px; padding: 3px; border-radius: 6px; background: #54301e; }
-.media-filter button {
+.button-filter { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; border-radius: 6px; background: #54301e; }
+.button-filter button {
     min-height: 34px;
     padding: 4px 12px;
     border: 0;
@@ -11,9 +11,9 @@
     font-size: .86rem;
     font-weight: 600;
 }
-.media-filter button:hover { background: rgb(255 240 215 / .16); }
-.media-filter button[aria-pressed="true"] { background: var(--cream); color: var(--dark-ink); }
-.media-filter span { margin-left: 3px; font-weight: 400; opacity: .75; }
+.button-filter button:hover { background: rgb(255 240 215 / .16); }
+.button-filter button[aria-pressed="true"] { background: var(--cream); color: var(--dark-ink); }
+.button-filter span { margin-left: 3px; font-weight: 400; opacity: .75; }
 
 .shelf { --card: 172px; position: relative; margin-bottom: 14px; }
 .shell .shelf { --card: 210px; }

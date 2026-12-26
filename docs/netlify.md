@@ -64,6 +64,18 @@ Expect status `206`, a 512-byte response, and the appropriate CORS header. Test 
 
 Build locally with `npm ci` and `python3 scripts/build-netlify.py`. With a configured release, the generated Netlify rules proxy `/runtime/*` on the site origin so the PCem iframe is accessible to the page. The browser retrieves `/media/*` directly from the release origin, which bypasses Netlify for hard-drive and CD ranges.
 
+## Search engines and automated traffic
+
+The build writes a static page for every route, with its own title, description, canonical address, and social card, plus `sitemap.xml` and `robots.txt`. `src/site-pages.js` generates them from the catalog. Unknown addresses return status `404`.
+
+`robots.txt` lets search engines and social previews read the pages and keeps every crawler out of `/media/`, `/runtime/`, and the FrogFind proxy. It also turns away crawlers that collect text for AI training. Well-behaved crawlers follow it. The FrogFind proxy also refuses requests that do not come from the site.
+
+These optional settings cover the rest:
+
+- In Cloudflare, turn on **Security → Bots → Bot Fight Mode** and block AI crawlers under **AI Crawl Control**. Test one v86 and one PCem guest afterward, since a challenge on a proxied runtime file stops a guest from starting.
+- In CloudFront, attach a response headers policy with `X-Robots-Tag: noindex` to the `/site/*` behavior. It keeps disk images out of search results. Keep the existing CORS and cross-origin headers in the same policy.
+- In Google Search Console and Bing Webmaster Tools, submit `https://YOUR-DOMAIN/sitemap.xml`.
+
 ## Enable Google Analytics
 
 In **Project configuration → Environment variables**, set `GOOGLE_ANALYTICS_ID` to the GA4 web stream’s measurement ID (for example, `G-XXXXXXXXXX`). Make it available to **Builds** for **Production** and redeploy. The build adds the Google tag for page views on the catalog, machine pages, and other site routes. Leave the variable unset to omit the tag. Visit the deployed site and open **Reports → Realtime** in Google Analytics to confirm your visit appears. [Google’s GA4 web setup](https://developers.google.com/analytics/devguides/collection/ga4)

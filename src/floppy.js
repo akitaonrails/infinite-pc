@@ -136,3 +136,16 @@ export function useTwoSidedLayout(drive) {
     drive.max_track = 40;
     drive.max_head = 2;
 }
+
+// A verify transfer checks a disk without touching memory. v86 copies the sectors anyway, to
+// address 0, which overwrites the interrupt table when Windows 95 inspects a floppy.
+export function skipVerifyTransfers(dma) {
+    const transferBits = 0b1100;
+    for (const name of ['do_read', 'do_write']) {
+        const transfer = dma[name];
+        dma[name] = function (buffer, start, length, channel, done) {
+            if (!(this.channel_mode[channel] & transferBits)) return done(false);
+            return transfer.call(this, buffer, start, length, channel, done);
+        };
+    }
+}
