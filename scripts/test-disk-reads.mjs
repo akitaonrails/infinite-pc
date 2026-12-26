@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { cacheHostedReads, readCompressedMedia, readDiskImage, readDiskRange } from '../src/disk-reads.js';
+import { cacheHostedReads, finishAfterCommand, readCompressedMedia, readDiskImage, readDiskRange } from '../src/disk-reads.js';
 
 const url = 'https://media.example/disk.img?pc-media=refreshed';
 
@@ -80,6 +80,21 @@ test('An unaligned hard disk batches reads, clips the last block and preserves c
     const clean = await new Promise(resolve => buffer.get(boundary, 512, resolve));
     assert.equal(clean[0], 4);
     assert.equal(fetchDisk.mock.calls.length, 2);
+});
+
+test('A drive finishes only after the guest has sent its command', async () => {
+    const events = [];
+    const buffer = {
+        get(offset, length, done) { done(new Uint8Array(length).fill(offset)); },
+        set(offset, bytes, done) { events.push(`stored ${offset}`); done(); },
+    };
+    finishAfterCommand(buffer);
+    buffer.get(7, 1, bytes => events.push(`read ${bytes[0]}`));
+    buffer.set(3, Uint8Array.of(1), () => events.push('written'));
+    events.push('command sent');
+    await new Promise(resolve => setTimeout(resolve, 5));
+    assert.deepEqual(events, ['stored 3', 'command sent', 'read 7', 'written']);
+    assert.doesNotThrow(() => finishAfterCommand(undefined));
 });
 
 test('A compressed snapshot survives a slow download and gives up on a stalled one', async t => {

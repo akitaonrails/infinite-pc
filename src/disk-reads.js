@@ -75,6 +75,23 @@ export async function readCompressedMedia(url, resolve, stallLimit = 20000) {
     }
 }
 
+// Browsers slow timers down in hidden tabs, where waiting would stall the guest.
+function afterCommand(finish) {
+    if (globalThis.document?.hidden) queueMicrotask(finish);
+    else setTimeout(finish, 0);
+}
+
+// Real drives never finish before the guest has sent the whole command. v86 answers reads it
+// already holds that fast, and Windows 9x then misses the interrupt and waits for its timeout.
+export function finishAfterCommand(buffer) {
+    if (typeof buffer?.get !== 'function' || typeof buffer.set !== 'function') return;
+    const get = buffer.get.bind(buffer);
+    const set = buffer.set.bind(buffer);
+    buffer.get = (offset, length, done, options) =>
+        get(offset, length, bytes => afterCommand(() => done(bytes)), options);
+    buffer.set = (offset, bytes, done) => set(offset, bytes, () => afterCommand(done));
+}
+
 const blockSize = 128 * 1024;
 const cachedBlocks = 1024;
 // A distant origin takes longer to answer than to send this much, and files are mostly contiguous.

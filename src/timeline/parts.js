@@ -8,6 +8,7 @@ import {
     GREY_DARK,
     addBox,
     addCylinder,
+    addDecal,
     addDisc,
     addGroup,
     addMesh,
@@ -44,7 +45,7 @@ export function addMonitor(
     x,
     y,
     z,
-    { scale = 1, color = BEIGE, darkColor = BEIGE_DARK, knobs = false } = {},
+    { scale = 1, color = BEIGE, darkColor = BEIGE_DARK, knobs = false, foot = true, logo } = {},
 ) {
     const width = 3.7 * scale;
     const height = 3.25 * scale;
@@ -54,8 +55,10 @@ export function addMonitor(
     const darkShell = material(darkColor);
     const monitor = addGroup(parent, x, y, z);
 
-    addCylinder(monitor, 1.05 * scale, 0.14, darkShell, 0, 0.07, -0.9);
-    addCylinder(monitor, 0.55 * scale, 0.3, darkShell, 0, 0.25, -0.9, 0.8 * scale);
+    if (foot) {
+        addCylinder(monitor, 1.05 * scale, 0.14, darkShell, 0, 0.07, -0.9);
+        addCylinder(monitor, 0.55 * scale, 0.3, darkShell, 0, 0.25, -0.9, 0.8 * scale);
+    }
 
     const centerY = 0.38 + height / 2;
     const bottom = centerY - height / 2;
@@ -92,6 +95,10 @@ export function addMonitor(
     }
     addScreen(monitor, station, screenWidth + 0.08, screenHeight + 0.08, 0, centerY + screenY, 0.08);
     addLed(monitor, station, width / 2 - 0.36, bottom + 0.24, 0.36);
+    if (logo) {
+        const x = -width / 2 + 0.28 + logo.size[0] / 2;
+        station.monitorLogo = addDecal(monitor, logo.size, logo.draw, x, bottom + 0.26, 0.36);
+    }
 
     if (knobs) {
         addDisc(monitor, 0.12, 0.12, material(BLACK), width / 2 - 0.8, bottom + 0.26, 0.38);

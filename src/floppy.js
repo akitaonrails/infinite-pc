@@ -128,3 +128,11 @@ export function transferFiles(bytes) {
     }
     return files;
 }
+
+// v86 matches 320 and 360 KB images to single-sided 80-track disks in a 3½-inch drive.
+// PC disks of those sizes have 40 tracks on each of two sides.
+export function useTwoSidedLayout(drive) {
+    if (drive.max_track !== 80 || drive.max_head !== 1) return;
+    drive.max_track = 40;
+    drive.max_head = 2;
+}

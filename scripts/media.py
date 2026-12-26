@@ -14,7 +14,7 @@ import subprocess
 import tempfile
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
-from zipfile import ZipFile
+from zipfile import ZipFile, is_zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".infinite-pc" / "downloads"
@@ -109,6 +109,9 @@ def replace_media_text(content, change, filename):
     return text.replace(change["from"], change["to"]).encode("ascii")
 
 
+DOS_NAME = r"[A-Z0-9_!#$%&'()@^`{}~-]{1,8}(\.[A-Z0-9_!#$%&'()@^`{}~-]{1,3})?"
+
+
 def floppy_archive_members(archive, directory, exclude):
     prefix = f"{directory}/" if directory else ""
     members = []
@@ -118,12 +121,73 @@ def floppy_archive_members(archive, directory, exclude):
         if prefix and (not item.filename.startswith(prefix) or item.filename == prefix):
             continue
         name = item.filename.removeprefix(prefix).upper()
-        if not re.fullmatch(r"[A-Z0-9_][A-Z0-9_-]{0,7}(\.[A-Z0-9_-]{1,3})?", name):
+        if not re.fullmatch(DOS_NAME, name):
             raise ValueError(f"{item.filename}: expected a DOS 8.3 filename directly inside the floppy directory")
         members.append((item, name))
     if not members:
         raise ValueError("The archive contains no files for this floppy")
     return members
+
+
+def unpack_archive(source, output):
+    if not is_zipfile(source):
+        subprocess.run(["7z", "x", "-y", f"-o{output}", "--", source], stdout=subprocess.DEVNULL, check=True)
+        return
+    with ZipFile(source) as archive:
+        for item in archive.infolist():
+            target = output / item.filename
+            if not target.resolve().is_relative_to(output.resolve()):
+                raise ValueError(f"{item.filename}: unsafe archive path")
+            if item.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as stream:
+                copy_zip_member(archive, item, stream)
+
+
+def extract_archive(source, tree, spec, scratch):
+    """Unpack a ZIP or self-extracting archive into a CD tree, starting at an optional directory."""
+    unpacked = scratch / "unpacked"
+    unpack_archive(source, unpacked)
+    root = unpacked / spec.get("directory", "")
+    if not root.resolve().is_relative_to(unpacked.resolve()) or not root.is_dir():
+        raise ValueError(f"{spec['directory']}: missing archive directory")
+    exclude = set(spec.get("exclude", []))
+    joliet = spec.get("joliet") is True
+    for item in sorted(root.rglob("*")):
+        name = item.relative_to(root).as_posix()
+        if name in exclude:
+            continue
+        if item.is_symlink():
+            raise ValueError(f"{name}: links are not supported on this CD")
+        guest_name = name if joliet else name.upper()
+        if not joliet and any(not re.fullmatch(DOS_NAME, part) for part in guest_name.split("/")):
+            raise ValueError(f"{name}: expected DOS 8.3 names")
+        target = tree / guest_name
+        if item.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+        elif target.exists():
+            raise ValueError(f"{name}: duplicate guest filename")
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(item, target)
+
+
+def write_launcher(tree, play):
+    """Add PLAY.BAT, which copies a DOS game to C: once and starts it there."""
+    directory, command = play["directory"].upper(), play["command"].upper()
+    program = command.split()[0]
+    if not re.fullmatch(DOS_NAME, directory) or not re.fullmatch(DOS_NAME, program):
+        raise ValueError("The launcher needs a DOS directory and command")
+    if not (tree / program).is_file():
+        raise ValueError(f"{command}: missing game program")
+    call = "CALL " if program.endswith(".BAT") else ""
+    lines = ["@ECHO OFF", f"IF EXIST C:\\{directory}\\{program} GOTO RUN",
+             f"ECHO Copying the game to C:\\{directory}", f"MD C:\\{directory}",
+             f"XCOPY *.* C:\\{directory} /S", ":RUN", "C:", f"CD \\{directory}", f"{call}{command}", ""]
+    with (tree / "PLAY.BAT").open("xb") as output:
+        output.write("\r\n".join(lines).encode("ascii"))
 
 
 def add_media(root, source, label, drive):
@@ -326,7 +390,7 @@ def external_entry(media, exhibit, spec, base, cache):
                 else:
                     subprocess.run(["7z", "x", "-so", "-spd", "--", source, member], stdout=data, check=True)
             source = extracted
-        if spec.get("wrap") in {"iso", "iso-zip", "iso-fat", "iso-members"}:
+        if spec.get("wrap") in {"iso", "iso-zip", "iso-archive", "iso-fat", "iso-members"}:
             if spec["drive"] != "cdrom":
                 raise ValueError("ISO wrapping requires a CD-ROM entry")
             tree = scratch / "content"
@@ -347,6 +411,8 @@ def external_entry(media, exhibit, spec, base, cache):
                             target.parent.mkdir(parents=True, exist_ok=True)
                             with target.open("xb") as output:
                                 copy_zip_member(archive, item, output)
+            elif spec["wrap"] == "iso-archive":
+                extract_archive(source, tree, spec, scratch)
             elif spec["wrap"] == "iso-fat":
                 subprocess.run(["mcopy", "-s", "-i", source, "::*", tree], check=True)
             elif spec["wrap"] == "iso-members":
@@ -362,6 +428,8 @@ def external_entry(media, exhibit, spec, base, cache):
                 if not name or name in {".", ".."}:
                     raise ValueError("Choose a guest-visible filename")
                 shutil.copyfile(source, tree / name)
+            if spec.get("play"):
+                write_launcher(tree, spec["play"])
             wrapped = scratch / "media.iso"
             names = ["-J", "-iso-level", "3"] if joliet else ["-iso-level", "1", "-relaxed-filenames"]
             subprocess.run(["xorriso", "-as", "mkisofs", *names,

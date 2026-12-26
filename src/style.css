@@ -613,16 +613,10 @@ input[type=file] { min-height: 40px; padding: 3px 0; font-size: .85rem; font-wei
 .notice { padding: 14px 16px; border-radius: 6px; background: var(--paper); }
 .software-card p { margin-top: 6px; }
 .drawer-search {
-    position: sticky;
-    z-index: 1;
-    top: -10px;
-    display: block;
-    padding: 10px 0;
-    margin: -10px 0 6px;
-    background: var(--paper);
+    flex: 1 1 200px;
+    max-width: 360px;
 }
-.drawer-search input { max-width: 360px; }
-#drawer-software-results .software-card[hidden], [data-software-empty]:empty { display: none; }
+[data-software-empty]:empty { display: none; }
 .software-card a { display: inline-block; font-size: .88rem; margin: 6px 0 0; }
 .software-card .status { display: block; }
 .software-mount label { display: block; font-size: .78rem; margin-bottom: 6px; }
@@ -663,8 +657,9 @@ input[type=file] { min-height: 40px; padding: 3px 0; font-size: .85rem; font-wei
 .library-toolbar label:not(.search) { display: flex; align-items: center; gap: 9px; font-size: .9rem; }
 .library-toolbar select { width: auto; }
 #software-count { margin-left: auto; color: var(--muted); font: 19px/1 VT323, monospace; }
-.software-card details { margin: 8px 0; font-size: .8rem; }
-.software-card details ul { margin: 4px 0 0; padding-left: 19px; }
+.disk-images { margin-top: 10px; font-size: .84rem; }
+.disk-images ul { margin: 2px 0 0; padding-left: 19px; }
+.shelf-hint { margin-top: 12px; color: var(--muted); font-size: .88rem; }
 .library-exhibits { display: flex; flex-wrap: wrap; gap: 5px; }
 .library-exhibits a { display: inline-flex; }
 .about { max-width: 760px; }

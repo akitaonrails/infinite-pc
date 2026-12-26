@@ -3,9 +3,9 @@ import { attachMyFloppies } from './my-floppies.js';
 import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk, machineStates } from './storage.js';
-import { transferFiles, transferFloppy } from './floppy.js';
+import { transferFiles, transferFloppy, useTwoSidedLayout } from './floppy.js';
 import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
-import { cacheHostedReads, readCompressedMedia, readDiskImage, readDiskRange } from './disk-reads.js';
+import { cacheHostedReads, finishAfterCommand, readCompressedMedia, readDiskImage, readDiskRange } from './disk-reads.js';
 import { cacheHostedCd } from './optical-reads.js';
 import { connectBrowserLan } from './network.js';
 import { attachMonitorMenu, fitDisplay, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
@@ -441,13 +441,16 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     uart: 0,
                     phonebook: { 1: 'wss://bbs.bottomlessabyss.net/websocket' },
                 } : undefined;
+                // v86 types a drive from its first disk, and a 360 KB drive cannot read 1.44 MB disks.
+                // A drive that starts empty is a 1.44 MB one, so the first disk goes in before power-on.
+                const firstFloppy = !checkpoint && floppy;
                 emulator = new V86({
                     wasm_path: wasm,
                     bios: { url: '/runtime/seabios.bin' },
                     vga_bios: { url: '/runtime/vgabios.bin' },
                     hda,
                     hdb,
-                    fda: floppy,
+                    fda: firstFloppy ? undefined : floppy,
                     fdb: checkpoint?.fdb && { buffer: checkpoint.fdb.buffer },
                     cdrom: cd,
                     initial_state: startupState && { buffer: startupState },
@@ -469,8 +472,10 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                         reject(new Error(`Could not load ${event.file_name || 'emulator assets'}.`));
                     });
                 });
+                if (firstFloppy) await insertFloppy('fda', firstFloppy);
                 persistentDisk = ideDisk(emulator);
                 cacheHostedReads(persistentDisk, hda, true);
+                finishAfterCommand(persistentDisk);
                 emulator.add_listener('screen-set-size', fit);
                 applyMonitorSettings();
                 if (saved?.[0]?.length && persistentDisk?.set_state) persistentDisk.set_state(saved);
@@ -482,6 +487,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 if (bootCache) warmDiskReads(persistentDisk, bootCache.ranges, await bootBytes);
                 savedDrive = hdb ? ideDisk(emulator, 'slave') : undefined;
                 cacheHostedReads(savedDrive, hdb, true);
+                finishAfterCommand(savedDrive);
                 if (sharedOverlay && savedDrive?.set_state) savedDrive.set_state(sharedOverlay);
                 if (checkpoint) {
                     text('Resuming saved session…');
@@ -586,9 +592,15 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         });
     });
 
+    async function insertFloppy(drive, image) {
+        await emulator[`set_${drive}`](image);
+        useTwoSidedLayout(emulator.v86.cpu.devices.fdc.drives[drive === 'fda' ? 0 : 1]);
+    }
+
     async function insertDisk(drive, image, name, entry) {
         await floppies.detach(drive, { movement: true });
-        await emulator[`set_${drive}`](image);
+        if (drive === 'cdrom') await emulator.set_cdrom(image);
+        else await insertFloppy(drive, image);
         if (drive === 'cdrom') {
             cacheHostedCd(emulator, image);
             mountedCD = image;

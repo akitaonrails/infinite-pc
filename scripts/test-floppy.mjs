@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { transferFiles, transferFloppy } from '../src/floppy.js';
+import { transferFiles, transferFloppy, useTwoSidedLayout } from '../src/floppy.js';
 
 test('A transfer floppy round-trips fragmented lengths and empty files', async () => {
     const bytes = Uint8Array.from({ length: 1200 }, (_, i) => i % 251);
@@ -28,4 +28,15 @@ test('The transfer reader skips a cyclic FAT chain and rejects incompatible layo
     const smaller = await transferFloppy([], 360);
     assert.equal(smaller.length, 360 * 1024);
     assert.throws(() => transferFiles(smaller), /transfer floppy/);
+});
+
+test('360 KB disks read from both sides in a 3½-inch drive', () => {
+    const misread = { max_track: 80, max_head: 1, max_sect: 9 };
+    useTwoSidedLayout(misread);
+    assert.deepEqual(misread, { max_track: 40, max_head: 2, max_sect: 9 });
+    for (const [max_track, max_head, max_sect] of [[80, 2, 18], [80, 2, 9], [40, 2, 9], [40, 1, 8]]) {
+        const drive = { max_track, max_head, max_sect };
+        useTwoSidedLayout(drive);
+        assert.deepEqual(drive, { max_track, max_head, max_sect });
+    }
 });

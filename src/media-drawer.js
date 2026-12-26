@@ -7,7 +7,6 @@ export const mediaBins = [
     ['floppy-35', '3½-inch floppies'],
     ['cd-case', 'CD-ROMs'],
     ['mixed', 'Mixed or unclassified media'],
-    ['pending', 'Media archive'],
 ];
 
 export function mediaFormat({ drive, size, name = '' }) {
@@ -17,11 +16,6 @@ export function mediaFormat({ drive, size, name = '' }) {
     if (/5¼|\b(?:5\.25|5 1\/4)\s*(?:["″]|-?inch)/i.test(name)) return 'floppy-525';
     if (/3½|\b(?:3\.5|3 1\/2)\s*(?:["″]|-?inch)/i.test(name)) return 'floppy-35';
     return 'mixed';
-}
-
-export function mediaBin(disks) {
-    const formats = new Set(disks.map(mediaFormat));
-    return formats.size === 0 ? 'pending' : formats.size === 1 ? formats.values().next().value : 'mixed';
 }
 
 function art(symbol, attributes = '') {

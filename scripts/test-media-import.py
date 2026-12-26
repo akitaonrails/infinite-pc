@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from media import external_entry, floppy_archive_members
+from media import external_entry, extract_archive, floppy_archive_members, write_launcher
 
 spec = spec_from_file_location("guest_guides", Path(__file__).with_name("guest-guides.py"))
 guest_guides = module_from_spec(spec)
@@ -60,6 +60,43 @@ class MediaImportTests(unittest.TestCase):
                 floppy_archive_members(archive, "DISK1", set())
             with self.assertRaises(ValueError):
                 floppy_archive_members(archive, "DISK3", set())
+
+    def test_archive_import_unpacks_dos_names_and_leaves_out_excluded_files(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with ZipFile(root / "game.zip", "w") as archive:
+                archive.writestr("demo/game.exe", b"program")
+                archive.writestr("demo/data/level~1.dat", b"level")
+                archive.writestr("demo/long readme name.txt", b"excluded")
+            tree = root / "tree"
+            tree.mkdir()
+            extract_archive(root / "game.zip", tree, {"directory": "demo", "exclude": ["long readme name.txt"]}, root)
+            names = sorted(path.relative_to(tree).as_posix() for path in tree.rglob("*") if path.is_file())
+            self.assertEqual(names, ["DATA/LEVEL~1.DAT", "GAME.EXE"])
+
+    def test_archive_import_rejects_long_names_and_traversal(self):
+        for name in ("a long name.txt", "../escape.txt"):
+            with self.subTest(name=name), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                with ZipFile(root / "game.zip", "w") as archive:
+                    archive.writestr(name, b"bad entry")
+                (root / "tree").mkdir()
+                (root / "scratch").mkdir()
+                with self.assertRaises(ValueError):
+                    extract_archive(root / "game.zip", root / "tree", {}, root / "scratch")
+                self.assertEqual(list((root / "tree").iterdir()), [])
+
+    def test_launcher_copies_the_game_once_and_needs_its_program(self):
+        with TemporaryDirectory() as temporary:
+            tree = Path(temporary)
+            (tree / "GAME.EXE").write_bytes(b"program")
+            write_launcher(tree, {"directory": "game", "command": "game.exe -i"})
+            lines = (tree / "PLAY.BAT").read_text().splitlines()
+            self.assertIn("IF EXIST C:\\GAME\\GAME.EXE GOTO RUN", lines)
+            self.assertEqual(lines[-1], "GAME.EXE -I")
+            for play in ({"directory": "GAME", "command": "MISSING.EXE"}, {"directory": "..\\DOS", "command": "GAME.EXE"}):
+                with self.assertRaises(ValueError):
+                    write_launcher(tree, play)
 
     def test_dos_blaster_uses_the_emulator_settings_and_preserves_startup(self):
         before = b"@ECHO OFF\r\nSET BLASTER=A240 I7\r\nC:\\DRIVERS\\CTMOUSE.EXE\r\n"

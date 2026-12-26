@@ -425,6 +425,2423 @@
             ],
             "url": "https://www.classicdosgames.com/game/Zillions_of_Games.html",
             "note": "A period board-game collection and rules engine. Run ZILLIONS.EXE from the CD. The demo uses Windows Installer."
+        },
+        {
+            "source": "game/styx",
+            "name": "Styx",
+            "gameYear": 1983,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1983,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://dosgames.com/game/styx/",
+            "note": "Claim the playfield by drawing lines around its enemies. The 1983 CGA take on Qix. Run STYX.EXE from the floppy."
+        },
+        {
+            "source": "game/pango",
+            "name": "Pango",
+            "gameYear": 1983,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1983,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://dosgames.com/game/pango/",
+            "note": "A CGA maze game about pushing ice blocks into bees. Run PANGO.EXE from the floppy."
+        },
+        {
+            "source": "game/sleuth",
+            "name": "Sleuth",
+            "gameYear": 1983,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1983,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://dosgames.com/game/sleuth/",
+            "note": "A text-mode murder mystery that places you and your friends among the suspects. Run SLEUTH.BAT from the floppy."
+        },
+        {
+            "source": "game/flightmare",
+            "name": "Flightmare",
+            "gameYear": 1984,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1984,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://dosgames.com/game/flightmare/",
+            "note": "Defend the desert's factories in one of the first shareware arcade games. Run FLIGHT.COM from the floppy."
+        },
+        {
+            "source": "game/willy-worm",
+            "name": "Willy the Worm",
+            "gameYear": 1985,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1985,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://dosgames.com/game/willy-the-worm/",
+            "note": "A ladder-and-spring platform game drawn with a custom text font. EDWILLY.COM is its level editor. Run WILLY.COM from the floppy."
+        },
+        {
+            "source": "game/telengard",
+            "name": "Telengard",
+            "gameYear": 1985,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1985,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Telengard.html",
+            "note": "A real-time dungeon crawl with fifty levels, and a parent of the graphical role-playing game. Run TELEN.EXE from the floppy."
+        },
+        {
+            "source": "game/psion-chess",
+            "name": "Psion Chess",
+            "gameYear": 1985,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1985,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Psion_Chess.html",
+            "note": "A strong chess program with a three-dimensional board. Run CHESS.EXE from the floppy."
+        },
+        {
+            "source": "game/tetris",
+            "name": "Tetris",
+            "gameYear": 1986,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1986,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Tetris.html",
+            "note": "The 1986 text-mode PC version, made in Moscow by Alexey Pajitnov and Vadim Gerasimov. Run TETRIS.EXE from the floppy."
+        },
+        {
+            "source": "game/beyond-titanic",
+            "name": "Beyond the Titanic",
+            "gameYear": 1986,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1986,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Beyond_the_Titanic.html",
+            "note": "A text adventure about surviving the Titanic, and an early Apogee release. Run BEYOND.COM from the floppy."
+        },
+        {
+            "source": "game/round-42",
+            "name": "Round 42",
+            "gameYear": 1986,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1986,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Round-42.html",
+            "note": "A fast space shooter in CGA's 160 by 100 mode with sixteen colors. Run ROUND42.COM from the floppy."
+        },
+        {
+            "source": "game/dnd",
+            "name": "DND",
+            "gameYear": 1987,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1987,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/DND.html",
+            "note": "A dungeon crawl that descends from the PLATO mainframe games. Run DND.EXE from the floppy."
+        },
+        {
+            "source": "game/captain-comic",
+            "name": "The Adventures of Captain Comic",
+            "gameYear": 1988,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1988,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/The_Adventures_of_Captain_Comic.html",
+            "note": "A side-scrolling platform game in EGA that showed the PC could compete with the NES. Run COMIC.EXE from the floppy."
+        },
+        {
+            "source": "game/ega-trek",
+            "name": "EGA Trek",
+            "gameYear": 1988,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1988,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/EGA_Trek.html",
+            "note": "The Star Trek strategy game of the mainframes with EGA graphics. Run EGATREK.EXE from the floppy."
+        },
+        {
+            "source": "game/moraffs-revenge",
+            "name": "Moraff's Revenge",
+            "gameYear": 1988,
+            "kind": "5¼-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1988,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Moraff's_Revenge.html",
+            "note": "A dungeon crawl with several views of the maze on one screen. Run BEGIN.EXE from the floppy."
+        },
+        {
+            "source": "game/cd-man",
+            "name": "CD-Man",
+            "gameYear": 1989,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1989,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://dosgames.com/game/cd-man/",
+            "note": "A Pac-Man game with changing monsters and scenery, in EGA. Run CD-MAN.EXE from the floppy."
+        },
+        {
+            "source": "game/simcity",
+            "name": "SimCity",
+            "gameYear": 1989,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1989,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/SimCity.html",
+            "note": "The demo of the city simulation that opened a genre. Play runs in three-minute sessions. Run INSTDEMO.EXE from the floppy to install the game."
+        },
+        {
+            "source": "game/prince-persia",
+            "name": "Prince of Persia",
+            "gameYear": 1990,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1990,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Prince_of_Persia.html",
+            "note": "The playable demo of the platform game known for its rotoscoped animation. Switch to the CD drive and run PLAY. It copies the game to C:\\POP and starts it."
+        },
+        {
+            "source": "game/monkey-island",
+            "name": "The Secret of Monkey Island",
+            "gameYear": 1990,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1990,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/The_Secret_of_Monkey_Island.html",
+            "note": "LucasArts' point-and-click pirate comedy. A playable demo set on Mêlée Island. Switch to the CD drive and run PLAY. It copies the game to C:\\MIDEMO and starts it."
+        },
+        {
+            "source": "game/lucasarts-sampler",
+            "name": "Lucasfilm Games Sampler: Loom, Last Crusade and Monkey Island",
+            "gameYear": 1990,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1990,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Loom.html",
+            "note": "A 1990 preview disk for Loom, Indiana Jones and the Last Crusade, and The Secret of Monkey Island. Run SAMPLER.EXE from the floppy."
+        },
+        {
+            "source": "game/dangerous-dave",
+            "name": "Dangerous Dave and Catacomb",
+            "gameYear": 1990,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1990,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Catacomb.html",
+            "note": "John Romero's Dangerous Dave and John Carmack's Catacomb on one disk. Switch to the CD drive and run PLAY. It copies the game to C:\\GAMEEDGE and starts it."
+        },
+        {
+            "source": "game/kroz-2",
+            "name": "Kingdom of Kroz II",
+            "gameYear": 1990,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1990,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Kingdom_of_Kroz_II.html",
+            "note": "Scott Miller's text-mode maze adventure, the series that founded Apogee's episode model. Run INSTALL from the floppy to install the game."
+        },
+        {
+            "source": "game/stunts",
+            "name": "Stunts",
+            "gameYear": 1990,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1990,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/stunts_demo_disk",
+            "note": "Drive polygon cars over loops and jumps. A demo of the track-building racing game. Switch to the CD drive and run PLAY. It copies the game to C:\\STUNTS and starts it."
+        },
+        {
+            "source": "game/wing-commander",
+            "name": "Wing Commander",
+            "gameYear": 1990,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1990,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/WingCommander_1020",
+            "note": "The space combat simulator that raised the bar for PC graphics and storytelling. Playable demo. Switch to the CD drive and run PLAY. It copies the game to C:\\WING and starts it."
+        },
+        {
+            "source": "game/railroad-tycoon",
+            "name": "Railroad Tycoon and Silent Service II",
+            "gameYear": 1990,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1990,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/MultiGameDemoRailroadTycoonandSilentServiceII_1020",
+            "note": "Demos of Sid Meier's railroad business game and a submarine simulator on one disk. Run DEMO.EXE from the floppy."
+        },
+        {
+            "source": "game/zzt",
+            "name": "ZZT",
+            "gameYear": 1991,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1991,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/ZZT.html",
+            "note": "Tim Sweeney's text-mode adventure and world editor, the first Epic game. Run ZZT.EXE from the floppy."
+        },
+        {
+            "source": "game/scorched-earth",
+            "name": "Scorched Earth",
+            "gameYear": 1991,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1991,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Scorched_Earth.html",
+            "note": "The artillery game that calls itself the mother of all games. Up to ten tanks take turns at one keyboard. Run SCORCH.EXE from the floppy."
+        },
+        {
+            "source": "game/duke-nukem",
+            "name": "Duke Nukem",
+            "gameYear": 1991,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1991,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Duke_Nukem.html",
+            "note": "The first episode of Duke's original side-scrolling adventure. Run INSTALL from the floppy to install the game."
+        },
+        {
+            "source": "game/crystal-caves",
+            "name": "Crystal Caves",
+            "gameYear": 1991,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1991,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Crystal_Caves.html",
+            "note": "Mine crystals and dodge aliens in the first episode of Apogee's puzzle platform game. Run INSTALL from the floppy to install the game."
+        },
+        {
+            "source": "game/keen-4",
+            "name": "Commander Keen: Secret of the Oracle",
+            "gameYear": 1991,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1991,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Commander_Keen_in_Goodbye,_Galaxy!.html",
+            "note": "Secret of the Oracle, the first episode of Goodbye, Galaxy!, with id Software's smooth EGA scrolling. Run INSTALL from the floppy to install the game."
+        },
+        {
+            "source": "game/moraffs-world",
+            "name": "Moraff's World",
+            "gameYear": 1991,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1991,
+                1994
+            ],
+            "alsoOn": [
+                "msdos-330"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Moraff's_World.html",
+            "note": "A large dungeon crawl that draws its views in every PC graphics mode of its day. Run MW.EXE from the floppy."
+        },
+        {
+            "source": "game/corncob-3d",
+            "name": "Corncob 3-D",
+            "gameYear": 1992,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Corncob_3D.html",
+            "note": "A polygon flight simulator with aliens, open landscapes, and parachutes. Run CORNCOB.BAT from the floppy."
+        },
+        {
+            "source": "game/alone-dark",
+            "name": "Alone in the Dark",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Alone_in_the_Dark.html",
+            "note": "The survival horror pioneer, with polygon characters on painted backgrounds. A playable demo. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/out-of-this-world",
+            "name": "Out of This World",
+            "gameYear": 1992,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Out_of_This_World.html",
+            "note": "Éric Chahi's cinematic adventure in polygons. A playable demo. Run WORLD.EXE from the floppy."
+        },
+        {
+            "source": "game/incredible-machine",
+            "name": "The Incredible Machine",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/The_Incredible_Machine.html",
+            "note": "Build chain reactions from ropes, balls, and cats in a playable demo. Switch to the CD drive and run PLAY. It copies the game to C:\\TIM and starts it."
+        },
+        {
+            "source": "game/fate-atlantis",
+            "name": "Indiana Jones and the Fate of Atlantis",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Indiana_Jones_and_the_Fate_of_Atlantis.html",
+            "note": "A playable demo of the Indiana Jones adventure with an original story. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/catacomb-abyss",
+            "name": "The Catacomb Abyss",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/The_Catacomb_Abyss.html",
+            "note": "The first-person EGA shooter that came before Wolfenstein 3D's successors. Switch to the CD drive and run PLAY. It copies the game to C:\\CATABYSS and starts it."
+        },
+        {
+            "source": "game/cosmo",
+            "name": "Cosmo's Cosmic Adventure",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Cosmo's_Cosmic_Adventure.html",
+            "note": "Apogee's candy-colored platform game with a suction-cup alien. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/jill-jungle",
+            "name": "Jill of the Jungle",
+            "gameYear": 1992,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Jill_of_the_Jungle.html",
+            "note": "Epic's first big platform game in 256-color VGA. Run JILL.EXE from the floppy."
+        },
+        {
+            "source": "game/spear-destiny",
+            "name": "Spear of Destiny",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Spear_of_Destiny.html",
+            "note": "The two-level demo of the Wolfenstein 3D prequel. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/dune-2",
+            "name": "Dune II: The Building of a Dynasty",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/DuneIiTheBuildingOfADynastyDemo",
+            "note": "The demo of the game that set the pattern for real-time strategy. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/star-control-2",
+            "name": "Star Control II",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/StarControlII_1020",
+            "note": "The melee combat demo of the space exploration classic. Switch to the CD drive and run PLAY. It copies the game to C:\\STARCON2 and starts it."
+        },
+        {
+            "source": "game/xwing",
+            "name": "Star Wars: X-Wing",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/StarWarsX-wingDemo",
+            "note": "The space combat simulator that opened the X-Wing series. Switch to the CD drive and run PLAY. It copies the game to C:\\XWING and starts it."
+        },
+        {
+            "source": "game/day-tentacle",
+            "name": "Day of the Tentacle",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/day-of-the-tentacle-demo",
+            "note": "A playable demo of the time-travel comedy that followed Maniac Mansion. Switch to the CD drive and run PLAY. It copies the game to C:\\DOTTDEMO and starts it."
+        },
+        {
+            "source": "game/lands-lore",
+            "name": "Lands of Lore: The Throne of Chaos",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/LandsofLoreTheThroneofChaos_1020",
+            "note": "A demo of Westwood's first-person fantasy role-playing game. Switch to the CD drive and run PLAY. It copies the game to C:\\LOREDEM1 and starts it."
+        },
+        {
+            "source": "game/xcom",
+            "name": "X-COM: UFO Defense",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/XCOMUFODefense_1020",
+            "note": "A playable mission of the tactical strategy game about an alien invasion. Setup asks for a sound card first. Switch to the CD drive and run PLAY. It copies the game to C:\\UFO and starts it."
+        },
+        {
+            "source": "game/sam-max",
+            "name": "Sam & Max Hit the Road",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Sam_%26_Max_Hit_the_Road.html",
+            "note": "A playable demo of the freelance police road trip. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/prince-persia-2",
+            "name": "Prince of Persia 2: The Shadow and the Flame",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Prince_of_Persia_2%3A_The_Shadow_and_the_Flame.html",
+            "note": "A playable demo of the prince's second adventure. Switch to the CD drive and run PLAY. It copies the game to C:\\POP2 and starts it."
+        },
+        {
+            "source": "game/duke-nukem-2",
+            "name": "Duke Nukem II",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Duke_Nukem_II.html",
+            "note": "The first episode of Duke's second adventure, in 256 colors. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/bio-menace",
+            "name": "Bio Menace",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Bio_Menace.html",
+            "note": "The first episode of the action platformer built with the Keen engine. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/monster-bash",
+            "name": "Monster Bash",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Monster_Bash.html",
+            "note": "The first episode of the slingshot platformer full of monsters. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/blake-stone",
+            "name": "Blake Stone: Aliens of Gold",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Blake_Stone%3A_Aliens_of_Gold.html",
+            "note": "The first episode of the spy shooter made with an extended Wolfenstein 3D engine. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/pinball-fantasies",
+            "name": "Pinball Fantasies",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Pinball_Fantasies.html",
+            "note": "A one-table demo of the Digital Illusions pinball game. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/syndicate",
+            "name": "Syndicate",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Syndicate.html",
+            "note": "A playable mission of Bullfrog's isometric corporate war game. Switch to the CD drive and run PLAY. It copies the game to C:\\SYNDEMO and starts it."
+        },
+        {
+            "source": "game/skyroads",
+            "name": "SkyRoads",
+            "gameYear": 1993,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/SkyRoads.html",
+            "note": "Steer a hovercraft over floating roads in a fast 3-D reflex game. Run SKY.EXE from the floppy."
+        },
+        {
+            "source": "game/lost-vikings",
+            "name": "The Lost Vikings",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/TheLostVikingsDemo",
+            "note": "Swap between three Vikings to solve each level of the playable demo. Switch to the CD drive and run PLAY. It copies the game to C:\\VIKINGS and starts it."
+        },
+        {
+            "source": "game/jetpack",
+            "name": "Jetpack",
+            "gameYear": 1993,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Jetpack.html",
+            "note": "Collect emeralds by jetpack, then build levels in the editor. Run JETPACK.EXE from the floppy."
+        },
+        {
+            "source": "game/raptor",
+            "name": "Raptor: Call of the Shadows",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Raptor%3A_Call_of_the_Shadows.html",
+            "note": "The first sector of the vertical shooter with weapon upgrades. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/jazz",
+            "name": "Jazz Jackrabbit",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Jazz_Jackrabbit.html",
+            "note": "The first episode of Epic's fast platform game about a green hare. Copy JAZZ1X.EXE from the CD to a folder on C: and run it there."
+        },
+        {
+            "source": "game/one-must-fall",
+            "name": "One Must Fall: 2097",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/One_Must_Fall_2097.html",
+            "note": "A robot fighting game with role-playing upgrades. Run SETUP to choose a sound card. Switch to the CD drive and run PLAY. It copies the game to C:\\OMF and starts it."
+        },
+        {
+            "source": "game/descent",
+            "name": "Descent",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Descent.html",
+            "note": "The seven-level shareware episode of the 3-D shooter with full freedom of movement. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/heretic",
+            "name": "Heretic",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Heretic.html",
+            "note": "The first episode of Raven's fantasy shooter on the Doom engine. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/warcraft",
+            "name": "Warcraft: Orcs & Humans",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Warcraft%3A_Orcs_%26_Humans.html",
+            "note": "The playable demo of Blizzard's first real-time strategy game. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/transport-tycoon",
+            "name": "Transport Tycoon",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Transport_Tycoon.html",
+            "note": "A playable demo of Chris Sawyer's transport business simulation. Switch to the CD drive and run PLAY. It copies the game to C:\\TYCOON and starts it."
+        },
+        {
+            "source": "game/tie-fighter",
+            "name": "Star Wars: TIE Fighter",
+            "gameYear": 1994,
+            "kind": "3½-inch floppies",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/StarWarsTIEFighter_1020",
+            "note": "Fly for the Empire in the playable preview of the X-Wing sequel. Run INSTALL from the first floppy."
+        },
+        {
+            "source": "game/beneath-steel-sky",
+            "name": "Beneath a Steel Sky",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Beneath_a_Steel_Sky.html",
+            "note": "Revolution's cyberpunk adventure. The complete game, later released as freeware. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/mortal-kombat-2",
+            "name": "Mortal Kombat II",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Mortal_Kombat_II.html",
+            "note": "A playable demo of the PC version of the arcade fighter. Switch to the CD drive and run PLAY. It copies the game to C:\\MK2 and starts it."
+        },
+        {
+            "source": "game/aladdin",
+            "name": "Disney's Aladdin",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Disney's_Aladdin.html",
+            "note": "A playable demo of the platform game with animation by Disney. Switch to the CD drive and run INSTALL C:\\ALADDIN\\."
+        },
+        {
+            "source": "game/lion-king",
+            "name": "The Lion King",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/The_Lion_King.html",
+            "note": "A playable demo of the platform game based on the film. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/nascar",
+            "name": "NASCAR Racing",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/NASCAR_Racing.html",
+            "note": "The playable demo of Papyrus' stock car simulator. Run SETUP to choose a sound card. Switch to the CD drive and run PLAY. It copies the game to C:\\NASDEMO and starts it."
+        },
+        {
+            "source": "game/wacky-wheels",
+            "name": "Wacky Wheels",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Wacky_Wheels.html",
+            "note": "The first cup of Apogee's animal kart racer. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/rise-triad",
+            "name": "Rise of the Triad: The HUNT Begins",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Rise_of_the_Triad%3A_The_HUNT_Begins.html",
+            "note": "The HUNT Begins, the shareware episode of Apogee's gib-filled shooter. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/magic-carpet",
+            "name": "Magic Carpet",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/MAGIC_20140815",
+            "note": "A demo of Bullfrog's flying-carpet spell duel over deforming terrain. Run SETUP first if sound is missing. Switch to the CD drive and run PLAY. It copies the game to C:\\CARPET and starts it."
+        },
+        {
+            "source": "game/system-shock",
+            "name": "System Shock",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SSHOCK",
+            "note": "The first level of Citadel Station, the start of the immersive simulation. It runs from the CD. Run SSHOCK.BAT from SSHOCK\\SSDEMO on the CD."
+        },
+        {
+            "source": "game/dark-forces",
+            "name": "Star Wars: Dark Forces",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/dark-forces-demo_202401",
+            "note": "The first mission of the Star Wars shooter. Switch to the CD drive and run PLAY. It copies the game to C:\\DARK and starts it."
+        },
+        {
+            "source": "game/hexen",
+            "name": "Hexen: Beyond Heretic",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Hexen%3A_Beyond_Heretic.html",
+            "note": "The four-level demo of Raven's hub-based fantasy shooter. Switch to the CD drive and run PLAY. It copies the game to C:\\HEXEN and starts it."
+        },
+        {
+            "source": "game/warcraft-2",
+            "name": "Warcraft II: Tides of Darkness",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Warcraft_II%3A_Tides_of_Darkness.html",
+            "note": "The playable demo of the strategy sequel with naval battles. Copy WAR2DEMO.EXE from the CD to a folder on C: and run it there."
+        },
+        {
+            "source": "game/need-for-speed",
+            "name": "The Need for Speed",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/The_Need_for_Speed.html",
+            "note": "The first game of the racing series, as a playable demo. Switch to the CD drive and run PLAY. It copies the game to C:\\TNFS and starts it."
+        },
+        {
+            "source": "game/street-fighter-2",
+            "name": "Super Street Fighter II Turbo",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Super_Street_Fighter_II_Turbo.html",
+            "note": "A playable demo of the PC version of the arcade fighter. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/worms",
+            "name": "Worms",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Worms.html",
+            "note": "A playable demo of the turn-based artillery comedy. Switch to the CD drive and run PLAY. It copies the game to C:\\WORMS and starts it."
+        },
+        {
+            "source": "game/rayman",
+            "name": "Rayman",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Rayman.html",
+            "note": "A playable demo of the platform game without limbs. Switch to the CD drive and run PLAY. It copies the game to C:\\RAYMAN and starts it."
+        },
+        {
+            "source": "game/abuse",
+            "name": "Abuse",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Abuse.html",
+            "note": "A dark platform shooter that aims with the mouse. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/tomb-raider",
+            "name": "Tomb Raider",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Tomb_Raider.html",
+            "note": "The playable demo of Lara Croft's first adventure. Run SETUP to choose a sound card. Switch to the CD drive and run PLAY. It copies the game to C:\\TRDEMO and starts it."
+        },
+        {
+            "source": "game/death-rally",
+            "name": "Death Rally",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Death_Rally.html",
+            "note": "The shareware edition of Remedy's top-down combat racer. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/red-alert",
+            "name": "Command & Conquer: Red Alert",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/CommandConquerRedAlert_1020",
+            "note": "The playable demo of the alternate-history real-time strategy game. Run SETUP.EXE from the CD."
+        },
+        {
+            "source": "game/carmageddon",
+            "name": "Carmageddon",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/carmdemo",
+            "note": "The demo of the notorious open-world demolition race. Run SETUP to choose a sound card. Switch to the CD drive and run PLAY. It copies the game to C:\\CARMA and starts it."
+        },
+        {
+            "source": "game/gta",
+            "name": "Grand Theft Auto",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Grand_Theft_Auto.html",
+            "note": "The timed demo of the first top-down crime game. Switch to the CD drive and run PLAY. It copies the game to C:\\GTADEMO and starts it."
+        },
+        {
+            "source": "game/blood",
+            "name": "Blood",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Blood.html",
+            "note": "The first episode of Monolith's horror shooter on the Build engine. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/shadow-warrior",
+            "name": "Shadow Warrior",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "DOS",
+                "Windows"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Shadow_Warrior.html",
+            "note": "The first episode of 3D Realms' ninja shooter on the Build engine. Switch to the CD drive and run INSTALL."
+        },
+        {
+            "source": "game/flight-sim",
+            "name": "Microsoft Flight Simulator 5.1",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                1999
+            ],
+            "exhibits": [
+                "win95"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/MicrosoftFlightSimulator5.1_1020",
+            "note": "The demo of Microsoft's long-running flight simulator. Copy the CD to a folder on C: and run FS51DEMO.EXE there."
+        },
+        {
+            "source": "game/dungeon-keeper",
+            "name": "Dungeon Keeper",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/DungeonKeeper_1020",
+            "note": "The demo of Bullfrog's game about running the dungeon. Run KEEPER\\WINSETUP\\ENGLISH\\SETUP.EXE from the CD."
+        },
+        {
+            "source": "game/bang-bang",
+            "name": "Bang! Bang!",
+            "gameYear": 1990,
+            "kind": "3½-inch floppy",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1990,
+                1995
+            ],
+            "exhibits": [
+                "win-30",
+                "win-31"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Bang!_Bang!.html",
+            "note": "A two-player artillery duel for Windows. Run BANGBANG.EXE from the floppy."
+        },
+        {
+            "source": "game/hyperoid",
+            "name": "Hyperoid",
+            "gameYear": 1991,
+            "kind": "3½-inch floppy",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1992,
+                1995
+            ],
+            "exhibits": [
+                "win-31"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Hyperoid.html",
+            "note": "A free Asteroids-style shooter for Windows. Run HYPEROID.EXE from the floppy."
+        },
+        {
+            "source": "game/kye",
+            "name": "Kye",
+            "gameYear": 1992,
+            "kind": "3½-inch floppy",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1992,
+                1995
+            ],
+            "exhibits": [
+                "win-31"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Kye.html",
+            "note": "Colin Garbutt's puzzle game of blocks, magnets, and monsters. Run KYE.EXE from the floppy."
+        },
+        {
+            "source": "game/chomp",
+            "name": "Chomp",
+            "gameYear": 1992,
+            "kind": "3½-inch floppy",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1992,
+                1995
+            ],
+            "exhibits": [
+                "win-31"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Chomp.html",
+            "note": "A Pac-Man game for Windows. Run CHOMP.EXE from the floppy."
+        },
+        {
+            "source": "game/dare-dream",
+            "name": "Dare to Dream",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                1999
+            ],
+            "exhibits": [
+                "win95"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Dare_to_Dream.html",
+            "note": "Cliff Bleszinski's first-person adventure inside a boy's dream. Copy the CD to a folder on C: and run D2D.EXE there."
+        },
+        {
+            "source": "game/slam",
+            "name": "Slam!",
+            "gameYear": 1993,
+            "kind": "3½-inch floppy",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1992,
+                1995
+            ],
+            "exhibits": [
+                "win-31"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Slam!.html",
+            "note": "An air hockey game for Windows. Run WSLAM.EXE from the floppy."
+        },
+        {
+            "source": "game/lode-runner",
+            "name": "Lode Runner: The Legend Returns",
+            "gameYear": 1994,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                1999
+            ],
+            "exhibits": [
+                "win95"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Lode_Runner%3A_The_Legend_Returns.html",
+            "note": "The playable demo of the remade treasure hunt with digging and guards. Copy the CD to a folder on C: and run LODERUN\\LODERUNN.EXE there."
+        },
+        {
+            "source": "game/gazillionaire",
+            "name": "Gazillionaire",
+            "gameYear": 1994,
+            "kind": "3½-inch floppies",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1992,
+                1999
+            ],
+            "exhibits": [
+                "win-31"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Gazillionaire.html",
+            "note": "A space trading game with a sense of humor. Its installer uses three floppies. Run SETUP.EXE from the first floppy."
+        },
+        {
+            "source": "game/3d-ultra-pinball",
+            "name": "3-D Ultra Pinball",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                1999
+            ],
+            "exhibits": [
+                "win95"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/3D_Ultra_Pinball.html",
+            "note": "The playable demo of Dynamix's outer space pinball game. Copy the CD to a folder on C: and run PINBALL.EXE there."
+        },
+        {
+            "source": "game/indy-desktop",
+            "name": "Indiana Jones and His Desktop Adventures",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                1999
+            ],
+            "exhibits": [
+                "win95"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Indiana_Jones_and_his_Desktop_Adventures.html",
+            "note": "The preview of LucasArts' small randomly built adventures. Run SETUP.EXE from the CD."
+        },
+        {
+            "source": "game/return-arcade",
+            "name": "Microsoft Return of Arcade",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Microsoft_Return_of_Arcade.html",
+            "note": "The trial edition of Microsoft's Pac-Man, Dig Dug, Galaxian, and Pole Position collection. Run ROATRIAL.EXE from the CD."
+        },
+        {
+            "source": "game/fury3",
+            "name": "Fury3",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Fury3.html",
+            "note": "The playable demo of Microsoft's 3-D shooter for Windows 95. Copy the CD to a folder on C: and run FURY3X.EXE there."
+        },
+        {
+            "source": "game/full-tilt",
+            "name": "Full Tilt! Pinball",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Full_Tilt!_Pinball.html",
+            "note": "The demo of the pinball game whose Space Cadet table came with Windows. Run SETUP.EXE from the CD."
+        },
+        {
+            "source": "game/neverhood",
+            "name": "The Neverhood",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/The_Neverhood.html",
+            "note": "The demo of the clay-animated adventure. Run NEVDEMO.EXE from the CD."
+        },
+        {
+            "source": "game/sonic-cd",
+            "name": "Sonic CD",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Sonic_CD.html",
+            "note": "The playable demo of the PC version of Sonic's time-travel adventure. Run SETUP.EXE from the CD."
+        },
+        {
+            "source": "game/diablo",
+            "name": "Diablo",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Diablo.html",
+            "note": "The shareware edition of Blizzard's action role-playing game, with two levels of the dungeon. Run DIABLOSW.EXE from the CD."
+        },
+        {
+            "source": "game/road-rash",
+            "name": "Road Rash",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Road_Rash.html",
+            "note": "The playable demo of the motorcycle racing brawler. Copy the CD to a folder on C: and run DEMORASH.EXE there."
+        },
+        {
+            "source": "game/monster-truck",
+            "name": "Monster Truck Madness",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Monster_Truck_Madness.html",
+            "note": "The trial edition of Microsoft's off-road racer. Run MTMTRIAL.EXE from the CD."
+        },
+        {
+            "source": "game/yoda-stories",
+            "name": "Star Wars: Yoda Stories",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Yoda_Stories.html",
+            "note": "The demo of LucasArts' second Desktop Adventure. Run YODADEMO.EXE from the CD."
+        },
+        {
+            "source": "game/age-empires",
+            "name": "Age of Empires",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/aoe-trial-1997",
+            "note": "The trial edition of Ensemble's historical real-time strategy game. Copy the CD to a folder on C: and run MSAOE.EXE there."
+        },
+        {
+            "source": "game/curse-monkey",
+            "name": "The Curse of Monkey Island",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/The_Curse_of_Monkey_Island.html",
+            "note": "The playable demo of the third Monkey Island adventure. Run CURSEDEM.EXE from the CD."
+        },
+        {
+            "source": "game/puzzle-collection",
+            "name": "Microsoft Entertainment Pack: The Puzzle Collection",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Microsoft_Entertainment_Pack%3A_The_Puzzle_Collection.html",
+            "note": "The trial edition of Microsoft's puzzle pack for Windows 95. Run MSPUZZLE.EXE from the CD."
+        },
+        {
+            "source": "game/fallout",
+            "name": "Fallout",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/FalloutDemo",
+            "note": "The playable demo of the post-nuclear role-playing game. Copy the CD to a folder on C: and run FALLDEMO.EXE there."
+        },
+        {
+            "source": "game/total-annihilation",
+            "name": "Total Annihilation",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/TotalAnnihilation_201405",
+            "note": "The playable demo of the real-time strategy game with 3-D units. Run TADEMO.EXE from the CD."
+        },
+        {
+            "source": "game/quake-2",
+            "name": "Quake II",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/QuakeII_1020",
+            "note": "The test release of id Software's second Quake engine, with software rendering. Copy the CD to a folder on C: and run Q2TEST.EXE there."
+        },
+        {
+            "source": "game/jedi-knight",
+            "name": "Star Wars Jedi Knight: Dark Forces II",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/StarWarsJediKnightDarkForcesII_1020",
+            "note": "The playable demo of the shooter sequel with lightsabers and the Force. Copy the CD to a folder on C: and run JEDIDEMO.EXE there."
+        },
+        {
+            "source": "game/abes-oddysee",
+            "name": "Oddworld: Abe's Oddysee",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Oddworld%3A_Abe's_Oddysee.html",
+            "note": "The playable demo of the cinematic platform game. Run ABEODD.EXE from the CD."
+        },
+        {
+            "source": "game/worms-2",
+            "name": "Worms 2",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Worms_2.html",
+            "note": "The playable demo of the redrawn artillery sequel. Run SETUP.EXE from the CD."
+        },
+        {
+            "source": "game/half-life",
+            "name": "Half-Life: Uplink",
+            "gameYear": 1999,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1999,
+                2000
+            ],
+            "exhibits": [
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/Half-lifeUplink",
+            "note": "Uplink, the standalone chapter that introduced Valve's story-led shooter. Choose software rendering. Run HLUPLINK.EXE from the CD."
+        },
+        {
+            "source": "game/rollercoaster",
+            "name": "RollerCoaster Tycoon",
+            "gameYear": 1999,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1999,
+                2000
+            ],
+            "exhibits": [
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/RollercoasterTycoonDemo",
+            "note": "The playable demo of Chris Sawyer's theme park simulation. Run RCTYCOON.EXE from the CD."
+        },
+        {
+            "source": "game/unreal-tournament",
+            "name": "Unreal Tournament",
+            "gameYear": 1999,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1999,
+                2000
+            ],
+            "exhibits": [
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/UnrealTournament",
+            "note": "The demo of Epic's arena shooter. Choose software rendering. Run UTDEMO.EXE from the CD."
+        },
+        {
+            "source": "game/railroad-tycoon-2",
+            "name": "Railroad Tycoon II",
+            "gameYear": 1998,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1999,
+                2000
+            ],
+            "exhibits": [
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SETUPEX",
+            "note": "The playable demo of PopTop's railroad business game. Run RT2DEMO.EXE from the CD."
+        },
+        {
+            "source": "game/pinball-arcade",
+            "name": "Microsoft Pinball Arcade",
+            "gameYear": 1998,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1999,
+                2000
+            ],
+            "exhibits": [
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Microsoft_Pinball_Arcade.html",
+            "note": "The trial of Microsoft's collection of historic Gottlieb tables. Run MSPINBAL.EXE from the CD."
+        },
+        {
+            "source": "game/os2-entertainment",
+            "name": "Entertainment Pack for OS/2",
+            "gameYear": 1994,
+            "kind": "3½-inch floppy",
+            "families": [
+                "OS/2"
+            ],
+            "years": [
+                1994,
+                1996
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/Entertainment_Pack_for_OS%252F2.html",
+            "note": "Eight small games for the Workplace Shell, including Othello, Pegged, and TetraVex. Run GALAXY.EXE from the floppy."
+        },
+        {
+            "source": "game/os2-bugs",
+            "name": "B.U.G.S.",
+            "gameYear": 1997,
+            "kind": "CD",
+            "families": [
+                "OS/2"
+            ],
+            "years": [
+                1994,
+                1996
+            ],
+            "requiresMedia": true,
+            "url": "https://www.classicdosgames.com/game/B.U.G.S..html",
+            "note": "The demo of a commercial action game written for OS/2. Run INSTALL.CMD from the CD."
+        },
+        {
+            "source": "paint-shop-pro/311",
+            "name": "Paint Shop Pro 3.11",
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                1999
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/psp311a",
+            "note": "The shareware image editor that many people used in place of Photoshop. Run PSP311.EXE from the CD."
+        },
+        {
+            "source": "4dos/402",
+            "name": "4DOS 4.02",
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/4DOS402P_ZIP",
+            "note": "A replacement for COMMAND.COM with history, aliases, and better batch files. Run 4DOS.COM from the floppy."
+        },
+        {
+            "source": "fractint/18",
+            "name": "Fractint 18.2",
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/msdos_FRAINT18_shareware",
+            "note": "The free fractal explorer that pushed PC graphics for a decade. Run FRACTINT.EXE from the floppy."
+        },
+        {
+            "source": "adobe-acrobat-reader/30",
+            "name": "Adobe Acrobat Reader 3.0",
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/ar-32-e-30",
+            "note": "Adobe's free reader for PDF documents. Run AR32E30.EXE from the CD."
+        },
+        {
+            "source": "winamp/27",
+            "name": "Winamp 2.7",
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1999,
+                2000
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/winamp27_full",
+            "note": "The MP3 player of the first digital music years. Run WINAMP27.EXE from the CD."
+        },
+        {
+            "source": "mirc/551",
+            "name": "mIRC 5.51",
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1999,
+                2000
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/mircv5.5132-bit",
+            "note": "The shareware Internet Relay Chat client. Run MIRC551T.EXE from the CD."
         }
     ],
     "library": [
@@ -661,6 +3078,1246 @@
             "sha256": "b4ba0f3bccaff90b45e260c65e93f7f608040c1c4e265b644beebbcb5eeb72a4",
             "wrap": "iso",
             "filename": "ZILLIONS.EXE"
+        },
+        {
+            "software": "game/styx",
+            "name": "Styx · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://dosgames.com/files/styx.zip",
+            "sha256": "9b3d895a54e89fbeaf0cb06951b3cf528e0077eea1370c7afdf792dd66f1d325",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/pango",
+            "name": "Pango · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://dosgames.com/files/pango.zip",
+            "sha256": "3a396dad760a0e5cab2b0be5fe74dff21c06b980830ef056118eab67c7774ceb",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/sleuth",
+            "name": "Sleuth · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://dosgames.com/files/sleuth.zip",
+            "sha256": "b294d2815ee285cd1f03c377af4d866a420676994abcf6348ff75e4ccb4bada8",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/flightmare",
+            "name": "Flightmare · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://dosgames.com/files/flightmare.zip",
+            "sha256": "7b59bd45715be745d0b0259f81aa5119fd4353cc38321f3d18d531011eb2af3b",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/willy-worm",
+            "name": "Willy the Worm · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://dosgames.com/files/willywrm.zip",
+            "sha256": "f3b102616afa1762fb6d9a59a319ff827e08e2c6217401c1ee72c4768b83f29d",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/telengard",
+            "name": "Telengard · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/daniellawrence/telen.zip",
+            "sha256": "6bf615544586eb81146468b528e239c02ad20487eafc31743a3a6a50a68db804",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/psion-chess",
+            "name": "Psion Chess · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/psion/psion213.zip",
+            "sha256": "f2c50e8d46f09c7434e8a26579483586ef92998a4b9ad632b05e367d3741b2d1",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/tetris",
+            "name": "Tetris · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/vadimgerasimov/Tetris3.zip",
+            "sha256": "cf2e0ec2d7b0dab52716d1a9614d6f6b91060f4ef8e29e64b363a2a63eb24644",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/beyond-titanic",
+            "name": "Beyond the Titanic · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/apogee/titanic.zip",
+            "sha256": "adc4ad81626eb9bffcf862ffef1af1a96054adb70f5eb05360edf8ae71d03de3",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/round-42",
+            "name": "Round 42 · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/pop/round-42.zip",
+            "sha256": "8ea78beee37a48739701188c737d9fcef295c20b66605bd34cba5ac566cb7447",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/dnd",
+            "name": "DND · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/ro/dnd_121.zip",
+            "sha256": "e84a91a34a735cb801b26046be4ec8a302fd803027aff1ace88007b494e12f36",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/captain-comic",
+            "name": "The Adventures of Captain Comic · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/michaeladenio/comic2.zip",
+            "sha256": "3cc27378420c81c2a6dc96fd51c22129d056eaf472b360ff340ca5139c3251f3",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/ega-trek",
+            "name": "EGA Trek · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/arcanum/egatrk31.zip",
+            "sha256": "41660d5b488983f9635ae8f043428b469024eca84a29875b1643e3ca6e2725db",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/moraffs-revenge",
+            "name": "Moraff's Revenge · 5¼-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/moraff/rev32.zip",
+            "sha256": "4521295802ef5193d103485ec32d858d3ea895553baac6e2b28bbe80eb32035d",
+            "wrap": "floppy-360k-zip"
+        },
+        {
+            "software": "game/cd-man",
+            "name": "CD-Man · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://dosgames.com/files/cdman.zip",
+            "sha256": "2d3f7caef56fc8a26ee3a8bbf3b6a0da88dca1f9bff975617bd55a7c4d69bf8e",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/simcity",
+            "name": "SimCity · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/maxis/citydemo.zip",
+            "sha256": "550f195e4e7454a52244d8b5f8e8c0c7fa550c22b215551c26ba158af542e7ae",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/prince-persia",
+            "name": "Prince of Persia · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/broderbund/pop1.zip",
+            "sha256": "2db3d9ad581da7200defae619b0d4b5074660c0af84e1992d37e080b0389a42f",
+            "member": "pop1demo.exe",
+            "archive": "zip",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "POP",
+                "command": "PRINCE.EXE"
+            }
+        },
+        {
+            "software": "game/monkey-island",
+            "name": "The Secret of Monkey Island · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/lucasarts/mi1demo.zip",
+            "sha256": "18c8ff9e00f222ff02546ccb292fe962b2604a4b77ae93174d0a243fa00ce1ee",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "MIDEMO",
+                "command": "MIDEMO.EXE"
+            }
+        },
+        {
+            "software": "game/lucasarts-sampler",
+            "name": "Lucasfilm Games Sampler: Loom, Last Crusade and Monkey Island · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/lucasarts/sampler.zip",
+            "sha256": "db319acdc8e846a213f64dea46e3444ed8c580a8e3da74dcc20eb67fd6983ecd",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/dangerous-dave",
+            "name": "Dangerous Dave and Catacomb · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/softdisk/gameedge.zip",
+            "sha256": "5521f62645ccd6184804c24bc2f1e7ef605eb563ebf776f7f4373346865338c6",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "GAMEEDGE",
+                "command": "SHELL.EXE"
+            }
+        },
+        {
+            "software": "game/kroz-2",
+            "name": "Kingdom of Kroz II · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/apogee/1kroz.zip",
+            "sha256": "9b396a1e68dd2d06c4aaeb97ad6ff0c8a99e86d806d27978fef1074f69ab9ed0",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/stunts",
+            "name": "Stunts · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/stunts_demo_disk/stunts_demo_disk.zip",
+            "sha256": "f502478813f572b0027b52d81c908ff0fadd956517b54d15ce7be560525ed613",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "STUNTS",
+                "command": "STUNTS.BAT"
+            },
+            "directory": "stunts_demo_disk/stunts_demo_disk"
+        },
+        {
+            "software": "game/wing-commander",
+            "name": "Wing Commander · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/WingCommander_1020/wingcommander.zip",
+            "sha256": "1c3d0fb0075ece71c39645c810fbf71316ba635fc70f8e735199884e27ac8207",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "WING",
+                "command": "WING.EXE"
+            },
+            "directory": "WING"
+        },
+        {
+            "software": "game/railroad-tycoon",
+            "name": "Railroad Tycoon and Silent Service II · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://archive.org/download/MultiGameDemoRailroadTycoonandSilentServiceII_1020/rrtss2.zip",
+            "sha256": "7e193b0459cec74a39644a7fc4a053a6bc1143b79fdca4de5348fd48aeab5a29",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/zzt",
+            "name": "ZZT · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/epic/1zzt32.zip",
+            "sha256": "6f5e1dd78be0987a648f73b053fd3b1e4c6e07adadefebb1cef2e218ea52a16b",
+            "wrap": "floppy-1440k-zip",
+            "exclude": [
+                "~~~~~~~.~~~",
+                "-------.---"
+            ]
+        },
+        {
+            "software": "game/scorched-earth",
+            "name": "Scorched Earth · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/wendellhicken/scorch15.zip",
+            "sha256": "74cd3c4374fe9092484e8e5f9a55ecb863bae769c4f7a8714f4aa23239820969",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/duke-nukem",
+            "name": "Duke Nukem · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/apogee/1duke.zip",
+            "sha256": "e89cb6b7758c0357f2fa90e6a221a8eb530716a6e594cdea6fb269fa4db8bf86",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/crystal-caves",
+            "name": "Crystal Caves · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/apogee/1cc10a.zip",
+            "sha256": "4cbf03e7965c4bbb7920821075e0c862667c7bbe35761bf08c395bbc0a5396b3",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/keen-4",
+            "name": "Commander Keen: Secret of the Oracle · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/id/4keen.zip",
+            "sha256": "f7c63feb8bbec817646d95aa26313df1654c01eda8f7ccc5cfd0c0bc0b5e305e",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/moraffs-world",
+            "name": "Moraff's World · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/moraff/mworld7.zip",
+            "sha256": "3cc6747b75e055a3de26262722be068d04ca2015ca9d536e669f543e47c35354",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/corncob-3d",
+            "name": "Corncob 3-D · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/pieinthesky/cc3d342.zip",
+            "sha256": "4c48d41fc1b34d4b7dc109f8ecafa60e3681336421db7a8d139107b74e370cad",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/alone-dark",
+            "name": "Alone in the Dark · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/atari/alone.zip",
+            "sha256": "487d3cca2e698bc94dfa483298e277d375f7db0055d90b9ee1020f78da0eddb1",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/out-of-this-world",
+            "name": "Out of This World · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/delphine/ootw.zip",
+            "sha256": "e690d74ab577eee9287090453a68e8dbf9d4007e7056f37cc27521aa2aed7af5",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/incredible-machine",
+            "name": "The Incredible Machine · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/jefftunnell/timdemo.exe",
+            "sha256": "5292110d40c6024704c22fc89baa2f6c6bca58131f097234387468b3e6498f3d",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "TIM",
+                "command": "TIM.EXE"
+            },
+            "exclude": [
+                "!"
+            ]
+        },
+        {
+            "software": "game/fate-atlantis",
+            "name": "Indiana Jones and the Fate of Atlantis · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/lucasarts/playfate.zip",
+            "sha256": "39c35a01b28ba54ee5c5a4b937833f4f2285bebdb90be9301e33ad3ecdc55e26",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/catacomb-abyss",
+            "name": "The Catacomb Abyss · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/softdisk/catabs13.zip",
+            "sha256": "c8232342d7d2f3a13ffa921198cc0723d11f80a7d5409aa29989a3ccb0182878",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "CATABYSS",
+                "command": "START.EXE"
+            }
+        },
+        {
+            "software": "game/cosmo",
+            "name": "Cosmo's Cosmic Adventure · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/apogee/1cosmo.zip",
+            "sha256": "45e30c651e2676b818187d466a1135701b0b26145c7ad2f40775ed2d43acec4c",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/jill-jungle",
+            "name": "Jill of the Jungle · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/epic/%24jill.zip",
+            "sha256": "651150f946444b48832745fc2e35e7fde30988aa89e2ef885b5d6a1012485cb9",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/spear-destiny",
+            "name": "Spear of Destiny · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/id/sodemo.zip",
+            "sha256": "28be8071e9eea2ebee31964699f16b2d67f267460df385248afd814a4efe2127",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/dune-2",
+            "name": "Dune II: The Building of a Dynasty · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/DuneIiTheBuildingOfADynastyDemo/dune2.zip",
+            "sha256": "1bf59f91cc91e18117897c84a509524432c97aac60a1bd5ff063e2813ef0e926",
+            "member": "dune2.exe",
+            "archive": "zip",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/star-control-2",
+            "name": "Star Control II · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/StarControlII_1020/starcon2.zip",
+            "sha256": "a431c92307844bce93b0828f9e585088654088a14d78dcf19d1b1bac3d8655a1",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "STARCON2",
+                "command": "SC2_DEMO.EXE"
+            },
+            "directory": "STARCON2"
+        },
+        {
+            "software": "game/xwing",
+            "name": "Star Wars: X-Wing · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/StarWarsX-wingDemo/xwing.ZIP",
+            "sha256": "3001e02fce5736b60c0c3916063b47625f853252b67acf0b79148ab5754a532a",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "XWING",
+                "command": "XWING.EXE"
+            }
+        },
+        {
+            "software": "game/day-tentacle",
+            "name": "Day of the Tentacle · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/day-of-the-tentacle-demo/Day%20of%20the%20Tentacle%20demo.zip",
+            "sha256": "712d84a4142b5816d6c1ffee2df3d9d75be6879e9e53327b1ae2ef62eb4625dc",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "DOTTDEMO",
+                "command": "DOTTDEMO.EXE"
+            },
+            "exclude": [
+                "DOTTDEMO.ZIP"
+            ]
+        },
+        {
+            "software": "game/lands-lore",
+            "name": "Lands of Lore: The Throne of Chaos · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/LandsofLoreTheThroneofChaos_1020/loredem1.zip",
+            "sha256": "9f8cd071afb6021ee333e2815935e81cd1f04037c52ddf5588da3a8727619495",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "LOREDEM1",
+                "command": "START.BAT"
+            },
+            "directory": "LOREDEM1"
+        },
+        {
+            "software": "game/xcom",
+            "name": "X-COM: UFO Defense · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/XCOMUFODefense_1020/UFO.ZIP",
+            "sha256": "22216e3516e4ee9e09827ee067234982d63e58c47dea7eedc800bfff0e6e1c52",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "UFO",
+                "command": "UFODEMO.BAT"
+            }
+        },
+        {
+            "software": "game/sam-max",
+            "name": "Sam & Max Hit the Road · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/lucasarts/snmdemo.zip",
+            "sha256": "7dd9917af08954cbd3eda86a0ca3b3238b30cfeeb71e41b5b0636ac6f00c6de1",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/prince-persia-2",
+            "name": "Prince of Persia 2: The Shadow and the Flame · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/broderbund/pop2.zip",
+            "sha256": "44a0f1fdfc105a63a16cbf2d08e7e98887505defcf173da4f7adb84fec06e680",
+            "member": "pop2demo.exe",
+            "archive": "zip",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "POP2",
+                "command": "PRINCE.EXE"
+            }
+        },
+        {
+            "software": "game/duke-nukem-2",
+            "name": "Duke Nukem II · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/apogee/4duke.zip",
+            "sha256": "c94479ace93a8923615ddebea96bcd18242a3a31f54cdcbc84e02ca0ab685829",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/bio-menace",
+            "name": "Bio Menace · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/apogee/1bio11.zip",
+            "sha256": "3c5e4e5774b13f2d233b9b532cd34b5708b8fcec14b27824b75d16563298b719",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/monster-bash",
+            "name": "Monster Bash · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/apogee/1bash21.zip",
+            "sha256": "172126a2c8403636390550f98ed8bfe73ce614f66f86745a1eaab85a9bef439b",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/blake-stone",
+            "name": "Blake Stone: Aliens of Gold · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/jam/1bs30.zip",
+            "sha256": "9a7e39037689cb84054bd3ddca290ab3644e327f951eb08e7ad79500e9c0dfb3",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/pinball-fantasies",
+            "name": "Pinball Fantasies · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/digitalillusions/fntasies.exe",
+            "sha256": "15447dba4734edc2ced7f35fb4ef2130a138896d9912d1ff3acc26bb85656da8",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/syndicate",
+            "name": "Syndicate · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/bullfrog/syndemo.zip",
+            "sha256": "bb52eadb7a5197891d7522a392fcd4e9de5a589160814ff8a440cce2952f9b82",
+            "member": "DEMO.ARJ",
+            "archive": "zip",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "SYNDEMO",
+                "command": "MAIN.EXE"
+            }
+        },
+        {
+            "software": "game/skyroads",
+            "name": "SkyRoads · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/bluemoon/skydemo.zip",
+            "sha256": "15944da6f8947b7b594650bce2a9f8a803513335a37c1b4097250145777b635b",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/lost-vikings",
+            "name": "The Lost Vikings · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/TheLostVikingsDemo/lostdemo.zip",
+            "sha256": "beb53e6f62fdf77c2c9bdabe3412fee385d44c4eb30fce67de260b454eec33e3",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "VIKINGS",
+                "command": "VIKINGS.EXE"
+            }
+        },
+        {
+            "software": "game/jetpack",
+            "name": "Jetpack · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/adampedersen/jetpk12.zip",
+            "sha256": "09be6d5570c9a5e195bbfdcfa0662ca9e98833adc2ad554a45a77e93baf411c7",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/raptor",
+            "name": "Raptor: Call of the Shadows · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/mountainking/1rap11.zip",
+            "sha256": "4eabcf97757a1dd1eea416d73e84eaaf364277f0dae319bf8a5a15883a0200b1",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/jazz",
+            "name": "Jazz Jackrabbit · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/epic/1jazz13.zip",
+            "sha256": "3e04fd2b756bdad2d96d46fddaef5567b18cb7abd9ed238afe357e7d17400e8a",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/one-must-fall",
+            "name": "One Must Fall: 2097 · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/diversions/omf21sw.zip",
+            "sha256": "ed4f6d957f3aab36c5b8e7ef44fd152164ad0d23514a67a2dbce6ccdc793c1c4",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "OMF",
+                "command": "OMF.EXE"
+            }
+        },
+        {
+            "software": "game/descent",
+            "name": "Descent · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/parallax/desc14sw.zip",
+            "sha256": "64741386ad88d7a60a9529383affb4d2415e11d907ea6dbab8a8a66e1c20b745",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/heretic",
+            "name": "Heretic · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/raven/htic_v12.zip",
+            "sha256": "5ffbb47e4a5750fef144c312973ee5782266b4a63474b77478103b6c1aaed39d",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/warcraft",
+            "name": "Warcraft: Orcs & Humans · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/blizzard/war1demo.zip",
+            "sha256": "928622da553473852d84959e52d4300e8e629d3541218fe1d247ec3ce8ea4c2d",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/transport-tycoon",
+            "name": "Transport Tycoon · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/chrissawyer/tntdem.zip",
+            "sha256": "9f07383ce2462fac8b2de3115a2d05f7ddb81b701dde3a7b833aa6f1ca2f62db",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "TYCOON",
+                "command": "TYCOON.EXE"
+            }
+        },
+        {
+            "software": "game/tie-fighter",
+            "name": "Star Wars: TIE Fighter · Disk 1",
+            "drive": "fda",
+            "url": "https://archive.org/download/StarWarsTIEFighter_1020/TIE_Fighter_Preview__Dodge_Neon.zip",
+            "sha256": "0afeff69f9485e4c1c2d034182f99c28b013142c2883cb1db4c9174cc6c0adf1",
+            "wrap": "floppy-1440k-zip",
+            "directory": "TIE_Fighter_Preview__Dodge_Neon/disk1"
+        },
+        {
+            "software": "game/tie-fighter",
+            "name": "Star Wars: TIE Fighter · Disk 2",
+            "drive": "fda",
+            "url": "https://archive.org/download/StarWarsTIEFighter_1020/TIE_Fighter_Preview__Dodge_Neon.zip",
+            "sha256": "0afeff69f9485e4c1c2d034182f99c28b013142c2883cb1db4c9174cc6c0adf1",
+            "wrap": "floppy-1440k-zip",
+            "directory": "TIE_Fighter_Preview__Dodge_Neon/disk2"
+        },
+        {
+            "software": "game/beneath-steel-sky",
+            "name": "Beneath a Steel Sky · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/revolution/sky-disk.zip",
+            "sha256": "fd214e8a4be0b2cb795e9f821a800dad64c6d14186acff41363530bd60ba39f7",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/mortal-kombat-2",
+            "name": "Mortal Kombat II · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/midway/mk2demo.zip",
+            "sha256": "4f058ff34809a812e0dc3c5d5708083ae5c6987b1f3a8326b23f5661f270e14d",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "MK2",
+                "command": "MKII.EXE"
+            }
+        },
+        {
+            "software": "game/aladdin",
+            "name": "Disney's Aladdin · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/virgin/aladdemo.zip",
+            "sha256": "375f3f20ef8e6148e811c3575138d67081d282a9b1853a7416b1a41cf7a07305",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/lion-king",
+            "name": "The Lion King · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/virgin/lionking.zip",
+            "sha256": "42d3717b6dbefc02b5b6f4f258288363d7f27533acaf1f842ac1e38420d22417",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/nascar",
+            "name": "NASCAR Racing · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/papyrus/nasdemo.zip",
+            "sha256": "be599d9cb881c409771be4552f2548fb4f6ccd5384fd7c8b54a7033e191fa190",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "NASDEMO",
+                "command": "NASDEMO.EXE -I"
+            }
+        },
+        {
+            "software": "game/wacky-wheels",
+            "name": "Wacky Wheels · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/beavis-soft/1wacky.zip",
+            "sha256": "3c3c35bb696194b420c5156ac9641819213f01812801f5c1683817c8bb70f4a3",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/rise-triad",
+            "name": "Rise of the Triad: The HUNT Begins · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/apogee/1rott13.zip",
+            "sha256": "eea67a85845d52fa0ee7272e3ae24b79769ed1e8bdff7b1360904078bc51ad1e",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/magic-carpet",
+            "name": "Magic Carpet · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/MAGIC_20140815/MAGIC.zip",
+            "sha256": "7d1ba6b72786b141bf42f5117e0259a33c6138422e65dbb6a08af5a23e10cae7",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "CARPET",
+                "command": "CARPET.EXE"
+            }
+        },
+        {
+            "software": "game/system-shock",
+            "name": "System Shock · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/SSHOCK/SSHOCK.zip",
+            "sha256": "965d8129ebc454347331dbb94b3e7e98361cded25f7bbf33720041a05dcbf8ca",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/dark-forces",
+            "name": "Star Wars: Dark Forces · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/dark-forces-demo_202401/dark-forces-demo.zip",
+            "sha256": "1a693afe87693fdb8ab856c1a431b06a3e7c0b1307691709383cf7c0fdeefd6d",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "DARK",
+                "command": "DF.EXE"
+            }
+        },
+        {
+            "software": "game/hexen",
+            "name": "Hexen: Beyond Heretic · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/raven/hexndemo.zip",
+            "sha256": "469ee3a254959d2fca624aec7391292fbd1ac3ebd9074b65f05cbc74de3c4572",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "HEXEN",
+                "command": "HEXEN.EXE"
+            }
+        },
+        {
+            "software": "game/warcraft-2",
+            "name": "Warcraft II: Tides of Darkness · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/blizzard/war2demo.exe",
+            "sha256": "f837a7d4ffa8e24c9d20abc5656f3f336a1ad2214dd62209e567ef91e6028131",
+            "wrap": "iso",
+            "filename": "WAR2DEMO.EXE"
+        },
+        {
+            "software": "game/need-for-speed",
+            "name": "The Need for Speed · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/electronicarts/needfspd.zip",
+            "sha256": "cffab49ce19fc02cc302e4117e39bfc7c529d9570391def7458c670067bc39b0",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "TNFS",
+                "command": "TNFS.EXE"
+            }
+        },
+        {
+            "software": "game/street-fighter-2",
+            "name": "Super Street Fighter II Turbo · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/capcom/ssf2tdem.zip",
+            "sha256": "ab0e4381ff0c8e02134164f8299c9e1d67458e6a813d64cc939800cdfe52bd8a",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/worms",
+            "name": "Worms · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/team17/wdemo.zip",
+            "sha256": "9ac5cf2e73982941e77d7debe6c35bb7c00cc4a31155316ec88de50a82538d4a",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "WORMS",
+                "command": "WORMS.BAT"
+            }
+        },
+        {
+            "software": "game/rayman",
+            "name": "Rayman · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/ubisoft/demoray.exe",
+            "sha256": "1ce17ba6ca5cff615c22c614046df2ba5d57b4f9987776cf22aae3e38f8a4163",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "RAYMAN",
+                "command": "RAYMAN.EXE"
+            }
+        },
+        {
+            "software": "game/abuse",
+            "name": "Abuse · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/crack/abuse200.zip",
+            "sha256": "ba136e83efce741190785a8883550e9f524c0025471f9a7a318b8f86dbc79e04",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/tomb-raider",
+            "name": "Tomb Raider · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/eidos/tombraid.zip",
+            "sha256": "bf75620b105ffdc3239167ba367947c3657f6451f0cf7ad41a49b5aa2b85ecdc",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "TRDEMO",
+                "command": "TOMB.EXE"
+            },
+            "directory": "trdemo"
+        },
+        {
+            "software": "game/death-rally",
+            "name": "Death Rally · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/remedy/1ral11.zip",
+            "sha256": "4a2c219e1590a4f83199ae416436a8d9fe9899500fdd8bef91b6cea6afa1c31d",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/red-alert",
+            "name": "Command & Conquer: Red Alert · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/CommandConquerRedAlert_1020/ra95demo.zip",
+            "sha256": "8c48bdb53523ea4d353a7914d9234ce4e3e6f5832eeb47b3b6b005853e8748d2",
+            "wrap": "iso-archive",
+            "directory": "ra95demo"
+        },
+        {
+            "software": "game/carmageddon",
+            "name": "Carmageddon · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/carmdemo/carmdemo.zip",
+            "sha256": "b11f81f57fcd657f00af308e61dd5e5d601069a19b82c0262362773f389576b1",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "CARMA",
+                "command": "CARMDEMO.BAT"
+            }
+        },
+        {
+            "software": "game/gta",
+            "name": "Grand Theft Auto · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/dmadesign/gta3dfx.zip",
+            "sha256": "b2b869c9270f7702bfdea95ca8af154d4df2530222bff968cf3c39b4607161f0",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "GTADEMO",
+                "command": "GTA.BAT"
+            },
+            "directory": "GTA3DFX"
+        },
+        {
+            "software": "game/blood",
+            "name": "Blood · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/monolith/blood.exe",
+            "sha256": "b0b07c03dd86b9776dc98b3df7d08d97b904bd8763ce3b34dc22a4219314a485",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/shadow-warrior",
+            "name": "Shadow Warrior · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/apogee/3dsw12.zip",
+            "sha256": "6e41b3769d0373fc160c2113469c6f8bc2932dc1a77b69c81c1bd9644a189a8f",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/flight-sim",
+            "name": "Microsoft Flight Simulator 5.1 · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/MicrosoftFlightSimulator5.1_1020/FLTSIM.zip",
+            "sha256": "ea0e78379a2200021767a83dc0e39469e3b836df26323a3c73921d0c542170fe",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/dungeon-keeper",
+            "name": "Dungeon Keeper · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/DungeonKeeper_1020/DKMAGDEM-Windows.zip",
+            "sha256": "897f552e4d01edefeed55332521df63b1fc49a22046aa517c5d1fff1cc9b780d",
+            "wrap": "iso-archive",
+            "directory": "DKMAGDEM-Windows/DKMAGDEM"
+        },
+        {
+            "software": "game/bang-bang",
+            "name": "Bang! Bang! · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/davidbluttonii/bangbang.zip",
+            "sha256": "4ab656855853ec53cbff43d865596c370e80a0155709496d765e3f5125e34abb",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/hyperoid",
+            "name": "Hyperoid · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/hutchins/hyperoid.zip",
+            "sha256": "03fa06f2f842e873da70a612a646bc465638516c988265237de7716e47979c14",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/kye",
+            "name": "Kye · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/colingarbutt/kye2.zip",
+            "sha256": "81a9c30dfedfe097bf962462a5b9874f020d379671c9424d821657629f50591f",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/chomp",
+            "name": "Chomp · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/neolithic/chompw12.zip",
+            "sha256": "cef045fc9e4b32ee6c56bdbd894acdb6283ff44a9427455db29af027e5232d5c",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/dare-dream",
+            "name": "Dare to Dream · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/epic/dare2drm.zip",
+            "sha256": "caf700db43dd1a558f8eec88d8423f13c5f03086ac6a13577976f3fef10acbdf",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/slam",
+            "name": "Slam! · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/robertepps/wslam.zip",
+            "sha256": "fd5cfd5fad13e2b17fb21cb5b7f1a083e16d44315ca5e46ac33a598842314585",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/lode-runner",
+            "name": "Lode Runner: The Legend Returns · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/presage/lodedemo.zip",
+            "sha256": "939d9252f3d5f5198424459f7fb72077afb335df8124f831847d66f18d5f8504",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/gazillionaire",
+            "name": "Gazillionaire · Disk 1",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/lavamind/zillion.zip",
+            "sha256": "5e7bef46947429f4d1ff3e80071ac965843cb8fb60f0dc95249f81394f634ad3",
+            "wrap": "floppy-1440k-zip",
+            "member": "DISK1.ZIP",
+            "archive": "zip"
+        },
+        {
+            "software": "game/gazillionaire",
+            "name": "Gazillionaire · Disk 2",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/lavamind/zillion.zip",
+            "sha256": "5e7bef46947429f4d1ff3e80071ac965843cb8fb60f0dc95249f81394f634ad3",
+            "wrap": "floppy-1440k-zip",
+            "member": "DISK2.ZIP",
+            "archive": "zip"
+        },
+        {
+            "software": "game/gazillionaire",
+            "name": "Gazillionaire · Disk 3",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/lavamind/zillion.zip",
+            "sha256": "5e7bef46947429f4d1ff3e80071ac965843cb8fb60f0dc95249f81394f634ad3",
+            "wrap": "floppy-1440k-zip",
+            "member": "DISK3.ZIP",
+            "archive": "zip"
+        },
+        {
+            "software": "game/3d-ultra-pinball",
+            "name": "3-D Ultra Pinball · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/sierra/pbdemo.exe",
+            "sha256": "2c2a34fcc5392a633e78cdcc601d104b14ba72f6381ffe1ee494ea4a07a1e404",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/indy-desktop",
+            "name": "Indiana Jones and His Desktop Adventures · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/lucasarts/indyprev.zip",
+            "sha256": "1cb108907df2eddb6c4c1c205f007ebc79631cf8d37fce4764d5e909cea12eee",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/return-arcade",
+            "name": "Microsoft Return of Arcade · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/microsoft/roatrial.exe",
+            "sha256": "95479debea448c732b6ee1deb8ae1583d9f1ad51ad61da0e9cd028125cc8cedc",
+            "wrap": "iso",
+            "filename": "ROATRIAL.EXE"
+        },
+        {
+            "software": "game/fury3",
+            "name": "Fury3 · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/terminalreality/fury3x.zip",
+            "sha256": "79dffbf35711281a6ec006a7dcafff472825e2dbdee35de25b1f83871e21f28a",
+            "wrap": "iso-archive",
+            "directory": "FURY3X"
+        },
+        {
+            "software": "game/full-tilt",
+            "name": "Full Tilt! Pinball · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/cinematronics/tilt95.zip",
+            "sha256": "9fd1a4c00ba21b05b48d3249b8ae35a5a8a1bc9bce7241625ad9108f3127131d",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/neverhood",
+            "name": "The Neverhood · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/neverhood/nevdemo_lite.exe",
+            "sha256": "74efb6e7c8cb5b7a4e87d1902792ded7103ec3c97ac166a8afc2a3546cf7493b",
+            "wrap": "iso",
+            "filename": "NEVDEMO.EXE"
+        },
+        {
+            "software": "game/sonic-cd",
+            "name": "Sonic CD · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/sega/sonic_cd.exe",
+            "sha256": "84485abba08dbb567d459d3b45cb6bc16c69f34c98a292ab4c8767e51074a097",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/diablo",
+            "name": "Diablo · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/blizzard/diablosw.exe",
+            "sha256": "d2bbdc06850303a936b0184c8cf47a3df61b107fdc600720a4322ea9f862d3b6",
+            "wrap": "iso",
+            "filename": "DIABLOSW.EXE"
+        },
+        {
+            "software": "game/road-rash",
+            "name": "Road Rash · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/papyrus/rashdemo.zip",
+            "sha256": "1061949c001525eadc8ad16a8edec467b62e2423cb427e21871c83b6140a5751",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/monster-truck",
+            "name": "Monster Truck Madness · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/terminalreality/mtmtrial.exe",
+            "sha256": "fa7cf83157412e7cb5dc9a7d8afa3cab49962dc253b485af54a579adf6724b38",
+            "wrap": "iso",
+            "filename": "MTMTRIAL.EXE"
+        },
+        {
+            "software": "game/yoda-stories",
+            "name": "Star Wars: Yoda Stories · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/lucasarts/yodademo.exe",
+            "sha256": "4e29f4d1009ea2f2cca1c003b40539a4f79adea67fa4fc6829bdd89dff91f3c6",
+            "wrap": "iso",
+            "filename": "YODADEMO.EXE"
+        },
+        {
+            "software": "game/age-empires",
+            "name": "Age of Empires · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/aoe-trial-1997/MSAoE.exe",
+            "sha256": "60e01bd94cc88af64fd2ca40a75f3df783b8ea7725971ddd02c60f4d11e96973",
+            "wrap": "iso",
+            "filename": "MSAOE.EXE"
+        },
+        {
+            "software": "game/curse-monkey",
+            "name": "The Curse of Monkey Island · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/lucasarts/cursedemo.exe",
+            "sha256": "ccce107adf242247f5404ef38cfd75ebe8346dfad28efaf18514b9f778edf71b",
+            "wrap": "iso",
+            "filename": "CURSEDEM.EXE"
+        },
+        {
+            "software": "game/puzzle-collection",
+            "name": "Microsoft Entertainment Pack: The Puzzle Collection · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/mir-dialogue/MSpuzzle.exe",
+            "sha256": "ac8c50d60f2e38211dc76fb2465c9f83dfcb5004623d22d86b4e74159be2a2d6",
+            "wrap": "iso",
+            "filename": "MSPUZZLE.EXE"
+        },
+        {
+            "software": "game/fallout",
+            "name": "Fallout · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/FalloutDemo/falldemo.zip",
+            "sha256": "5e3a6af80c8e68b93ecf161bf5670b6a8aa3ca69ee5534b9ef97fbd9c403bc74",
+            "wrap": "iso-archive",
+            "directory": "falldemo"
+        },
+        {
+            "software": "game/total-annihilation",
+            "name": "Total Annihilation · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/TotalAnnihilation_201405/Total%20Annihilation.exe",
+            "sha256": "5e41cf05226c274b4ac9e4398f74f6b321506bd7a4317ee1744ff7aceba34c49",
+            "wrap": "iso",
+            "filename": "TADEMO.EXE"
+        },
+        {
+            "software": "game/quake-2",
+            "name": "Quake II · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/QuakeII_1020/q2_test.zip",
+            "sha256": "10389b60c831c6961d472500388b051eb06452c7fe35958da8cd1c214134baac",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/jedi-knight",
+            "name": "Star Wars Jedi Knight: Dark Forces II · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/StarWarsJediKnightDarkForcesII_1020/jedidemo.zip",
+            "sha256": "b92dd1dd34790a9152e706bef8976d051d1ff4f61fd401b1bd197b6abf80ee01",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/abes-oddysee",
+            "name": "Oddworld: Abe's Oddysee · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/oddworld/abeodd.exe",
+            "sha256": "8315ae2a66da0736d269e2ef2c8990fab3e83ed0984a45c30c62c87b31525e04",
+            "wrap": "iso",
+            "filename": "ABEODD.EXE"
+        },
+        {
+            "software": "game/worms-2",
+            "name": "Worms 2 · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/team17/Worms2Demo23Feb98i.zip",
+            "sha256": "801a5efe2353430167c8cd60c6a9734bd45669b483cd58c44f9bae8af738d4e9",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/half-life",
+            "name": "Half-Life: Uplink · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/Half-lifeUplink/hluplink.exe",
+            "sha256": "9f236e9785980c127d46870a828ba4dac756308767ebd498b85bd7edff3305a8",
+            "wrap": "iso",
+            "filename": "HLUPLINK.EXE"
+        },
+        {
+            "software": "game/rollercoaster",
+            "name": "RollerCoaster Tycoon · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/RollercoasterTycoonDemo/RCTYCOON.EXE",
+            "sha256": "057066729e835c1840a051daf12295f25e05ed8a5bdd64cf79e46373ce42357a",
+            "wrap": "iso",
+            "filename": "RCTYCOON.EXE"
+        },
+        {
+            "software": "game/unreal-tournament",
+            "name": "Unreal Tournament · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/UnrealTournament/UTDemo338.exe",
+            "sha256": "b8c1d89f487df09a9dd5f88a7a49f77d3e0480d64c2c19fbc470d6ecb5c6ca06",
+            "wrap": "iso",
+            "filename": "UTDEMO.EXE"
+        },
+        {
+            "software": "game/railroad-tycoon-2",
+            "name": "Railroad Tycoon II · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/SETUPEX/SETUPEX.EXE",
+            "sha256": "dcb4457553b781643a17293024740c275fc8006c8abdfd774d697cd5d3b3f0b5",
+            "wrap": "iso",
+            "filename": "RT2DEMO.EXE"
+        },
+        {
+            "software": "game/pinball-arcade",
+            "name": "Microsoft Pinball Arcade · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/microsoft/Mspinball.exe",
+            "sha256": "7e40d940da5cf01a9e8ac75357c59ad003bed4f64cf127b06436fe2128729a12",
+            "wrap": "iso",
+            "filename": "MSPINBAL.EXE"
+        },
+        {
+            "software": "game/os2-entertainment",
+            "name": "Entertainment Pack for OS/2 · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://www.classicdosgames.com/files/games/peterwansch/entrtan5.zip",
+            "sha256": "f32bcc38c1e206adb066427690cf65163034aff50507fbbefce17a42c41d0371",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/os2-bugs",
+            "name": "B.U.G.S. · CD",
+            "drive": "cdrom",
+            "url": "https://www.classicdosgames.com/files/games/cramon/bugsdemo%281.01%29.zip",
+            "sha256": "37fb3c1a96d89f3984b4c3a3ae61c815bc0a00ff683f8a3707188044d82cb32a",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "paint-shop-pro/311",
+            "name": "Paint Shop Pro 3.11 · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/psp311a/psp311a.zip",
+            "sha256": "e86c4adc1edf6b791b7117783258b0c9f79ac27abf3f895ab3bb8fd4af0ffb4c",
+            "wrap": "iso",
+            "filename": "PSP311.EXE"
+        },
+        {
+            "software": "4dos/402",
+            "name": "4DOS 4.02 · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://archive.org/download/4DOS402P_ZIP/4DOS402P.ZIP",
+            "sha256": "c7db4c3a39f33b01e507ef773a17fd38d7318bc6a2864810b0b66958c3259f0c",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "fractint/18",
+            "name": "Fractint 18.2 · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://archive.org/download/msdos_FRAINT18_shareware/FRAINT18.zip",
+            "sha256": "8ba4902731a1bafb236913e07ab26d6bcaa82811a0dc207f657339227366a92b",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "adobe-acrobat-reader/30",
+            "name": "Adobe Acrobat Reader 3.0 · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/ar-32-e-30/AR32E30.EXE",
+            "sha256": "47aa72d2dd4a746bc63fc5171d8f475c7691f317f8b1e5007832fa7100c10923",
+            "wrap": "iso",
+            "filename": "AR32E30.EXE"
+        },
+        {
+            "software": "winamp/27",
+            "name": "Winamp 2.7 · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/winamp27_full/winamp27_full.exe",
+            "sha256": "55a3db62b3e1b0753888accfadbda0179815b1c06408c0190fce6e5be2bfb3d2",
+            "wrap": "iso",
+            "filename": "WINAMP27.EXE"
+        },
+        {
+            "software": "mirc/551",
+            "name": "mIRC 5.51 · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/mircv5.5132-bit/mirc551t.exe",
+            "sha256": "76f2a5a84970f2bc867e33f4d45fd9caff461842b18d40baaacb748f8df8c861",
+            "wrap": "iso",
+            "filename": "MIRC551T.EXE"
         }
     ]
 }

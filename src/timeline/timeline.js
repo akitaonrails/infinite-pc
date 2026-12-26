@@ -84,7 +84,7 @@ export async function attachTimeline(root, catalog, { start, details }) {
     function describe(index) {
         const exhibit = exhibits[index];
         name.textContent = exhibit.name;
-        hint.textContent = desk?.onShelf() ? `${exhibit.machine}. Click to take a closer look.` : `${exhibit.machine}.`;
+        hint.textContent = desk?.onShelf() ? `${exhibit.look.computer}. Click to take a closer look.` : `${exhibit.look.computer}.`;
         link.href = exhibit.href;
         link.textContent = exhibit.available ? 'Click the PC to use it.' : 'Not available on this site. Read about it.';
         card.innerHTML = details(exhibit);

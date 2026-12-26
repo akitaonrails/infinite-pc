@@ -8,9 +8,13 @@ import { mediaUrl } from './media-url.js';
 import { periods } from './periods.js';
 import { lastExhibit, rememberExhibit } from './last-exhibit.js';
 import { drawerIcon } from './icons.js';
-import { driveArt, mediaBin, mediaBinMarkup, mediaBins, mediaFace, mediaFormat } from './media-drawer.js';
+import { driveArt, mediaFace, mediaFormat } from './media-drawer.js';
+import { attachMediaFilter, mediaFilterMarkup, mediaKinds } from './media-filter.js';
+import { attachCarousel, carouselMarkup } from './carousel.js';
+import { boxColor, coverUrl, loadCovers } from './box-art.js';
 import './style.css';
 import './media-drawer.css';
+import './shelf.css';
 
 const app = document.querySelector('#app');
 const hostname = 'https://winworldpc.com/product/';
@@ -34,7 +38,7 @@ async function loadMedia() {
 
 const previewIndex = ['/', '/catalog'].includes(location.pathname.replace(/\/$/, '') || '/') ? fetch('/runtime/previews/index.json')
     .then(response => response.ok ? response.json() : []).catch(() => []) : [];
-const media = await loadMedia();
+const [media, covers] = await Promise.all([loadMedia(), loadCovers()]);
 const workbench = media.workbench || {};
 const configuredTitles = [...new Map([...software, ...(media.libraryTitles || [])]
     .map(title => [title.source, title])).values()];
@@ -217,18 +221,29 @@ function softwareLabel(item) {
     return item.gameYear ? `${item.gameYear} / Game / ${item.kind}` : item.kind;
 }
 
-function softwareCard(item, disks, available, entries, defaultFloppy, index) {
+const releaseYear = item => item.gameYear ?? item.years[0];
+
+function boxFace(item, format) {
+    const cover = coverUrl(covers, item.source);
+    const front = cover
+        ? `<img src="${escape(cover)}" alt="" loading="lazy" decoding="async">`
+        : `<span class="box-title" aria-hidden="true">${escape(item.name)}</span>`;
+    return `<span class="box-face ${cover ? 'has-cover' : 'is-generic'}" data-format="${format}" style="--box: ${boxColor(item.source)}">
+        ${front}${mediaFace(format)}
+        <span class="media-indicator" data-media-indicator hidden></span>
+    </span>
+    <span class="media-label">${escape(item.name)}</span>`;
+}
+
+function softwareCard(item, index, { disks, available, entries, defaultFloppy }) {
     const floppies = disks.some(media => media.drive === 'fda' || media.drive === 'fdb');
     const preferred = disks[item.preferredDisk] || disks[0];
     const format = preferred ? mediaFormat(preferred) : 'pending';
     const url = archiveSource(item);
     return `<details class="software-card media-card" name="software-media" data-media-disk="${index}">
-        <summary class="media-tab">
-            ${mediaFace(format)}
-            <span class="media-label">${escape(item.name)}</span>
-            <span class="media-indicator" data-media-indicator hidden></span>
-        </summary>
+        <summary class="media-tab">${boxFace(item, format)}</summary>
         <div class="media-controls">
+            <span class="card-year">${escape(softwareLabel(item))}</span>
             <p>${escape(item.note)}</p>
             ${disks.length ? `<div class="software-mount">
                 <label>Disk <select data-software-image data-runtime disabled>
@@ -246,15 +261,38 @@ function softwareCard(item, disks, available, entries, defaultFloppy, index) {
     </details>`;
 }
 
-function softwareBins(suggested, entries, drives, defaultFloppy) {
-    const bins = new Map(mediaBins.map(([format]) => [format, []]));
-    suggested.forEach((item, index) => {
+// The titles an exhibit can use, oldest first, with the disks its drives accept.
+function softwareShelf(suggested, entries, drives) {
+    return suggested.map(item => {
         const available = library.filter(media => media.software === item.source);
         const disks = compatibleLibraryMedia(available, drives).filter(media => entries.includes(media));
-        bins.get(mediaBin(disks)).push(softwareCard(item, disks, available, entries, defaultFloppy, index));
-    });
-    return mediaBins.map(([format, label]) => bins.get(format).length
-        ? mediaBinMarkup(format, label, bins.get(format).join('')) : '').join('');
+        return { item, available, disks, kinds: mediaKinds(disks, item.kind), search: softwareSearchText(item) };
+    }).sort((a, b) => releaseYear(a.item) - releaseYear(b.item) || a.item.name.localeCompare(b.item.name));
+}
+
+function attachSoftwareShelf(drawer, shelf) {
+    const search = drawer.querySelector('input[type=search]');
+    const games = drawer.querySelector('[data-games-only]');
+    const cards = [...drawer.querySelectorAll('[data-media-disk]')];
+    const empty = drawer.querySelector('[data-software-empty]');
+    const carousel = attachCarousel(drawer.querySelector('[data-carousel]'), drawer);
+    const formats = attachMediaFilter(drawer.querySelector('.media-filter'), filter);
+    function filter() {
+        const words = search.value.toLowerCase().trim().split(/\s+/);
+        const found = shelf.map(({ item, search: text }) =>
+            (!games?.checked || Boolean(item.gameYear)) && words.every(word => text.includes(word)));
+        formats.count(shelf.filter((title, index) => found[index]).map(title => title.kinds));
+        for (const card of cards) {
+            const index = Number(card.dataset.mediaDisk);
+            card.hidden = !found[index] || !formats.accepts(shelf[index].kinds);
+            if (card.hidden) card.open = false;
+        }
+        empty.textContent = cards.some(card => !card.hidden) ? '' : 'No software matches your search.';
+        carousel.reset();
+    }
+    search.addEventListener('input', filter);
+    games?.addEventListener('input', filter);
+    filter();
 }
 
 function driveFace(drive, label, initial) {
@@ -663,19 +701,24 @@ async function player(exhibit) {
         : '<p>Use automatic addressing in guests with an Ethernet driver and DHCP client installed. Older guests may need the adapter driver and TCP/IP added first.</p>'}
         ${exhibit.id === 'win95' ? '<p>In Windows 95, open <strong>Start → Run</strong>, enter <code>winipcfg</code>, and select the Ethernet adapter. An address in <code>192.168.77.x</code> means it is connected to the browser LAN.</p>' : ''}
         <p>For manual setup, choose a unique address from <code>192.168.77.10</code> to <code>192.168.77.99</code> with subnet mask <code>255.255.255.0</code>. Leave the gateway and DNS blank.</p>`, { id: 'network' }) : '';
+    const shelf = softwareShelf(suggested, entries, canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || []);
+    const defaultFloppy = exhibit.family === 'DOS' && !exhibit.disk ? 'fdb' : 'fda';
     const programs = suggested.length ? drawer('Software library',
-        `<label class="drawer-search"><span class="sr-only">Search software</span>
-            <input type="search" placeholder="Search software…" autocomplete="off" aria-controls="drawer-software-results">
-        </label>
-        ${suggested.some(item => item.gameYear) ? '<label><input type="checkbox" data-games-only> Games only</label>' : ''}
+        `<div class="shelf-tools">
+            <label class="drawer-search"><span class="sr-only">Search software</span>
+                <input type="search" placeholder="Search software…" autocomplete="off" aria-controls="drawer-software-results">
+            </label>
+            ${mediaFilterMarkup()}
+            ${suggested.some(item => item.gameYear) ? '<label><input type="checkbox" data-games-only> Games only</label>' : ''}
+        </div>
+        ${carouselMarkup(shelf.map((title, index) => softwareCard(title.item, index, { ...title, entries, defaultFloppy })).join(''),
+            { id: 'drawer-software-results', label: 'Software' })}
+        <p aria-live="polite" data-software-empty></p>
         ${exhibit.family === 'DOS' && !exhibit.disk ? '<p>Mount program disks in <strong>B:</strong> and type <code>B:</code> at the DOS prompt. Keep the DOS disk in A:.</p>'
             : '<p>Mount the first disk and run the installer inside the guest. When asked for another disk, use <strong>Mount next disk</strong> or choose the requested disk by name.</p>'}
         ${exhibit.id === 'pcdos-100' ? '<p>For Lotus 1-2-3 and its 320 KB disks, open <a href="/1983/pcdos-200#software">IBM PC DOS 2.00</a>.</p>' : ''}
         ${canBoot || alternate.installed ? '<p>Keep your installation by saving the personal disk under <strong>Personal storage</strong>.</p>' : ''}
-        <div class="media-rack" id="drawer-software-results">${softwareBins(suggested, entries,
-            canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || [],
-            exhibit.family === 'DOS' && !exhibit.disk ? 'fdb' : 'fda')}</div>
-        <p aria-live="polite" data-software-empty></p>`,
+        `,
         { id: 'software', open: location.hash === '#software' }) : '';
     const showMonitor = canBoot || alternate.url;
     const myFloppies = showMonitor ? drawer('My Floppies', floppyDrawer(exhibit), { id: 'my-floppies' }) : '';
@@ -691,29 +734,7 @@ async function player(exhibit) {
     attachDrawerDock(root);
     attachPowerSwitch(root);
     const softwareDrawer = root.querySelector('#software');
-    if (softwareDrawer) {
-        const search = softwareDrawer.querySelector('input[type=search]');
-        const games = softwareDrawer.querySelector('[data-games-only]');
-        const cards = [...softwareDrawer.querySelectorAll('[data-media-disk]')];
-        const bins = [...softwareDrawer.querySelectorAll('[data-media-bin]')];
-        const labels = suggested.map(softwareSearchText);
-        const empty = softwareDrawer.querySelector('[data-software-empty]');
-        function filter() {
-            const words = search.value.toLowerCase().trim().split(/\s+/);
-            let matches = 0;
-            for (const card of cards) {
-                const index = Number(card.dataset.mediaDisk);
-                card.hidden = (games?.checked && !suggested[index].gameYear)
-                    || !words.every(word => labels[index].includes(word));
-                if (card.hidden) card.open = false;
-                else matches++;
-            }
-            for (const bin of bins) bin.hidden = !bin.querySelector('[data-media-disk]:not([hidden])');
-            empty.textContent = matches ? '' : 'No software matches your search.';
-        }
-        search.addEventListener('input', filter);
-        games?.addEventListener('input', filter);
-    }
+    if (softwareDrawer) attachSoftwareShelf(softwareDrawer, shelf);
     document.title = `${exhibit.name} — Infinite PC`;
     function showSoftware() {
         if (location.hash !== '#software' || !softwareDrawer) return;
@@ -742,23 +763,20 @@ async function player(exhibit) {
 function libraryCard(item) {
     const images = library.filter(entry => entry.software === item.source && libraryLink(entry));
     const exhibits = catalog.filter(exhibit => softwareFor(exhibit, [item], exhibitNetwork(exhibit)).length && state(exhibit)[1] === 'ready');
-    const stripe = item.gameYear ? 'is-game' : item.kind === 'CD' ? 'on-cd' : '';
-    return `<article class="software-card ${stripe}">
-        <div>
+    const format = images.length ? mediaFormat(images[item.preferredDisk] || images[0]) : 'pending';
+    return `<details class="software-card media-card" name="software-media">
+        <summary class="media-tab">${boxFace(item, format)}</summary>
+        <div class="media-controls">
             <span class="card-year">${escape(softwareLabel(item))} / ${escape(item.families.join(', '))}</span>
-            <h3>${escape(item.name)}</h3>
             <p>${escape(item.note)}</p>
-        </div>
-        <div>
-            <span class="status ${images.length ? 'ready' : 'byo'}">${images.length
-                ? `${images.length} local ${images.length === 1 ? 'image' : 'images'}` : 'Media pending'}</span>
-            ${images.length ? `<details><summary>Disk images</summary><ul>${images.map(entry => `<li>
-                <a href="${escape(libraryLink(entry))}" download>${escape(entry.name)}</a></li>`).join('')}</ul></details>` : ''}
             ${images.length && exhibits.length ? `<div class="library-exhibits">${exhibits.slice(0, 3).map(exhibit =>
                 `<a class="button small" href="${exhibitPath(exhibit)}#software">${escape(exhibit.name)} →</a>`).join('')}</div>` : ''}
+            ${images.length ? `<div class="disk-images"><strong>${images.length} disk ${images.length === 1 ? 'image' : 'images'}</strong><ul>${images.map(entry => `<li>
+                <a href="${escape(libraryLink(entry))}" download>${escape(entry.name)}</a></li>`).join('')}</ul></div>`
+                : '<span class="status byo">Media pending</span>'}
             <a href="${escape(archiveSource(item))}" target="_blank" rel="noreferrer">Release information ↗</a>
         </div>
-    </article>`;
+    </details>`;
 }
 
 function softwarePage() {
@@ -768,6 +786,7 @@ function softwarePage() {
         <section aria-label="Browse software">
             <div class="toolbar library-toolbar">
                 <label class="search"><span class="sr-only">Search software</span><input type="search" placeholder="Search software…"></label>
+                ${mediaFilterMarkup()}
                 <label>Operating system <select id="software-family"><option value="">All systems</option>${families.map(name =>
                     `<option>${escape(name)}</option>`).join('')}</select></label>
                 <label>Collection <select id="software-collection">
@@ -778,7 +797,9 @@ function softwarePage() {
                 <label><input type="checkbox"> Local media only</label>
                 <span id="software-count" aria-live="polite"></span>
             </div>
-            <div class="grid" id="software-results"></div>
+            ${carouselMarkup('', { id: 'software-results', label: 'Software' })}
+            <p class="notice" id="software-empty" hidden>No software matches your filters.</p>
+            <p class="shelf-hint">Scroll the wheel over the shelf, or use the arrow keys, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd>, and <kbd>End</kbd>.</p>
         </section>`, 'Software');
     const toolbar = document.querySelector('.library-toolbar');
     const results = document.querySelector('#software-results');
@@ -787,19 +808,27 @@ function softwarePage() {
     const family = toolbar.querySelector('#software-family');
     const collection = toolbar.querySelector('#software-collection');
     const local = toolbar.querySelector('input[type=checkbox]');
-    const staged = new Set(library.map(entry => entry.software));
+    const empty = document.querySelector('#software-empty');
+    const staged = Map.groupBy(library, entry => entry.software);
+    const shelf = titles.map(item => ({ item, kinds: mediaKinds(staged.get(item.source) || [], item.kind) }))
+        .sort((a, b) => releaseYear(a.item) - releaseYear(b.item) || a.item.name.localeCompare(b.item.name));
+    const carousel = attachCarousel(document.querySelector('[data-carousel]'), window);
+    const formats = attachMediaFilter(toolbar.querySelector('.media-filter'), filter);
     function filter() {
         const query = search.value.trim().toLowerCase();
         const gameStart = Number(collection.value);
         const gameEnd = { 1980: 1989, 1990: 1994, 1995: 1999, 2000: Infinity }[gameStart];
-        const matches = titles.filter(item => (!local.checked || staged.has(item.source))
+        const found = shelf.filter(({ item }) => (!local.checked || staged.has(item.source))
             && (!family.value || item.families.includes(family.value))
             && (!collection.value || (item.gameYear
                 && (!gameStart || (item.gameYear >= gameStart && item.gameYear <= gameEnd))))
             && softwareSearchText(item).includes(query));
+        formats.count(found.map(title => title.kinds));
+        const matches = found.filter(title => formats.accepts(title.kinds));
         count.textContent = `${matches.length} ${matches.length === 1 ? 'title' : 'titles'}`;
-        results.innerHTML = matches.length ? matches.map(libraryCard).join('')
-            : '<p class="notice">No software matches your filters.</p>';
+        results.innerHTML = matches.map(({ item }) => libraryCard(item)).join('');
+        empty.hidden = matches.length > 0;
+        carousel.reset();
     }
     toolbar.addEventListener('input', filter);
     filter();

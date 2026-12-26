@@ -23,6 +23,8 @@ Use [the example manifest](../deploy/examples/private-media.json) as a template.
 - Use `wrap: "iso-fat"` to copy the files from a FAT floppy image onto a CD. This requires mtools and xorriso.
 - Use `wrap: "floppy-360k"` and an 8.3 `filename` to stage a small DOS utility on a FAT12 floppy. This requires dosfstools and mtools.
 - Use `wrap: "floppy-1440k-zip"` for a flat ZIP with DOS 8.3 names. Use `exclude` to omit redundant files and `replaceText` to set a plain-text configuration file’s guest paths. The Print Shop entry shows both options.
+- Use `wrap: "iso-archive"` to unpack a ZIP or self-extracting archive onto a CD. This requires 7-Zip and xorriso. `directory` starts from a folder inside the archive, `exclude` leaves files out, and `joliet: true` keeps long filenames for Windows.
+- Add `play` with a `directory` and `command` to put a `PLAY.BAT` on that CD. It copies a DOS game to `C:` once and starts it there, for games that write to their own folder.
 - Set `format` to a `qemu-img` input format such as `vpc` for VHD or `qcow2` to convert a non-raw hard disk during import.
 
 ```sh
@@ -82,11 +84,23 @@ python3 scripts/media.py --media "$root/web/private/media" \
   --cache "$root/web/downloads" --update-index --manifest deploy/game-media.json
 ```
 
-Install dosfstools, mtools, Info-ZIP `unzip`, and xorriso before provisioning. The manifest packs early DOS programs onto 360 KB FAT12 floppies and larger games onto ISO 9660 CDs. Source downloads are cached separately, and the provisioner publishes the index after staging every disk.
+Install dosfstools, mtools, Info-ZIP `unzip`, 7-Zip, and xorriso before provisioning. The manifest packs early DOS programs onto 360 KB FAT12 floppies and larger games onto ISO 9660 CDs. Source downloads are cached separately, and the provisioner publishes the index after staging every disk.
 
-Open **Software library** and use **Collection** to browse games by era. On a running exhibit, open its **Software library** drawer, enable **Games only**, and mount the game's disk. The year on a card describes the game edition. The operating-system filter describes the guest that can use the media. Copy DOS games that write files to your personal `C:` drive before running them. From the MS-DOS 6.22 exhibit, the virtual CD is normally `E:`.
+Open **Software library** and use **Collection** to browse games by era. Filter the shelf by **Floppy** or **CD-ROM**. Move along it with the mouse wheel, the arrow keys, Page Up, Page Down, Home, or End. On a running exhibit, open its **Software library** drawer, enable **Games only**, and mount the game's disk. The year on a card describes the game edition. The operating-system filter describes the guest that can use the media. Copy DOS games that write files to your personal `C:` drive before running them. From the MS-DOS 6.22 exhibit, the virtual CD is normally `E:`.
+
+The installed Windows 3.1 disk has no CD driver, so list its games on floppies. The Windows 98 disk runs in high color and plays DirectDraw games. To list a game on selected PCs only, use `exhibits`.
 
 The collection uses preserved downloads from [RGB Classic Games](https://www.classicdosgames.com/), [DOS Games](https://dosgames.com/), and the Internet Archive’s [Age of Kings](https://archive.org/details/ao-e-2demo) and [The Conquerors](https://archive.org/details/AgeOfEmpiresIiTheConquerorsDemo) items.
+
+## Add box art
+
+Software cards show a cover when the runtime has one, and a drawn box with a floppy or CD when it does not. `scripts/fetch-box-art.py` downloads covers from the [libretro thumbnails](https://github.com/libretro-thumbnails/DOS) by title. [deploy/box-art.json](../deploy/box-art.json) maps the remaining titles to another name in that collection or to an image URL. Use `null` to keep the drawn box. The script needs Pillow.
+
+```sh
+python3 scripts/fetch-box-art.py "$root/web/private/runtime/boxart"
+```
+
+The site reads `runtime/boxart/covers-v1.json`, which maps each software `source` to its image. Covers belong to their publishers. Keep them with the private runtime and out of Git. Published files are immutable, so pass a new name with `--index` and update `src/box-art.js` when covers change after a release.
 
 ## Add catalog screenshots
 
@@ -450,6 +464,12 @@ Boot each disk and run `TYPE C:\NET\MTCP.CFG`. Open a second guest and ping its 
 ### Windows Me
 
 Boot a copy of the prepared Windows Me disk using `winme-pci.json`. The matching inbox adapter is **Realtek RTL8029(AS) PCI Ethernet Adapter**. Let Plug and Play finish and restart when prompted. If asked for installation files, use the original Windows Me `WIN9X` media. Run `WINIPCFG` to check the Realtek adapter and confirm it obtained a browser LAN address. Shut down from the Start menu, export the disk, and verify that it starts without a hardware wizard. The previous disk uses `winme.json` with the original ISA configuration.
+
+### Windows 98 SE display driver
+
+The default Windows 98 disk uses the QEMU driver from [VMDisp9x 1.2025.0.119](https://github.com/JHRobotics/vmdisp9x/releases/tag/v1.2025.0.119) (MIT) at 800×600 in 16-bit color. To add it to another disk, copy `qemumini.drv`, `qemumini.vxd`, `vmdisp9x.dll`, `vmdisp9x.inf`, `vmhal9x.dll`, `vmhal486.dll`, and `license.txt` to `C:\VMDISP9X`. In the guest, open **Display Properties → Settings → Advanced → Adapter → Change** and choose **Have Disk**. Restart, set the resolution, and shut down from the Start menu before archiving the disk.
+
+Windows stops responding if you shut it down after a DOS program has run in full screen. Use **Infinite PC → Home** to suspend the session, or power off and let ScanDisk run at the next start. Windowed DOS programs shut down normally. Tests of the same release's VESA driver left parts of the desktop unpainted after a DOS window closed.
 
 ### Windows 95 OSR2
 

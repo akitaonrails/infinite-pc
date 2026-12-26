@@ -173,7 +173,7 @@ try {
     await library.locator(':scope > summary').click();
     const search = library.getByRole('searchbox');
     await search.fill('no-such-release');
-    assert.equal(await library.locator('[data-media-bin]:visible').count(), 0);
+    assert.equal(await library.locator('.media-card:visible').count(), 0);
     assert.equal(await library.locator('[data-software-empty]').textContent(), 'No software matches your search.');
     await search.clear();
     const games = library.getByRole('checkbox', { name: 'Games only' });

@@ -1,0 +1,155 @@
+.shelf-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
+
+.media-filter { display: inline-flex; gap: 3px; padding: 3px; border-radius: 6px; background: #54301e; }
+.media-filter button {
+    min-height: 34px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--cream);
+    font-size: .86rem;
+    font-weight: 600;
+}
+.media-filter button:hover { background: rgb(255 240 215 / .16); }
+.media-filter button[aria-pressed="true"] { background: var(--cream); color: var(--dark-ink); }
+.media-filter span { margin-left: 3px; font-weight: 400; opacity: .75; }
+
+.shelf { --card: 172px; position: relative; margin-bottom: 14px; }
+.shell .shelf { --card: 210px; }
+
+.shelf-track {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    padding: 16px 18px 20px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 48px;
+    scrollbar-width: thin;
+    scrollbar-color: #a9683c #3a1f13;
+    border-radius: 6px;
+    background: linear-gradient(#54301e, #3f2214);
+    box-shadow: inset 0 6px 10px #2a140b, inset 0 -8px #a9683c, inset 0 -9px #c98a5a;
+}
+.shelf-track:empty { display: none; }
+
+.shelf-nav {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 6px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 56px;
+    margin-top: -28px;
+    padding: 0 0 5px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--cream);
+    color: var(--dark-ink);
+    box-shadow: 0 3px 12px #0008;
+    font-size: 2rem;
+    line-height: 1;
+}
+.shelf-nav:last-child { right: 6px; left: auto; }
+.shelf-nav:disabled, .shelf-nav[hidden] { display: none; }
+
+.shelf .media-card {
+    position: relative;
+    flex: none;
+    width: var(--card);
+    border-radius: 5px;
+}
+.shelf .media-card[hidden] { display: none; }
+
+/* An open box unfolds to the right, so the row keeps its height. */
+.shelf .media-card[open] { width: min(calc(var(--card) + 340px), 100%); padding-left: var(--card); background: var(--paper); }
+.shelf .media-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: var(--card);
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+}
+.shelf .media-card[open] .media-tab { position: absolute; inset: 0 auto 0 0; padding: 10px; }
+.shelf .media-tab:focus-visible { outline-offset: 3px; }
+.shelf .media-label {
+    align-self: center;
+    padding: 0;
+    background: none;
+    color: var(--cream);
+    font-size: .88rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.shelf .media-card[open] .media-label { color: var(--dark-ink); }
+.shelf .media-controls {
+    max-height: calc(var(--card) * 4 / 3 + 48px);
+    margin: 0;
+    padding: 12px 14px 12px 6px;
+    overflow: auto;
+    background: none;
+}
+
+.box-face {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 3px;
+    background: #2a1710;
+    box-shadow: 0 8px 14px #0009, inset 0 0 0 1px rgb(255 255 255 / .12);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.box-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 3px; }
+
+/* The disk itself leans on a real box and fills a generic one. */
+.shelf .box-face .media-art { inset: auto -7px -7px auto; width: 58px; height: 51px; transform: none; }
+.box-face.is-generic {
+    background: linear-gradient(90deg, rgb(0 0 0 / .28) 0 5%, transparent 5%), linear-gradient(var(--box) 0 62%, #efe5cc 62%);
+}
+.box-title {
+    position: absolute;
+    inset: 9% 8% auto 12%;
+    color: var(--cream);
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+}
+.shelf .box-face.is-generic .media-art { inset: auto 6% 5% 10%; width: auto; height: 56%; }
+
+.shelf .media-indicator { position: absolute; inset: 6px 6px auto; }
+
+@media (hover: hover) {
+    .shelf .media-card:not([open]) .media-tab:hover .box-face { transform: translateY(-5px); box-shadow: 0 14px 20px #000a; }
+    .shelf .media-card:not([open]) .media-tab:hover .media-art { transform: none; }
+}
+
+@media (max-width: 620px) {
+    .shelf, .shell .shelf { --card: 138px; }
+    .shelf-track { gap: 12px; padding-inline: 12px; scroll-padding-inline: 12px; }
+    .shelf-nav { display: none; }
+    .shelf .media-card[open] { width: 100%; padding-left: 0; }
+    .shelf .media-card[open] .media-tab { position: static; flex-direction: row; align-items: center; width: 100%; }
+    .shelf .media-card[open] .box-face { flex: none; width: 74px; }
+    .shelf .media-card[open] .box-title { display: none; }
+    .shelf .media-card[open] .media-label { align-self: center; font-size: 1rem; text-align: left; }
+    .shelf .media-controls { max-height: none; padding: 0 12px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .box-face { transition: none; }
+}

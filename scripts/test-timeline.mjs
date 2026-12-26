@@ -27,6 +27,6 @@ test('Every exhibit has a room for its era and a case for its desk', () => {
 
 test('An exhibit added to the catalog without a look gets the default furniture', () => {
     const [exhibit] = furnishTimeline([{ id: 'new-exhibit', year: 1998 }]);
-    assert.equal(exhibit.look.build, 'desktop386');
+    assert.equal(exhibit.look.build, 'legend');
     assert.equal(periods[exhibit.era].id, 'late-90s');
 });

@@ -6,3 +6,5 @@
 - Keep adapter-specific behavior explicit. Extract shared code when the call sites have the same invariants, and preserve distinct fallbacks for browsers or emulators when those fallbacks matter.
 - Drive mechanical audio from observed guest I/O. Keep sound settings and playback throttling in the shared audio code, with event detection in the engine adapters.
 - Run `npm test`, `npm run build`, and `git diff --check`. For media changes, verify a real v86 and PCem mount-and-eject flow. Include checkpoint resume when the change affects saved state. Use unit tests for disk validation, mount selection, and backward compatibility.
+- Keep the software shelves in the drawer and on `/library` on the shared `carousel.js` and `media-filter.js`. A title without a cover must still show its drawn box.
+- Insert v86 floppies through the player’s `insertFloppy`, which corrects the layout v86 picks for 360 KB disks.
