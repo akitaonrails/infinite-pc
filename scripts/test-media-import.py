@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from media import external_entry, extract_archive, floppy_archive_members, write_launcher
+from media import decode_raw_cd, external_entry, extract_archive, floppy_archive_members, write_launcher
 
 spec = spec_from_file_location("guest_guides", Path(__file__).with_name("guest-guides.py"))
 guest_guides = module_from_spec(spec)
@@ -85,6 +85,55 @@ class MediaImportTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     extract_archive(root / "game.zip", root / "tree", {}, root / "scratch")
                 self.assertEqual(list((root / "tree").iterdir()), [])
+
+    def test_archive_import_renames_files_and_writes_dos_text_files(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with ZipFile(root / "game.zip", "w") as archive:
+                archive.writestr("setup_demo_1.exe", b"program")
+                archive.writestr("bin/game.cfg", b"old settings")
+            tree = root / "tree"
+            tree.mkdir()
+            extract_archive(root / "game.zip", tree, {
+                "rename": {"setup_demo_1.exe": "SETUP.EXE"},
+                "textFiles": {"BIN/GAME.CFG": ["sound=none", "path=C:\\GAME"]},
+            }, root)
+            self.assertEqual((tree / "SETUP.EXE").read_bytes(), b"program")
+            self.assertEqual((tree / "BIN/GAME.CFG").read_bytes(), b"sound=none\r\npath=C:\\GAME\r\n")
+            with self.assertRaises(ValueError):
+                extract_archive(root / "game.zip", tree, {"textFiles": {"../GAME.CFG": []}}, root / "second")
+
+    def test_archive_import_unpacks_nested_volumes(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with ZipFile(root / "game.zip", "w") as archive:
+                for name in ("one", "two"):
+                    volume = BytesIO()
+                    with ZipFile(volume, "w") as inner:
+                        inner.writestr(f"{name}.dat", name)
+                    archive.writestr(f"{name}.exe", volume.getvalue())
+            tree = root / "tree"
+            tree.mkdir()
+            extract_archive(root / "game.zip", tree, {"nested": True}, root)
+            self.assertEqual(sorted(path.name for path in tree.iterdir()), ["ONE.DAT", "TWO.DAT"])
+
+    def test_raw_cd_import_keeps_the_data_of_both_sector_modes(self):
+        sync = b"\x00" + b"\xff" * 10 + b"\x00"
+        blocks = [bytes([index]) * 2048 for index in range(18)]
+        descriptor = bytearray(b"\x01CD001\x01".ljust(2048, b"\x00"))
+        descriptor[80:84] = (18).to_bytes(4, "little")
+        blocks[16] = bytes(descriptor)
+        for mode, start in ((1, 16), (2, 24)):
+            with self.subTest(mode=mode), TemporaryDirectory() as temporary:
+                source = Path(temporary) / "disc.bin"
+                header = (sync + bytes([0, 0, 0, mode])).ljust(start, b"\x00")
+                source.write_bytes(b"".join((header + block).ljust(2352, b"\xee") for block in blocks))
+                output = Path(temporary) / "disc.iso"
+                decode_raw_cd(source, output)
+                self.assertEqual(output.read_bytes(), b"".join(blocks))
+                source.write_bytes(source.read_bytes()[:2352 * 10])
+                with self.assertRaises(ValueError):
+                    decode_raw_cd(source, output)
 
     def test_launcher_copies_the_game_once_and_needs_its_program(self):
         with TemporaryDirectory() as temporary:

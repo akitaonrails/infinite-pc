@@ -4,10 +4,24 @@ import screenStyles from './pcem-screen.css?inline';
 import { attachMonitorMenu, fitDisplay, needsSmoothing, os2ShutdownScreen, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { openPCemDisk } from './pcem-disk.js';
 import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
-import { readDiskImage } from './disk-reads.js';
+import { isIsoImage, readDiskImage } from './disk-reads.js';
+import { isFloppySize } from './floppy.js';
+import { reportSkippedChanges, retryChange } from './pcem-media.js';
 import { onCatalogReturn, warnBeforeUnload } from './workbench.js';
 import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
+
+// PCem also reads the extended DMF and XDF disks of late Microsoft and IBM software.
+const extendedFloppySizes = [1720320, 1763328, 1884160];
+
+// PCem reports nothing when it rejects an image, so check a local file before it replaces the disk in the drive.
+async function checkLocalImage(drive, file) {
+    if (drive === 'cdrom') {
+        if (/\.iso$/i.test(file.name) && !await isIsoImage(file)) throw new Error('Choose a raw ISO image.');
+    } else if (!isFloppySize(file.size) && !extendedFloppySizes.includes(file.size)) {
+        throw new Error('Choose a standard raw floppy image.');
+    }
+}
 
 // The standalone PCem UI stays available. In an exhibit, its engine runs
 // in a same-origin frame and the exhibit owns the visible controls.
@@ -195,6 +209,7 @@ export function attachPCem(root, exhibit, config, entries) {
                     say(matchMedia('(pointer: coarse)').matches ? 'Swipe to move the mouse. Tap to click or hold for a right-click.'
                         : 'Click the screen to use the PC. Ctrl+End releases the mouse.');
                     const emu = api.emu;
+                    reportSkippedChanges(emu);
                     const diskId = emu.diskPathId(api.ui.runningProfile.hdd?.[0]?.file);
                     const module = emu.Module;
                     const mouseEvent = module.mouseEvent.bind(module);
@@ -224,6 +239,14 @@ export function attachPCem(root, exhibit, config, entries) {
                         if (frame !== session || emu.state() === 0) {
                             clearInterval(monitor);
                             return;
+                        }
+                        // Older launchers cannot tell whether the guest ejected its CD.
+                        if (drives.mounted('cdrom') && emu.cdInserted?.() === false) {
+                            try {
+                                api.ui.setCd('');
+                                showDisk('cdrom', undefined, undefined, true);
+                                say('CD ejected by the guest.');
+                            } catch { /* PCem is busy. The next check tries again. */ }
                         }
                         if (diskId !== null) {
                             const count = module._wasm_diskio_nblocks(diskId);
@@ -265,39 +288,50 @@ export function attachPCem(root, exhibit, config, entries) {
         screen.append(session);
     });
 
+    // Each drive has its own file. PCem picks the loader by extension and reopens the file on a restart.
+    async function swapFloppy(drive, image) {
+        const path = `/pcem/media/drive-${drive}.img`;
+        await retryChange(() => pc.ui.setFloppy(floppySlot(drive), ''));
+        if (!image) return;
+        pc.emu.FS.writeFile(path, new Uint8Array(image));
+        try {
+            await retryChange(() => pc.ui.setFloppy(floppySlot(drive), path));
+        } catch (error) {
+            showDisk(drive);
+            throw error;
+        }
+    }
+
     async function mount(drive, entry, files, { nextFrom, onInsert } = {}) {
         const incoming = entry?.name || files[0]?.name;
+        if (files.length) await checkLocalImage(drive, files[0]);
         if (incoming) {
             const decision = drives.approveMount(drive, incoming, { entry, nextFrom });
             if (decision !== 'insert') return decision;
             onInsert?.();
         }
-        if (entry && drive !== 'cdrom') {
-            const bytes = await readDiskImage(mediaCache.url(mediaUrl(entry.url)), entry);
-            files = [new File([bytes], entry.name + '.img')];
+        if (drive !== 'cdrom') {
+            const image = entry ? await readDiskImage(mediaCache.url(mediaUrl(entry.url)), entry) : await files[0]?.arrayBuffer();
+            await floppies.detach(drive, { movement: true });
+            await swapFloppy(drive, image);
+            showDisk(drive, incoming, entry, true);
+            return;
         }
         const { ui, emu } = pc;
         const name = root.querySelector(`[data-mounted="${drive}"]`);
         const previous = name.textContent;
         try {
-            if (entry && drive === 'cdrom') {
+            if (entry) {
                 const token = emu.registerDiskUrl(new URL(mediaCache.url(mediaUrl(entry.url)), location.href).href, entry.size);
                 try {
                     await emu.preloadDiskHeader(token);
-                    ui.setCd(token);
+                    await retryChange(() => ui.setCd(token));
                 } catch (error) {
                     emu.unregisterDiskPath(token);
                     throw error;
                 }
-            } else if (drive === 'cdrom') {
-                if (files.length) await ui._swapCdFiles(files, name);
-                else ui.setCd('');
-            } else {
-                await floppies.detach(drive, { movement: true });
-                const slot = drive === 'fdb' ? 1 : 0;
-                if (files.length) await ui._swapFloppyFile(slot, files[0], name);
-                else ui.setFloppy(slot, '');
-            }
+            } else if (files.length) await ui._swapCdFiles(files, name);
+            else await retryChange(() => ui.setCd(''));
             showDisk(drive, incoming, entry, true);
         } catch (error) {
             name.textContent = previous;
@@ -317,16 +351,18 @@ export function attachPCem(root, exhibit, config, entries) {
     const floppySlot = drive => drive === 'fdb' ? 1 : 0;
     const floppies = attachMyFloppies(root, exhibit, {
         approveMount: drives.approveMount,
-        insert(drive, id, bytes, name) {
+        async insert(drive, id, bytes, name) {
             pc.emu.FS.writeFile(floppyPath(id), bytes);
-            pc.ui.setFloppy(floppySlot(drive), floppyPath(id));
+            await retryChange(() => pc.ui.setFloppy(floppySlot(drive), floppyPath(id)));
             showDisk(drive, name, undefined, true);
         },
         read: (drive, id) => pc.emu.FS.readFile(floppyPath(id)),
-        eject(drive, id) {
+        async eject(drive, id) {
             const slot = floppySlot(drive);
-            if (pc.emu.state() === 0) pc.emu.fddEject(slot);
-            else pc.ui.setFloppy(slot, '');
+            await retryChange(() => {
+                if (pc.emu.state() === 0) pc.emu.fddEject(slot);
+                else pc.ui.setFloppy(slot, '');
+            });
             const bytes = pc.emu.FS.readFile(floppyPath(id));
             pc.emu.FS.unlink(floppyPath(id));
             return bytes;

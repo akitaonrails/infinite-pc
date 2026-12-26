@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { cacheHostedReads, finishAfterCommand, readCompressedMedia, readDiskImage, readDiskRange } from '../src/disk-reads.js';
+import { cacheHostedReads, finishAfterCommand, isIsoImage, readCompressedMedia, readDiskImage, readDiskRange } from '../src/disk-reads.js';
 
 const url = 'https://media.example/disk.img?pc-media=refreshed';
 
@@ -121,4 +121,14 @@ test('A compressed snapshot survives a slow download and gives up on a stalled o
     await new Promise(setImmediate);
     t.mock.timers.tick(20_000);
     assert.equal(await stalled, undefined);
+});
+
+test('An ISO is recognized by its volume descriptor in plain and raw sectors', async () => {
+    for (const start of [16 * 2048, 16 * 2352 + 16, 16 * 2352 + 24]) {
+        const bytes = new Uint8Array(40_960);
+        bytes.set(new TextEncoder().encode('CD001'), start + 1);
+        assert.equal(await isIsoImage(new Blob([bytes])), true);
+    }
+    assert.equal(await isIsoImage(new Blob([new Uint8Array(40_960)])), false);
+    assert.equal(await isIsoImage(new Blob(['too short'])), false);
 });

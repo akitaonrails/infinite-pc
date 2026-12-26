@@ -38,6 +38,10 @@ export function savedFloppyPicker(drive) {
     </select>`;
 }
 
+function sameBytes(first, second) {
+    return first.length === second.length && first.every((byte, index) => byte === second[index]);
+}
+
 export function attachMyFloppies(root, exhibit, { approveMount, insert, read, eject, show, running, run }) {
     const drawer = root.querySelector('#my-floppies');
     const form = drawer.querySelector('form');
@@ -164,7 +168,7 @@ export function attachMyFloppies(root, exhibit, { approveMount, insert, read, ej
         const active = mounted.get(drive);
         if (!active) return;
         const bytes = active.ejected || read(drive, active.id);
-        if (bytes.length === active.bytes.length && bytes.every((byte, index) => byte === active.bytes[index])) return;
+        if (sameBytes(bytes, active.bytes)) return;
         await floppyStore(active.id, record => record && { ...record, image: new Blob([bytes]) });
         active.bytes = bytes;
     }
@@ -174,7 +178,7 @@ export function attachMyFloppies(root, exhibit, { approveMount, insert, read, ej
         if (!active) return;
         // PCem closes the image on eject and flushes its stdio buffers.
         if (!active.ejected) {
-            active.ejected = eject(drive, active.id);
+            active.ejected = await eject(drive, active.id);
             show(drive, undefined, undefined, movement);
         }
         await save(drive);
@@ -185,13 +189,23 @@ export function attachMyFloppies(root, exhibit, { approveMount, insert, read, ej
         await listDisks();
     }
 
-    async function mount(drive, id) {
-        const release = await new Promise((resolve, reject) => {
+    function takeLock(id) {
+        return new Promise((resolve, reject) => {
             navigator.locks.request('infinite-pc-floppy:' + id, { ifAvailable: true }, lock => {
                 if (!lock) throw new Error('This floppy is already mounted. Eject it first.');
                 return new Promise(done => resolve(done));
             }).catch(reject);
         });
+    }
+
+    function track(drive, floppy) {
+        mounted.set(drive, floppy);
+        clearInterval(timer);
+        timer = setInterval(checkpoint, 2500);
+    }
+
+    async function mount(drive, id) {
+        const release = await takeLock(id);
         try {
             const record = await floppyStore(id);
             if (!record || !supported.includes(record.size)) throw new Error('This floppy is unavailable for this PC.');
@@ -202,15 +216,29 @@ export function attachMyFloppies(root, exhibit, { approveMount, insert, read, ej
             const bytes = new Uint8Array(await record.image.arrayBuffer());
             await detach(drive, { movement: true });
             await insert(drive, id, bytes.slice(), record.name);
-            mounted.set(drive, { id, bytes, release });
+            track(drive, { id, bytes, release });
         } catch (error) {
             release();
             throw error;
         }
-        clearInterval(timer);
-        timer = setInterval(checkpoint, 2500);
         say(`Floppy mounted in ${drive === 'fda' ? 'A:' : 'B:'}.`);
         await listDisks(id);
+    }
+
+    // A resumed session already has its floppies in the drives. Keep saving to a stored floppy only while
+    // it still matches the one in the drive, so a session cannot overwrite changes made elsewhere since.
+    async function resume(drive, id) {
+        const release = await takeLock(id).catch(() => undefined);
+        if (!release) return false;
+        const record = await floppyStore(id).catch(() => undefined);
+        const bytes = record && new Uint8Array(await record.image.arrayBuffer());
+        if (!bytes || !sameBytes(bytes, read(drive, id))) {
+            release();
+            return false;
+        }
+        track(drive, { id, bytes, release });
+        show(drive, record.name);
+        return true;
     }
 
     function checkpoint() {
@@ -263,6 +291,8 @@ export function attachMyFloppies(root, exhibit, { approveMount, insert, read, ej
     return {
         detach,
         flush,
+        resume,
+        mountedIds: () => Object.fromEntries([...mounted].map(([drive, { id }]) => [drive, id])),
         refresh: () => runUI(listDisks),
     };
 }

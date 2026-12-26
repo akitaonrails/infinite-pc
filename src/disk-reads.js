@@ -33,6 +33,15 @@ export async function readDiskImage(url, { name, size }) {
     return (await readExactBytes(response, size, `Incorrect image size for ${name}.`)).buffer;
 }
 
+// Look for the ISO 9660 volume descriptor in sector 16, with or without raw sector headers.
+export async function isIsoImage(file) {
+    const starts = [16 * 2048, 16 * 2352 + 16, 16 * 2352 + 24];
+    for (const start of starts) {
+        if (await file.slice(start + 1, start + 6).text() === 'CD001') return true;
+    }
+    return false;
+}
+
 export async function readDiskRange(url, start, end, options) {
     const response = await fetch(url, { headers: { Range: `bytes=${start}-${end - 1}` }, ...options });
     if (response.status !== 206) {

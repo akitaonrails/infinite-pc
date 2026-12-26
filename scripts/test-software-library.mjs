@@ -50,9 +50,22 @@ test('Windows exhibits offer the Visual Basic and Delphi versions assigned to th
     assert.deepEqual(releases('win-30', 1990), ['microsoft-visual-bas/10']);
     assert.deepEqual(releases('win-31', 1992), ['microsoft-visual-bas/30', 'delphi/1x']);
     assert.deepEqual(releases('win95', 1995), ['microsoft-visual-bas/40', 'delphi/2x']);
-    assert.deepEqual(releases('win98se', 1999), ['microsoft-visual-bas/60', 'delphi/6x']);
-    assert.deepEqual(releases('winme', 2000), ['microsoft-visual-bas/60', 'delphi/6x']);
-    assert.deepEqual(releases('win2000', 2000, 'Windows NT'), ['microsoft-visual-bas/60', 'delphi/6x']);
+    assert.deepEqual(releases('win98se', 1999), ['microsoft-visual-bas/60', 'delphi/5x', 'delphi/6x']);
+    assert.deepEqual(releases('winme', 2000), ['microsoft-visual-bas/60', 'delphi/5x', 'delphi/6x']);
+    assert.deepEqual(releases('win2000', 2000, 'Windows NT'), ['microsoft-visual-bas/60', 'delphi/5x', 'delphi/6x']);
+});
+
+test('Windows exhibits offer the Visual Studio and Borland C++ releases of their era', () => {
+    const releases = (id, year, family = 'Windows') => softwareFor({ id, family, year })
+        .filter(item => /^(microsoft-visual-studio|borland-c|borland-c-builder)\//.test(item.source))
+        .map(item => item.source);
+    assert.deepEqual(releases('win-31', 1992), []);
+    assert.deepEqual(releases('win95', 1995), ['microsoft-visual-studio/97', 'borland-c/50', 'borland-c-builder/1x']);
+    assert.deepEqual(releases('winnt-40', 1996, 'Windows NT'),
+        ['microsoft-visual-studio/97', 'microsoft-visual-studio/60', 'borland-c/50', 'borland-c-builder/1x']);
+    for (const [id, year, family] of [['win98se', 1999], ['winme', 2000], ['win2000', 2000, 'Windows NT']]) {
+        assert.deepEqual(releases(id, year, family), ['microsoft-visual-studio/60', 'borland-c-builder/5x']);
+    }
 });
 
 test('DOS developer tools stay off the earliest PC DOS exhibit', () => {

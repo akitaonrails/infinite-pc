@@ -1108,6 +1108,22 @@
             "note": "The two-level demo of the Wolfenstein 3D prequel. Switch to the CD drive and run INSTALL."
         },
         {
+            "source": "game/dune",
+            "name": "Dune",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/msdos_DUNEDEMO_shareware",
+            "note": "The demo of Cryo's desert adventure, released before Dune II. Switch to the CD drive and run PLAY."
+        },
+        {
             "source": "game/dune-2",
             "name": "Dune II: The Building of a Dynasty",
             "gameYear": 1992,
@@ -2842,6 +2858,491 @@
             "requiresMedia": true,
             "url": "https://archive.org/details/mircv5.5132-bit",
             "note": "The shareware Internet Relay Chat client. Run MIRC551T.EXE from the CD."
+        },
+        {
+            "source": "game/civilization-2",
+            "name": "Sid Meier's Civilization II",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/civnet",
+            "note": "The playable demo of the empire builder that set the standard for turn-based strategy. Run CIV2DEMO.EXE from the CD."
+        },
+        {
+            "source": "game/alpha-centauri",
+            "name": "Sid Meier's Alpha Centauri",
+            "gameYear": 1999,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1999,
+                2000
+            ],
+            "exhibits": [
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SidMeiersAlphaCentauri_1020",
+            "note": "The playable demo of the science-fiction successor to Civilization II. Run SMACDEMO.EXE from the CD to install it."
+        },
+        {
+            "source": "game/advanced-civilization",
+            "name": "Advanced Civilization",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/AdvancedCivilization_1020",
+            "note": "A playable 16-round demo of the Avalon Hill board game about ancient empires. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/maniac-mansion",
+            "name": "Maniac Mansion",
+            "gameYear": 1987,
+            "kind": "3½-inch floppy",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1987,
+                1994
+            ],
+            "exhibits": [
+                "msdos-330",
+                "msdos-622"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/mmdemo-2",
+            "note": "The self-running preview of the enhanced edition of the first SCUMM adventure. Run MANIAC.EXE from the floppy."
+        },
+        {
+            "source": "game/monkey-island-2",
+            "name": "Monkey Island 2: LeChuck's Revenge",
+            "gameYear": 1991,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/MonkeyIsland2LechucksRevengeDemo",
+            "note": "A preview of Guybrush’s second voyage that plays scenes from the game. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/full-throttle",
+            "name": "Full Throttle",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/full-throttle-demo-pcgamer-disc-5-april-1995",
+            "note": "A playable demo of Tim Schafer’s biker adventure, with three scenes. Switch to the CD drive and run PLAY. The first run sets up the sound card: press E, then Enter at each step and Y after each test."
+        },
+        {
+            "source": "game/the-dig",
+            "name": "The Dig",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/TheDig_1020",
+            "note": "A playable demo of the LucasArts science-fiction adventure. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/grim-fandango",
+            "name": "Grim Fandango",
+            "gameYear": 1998,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1999,
+                2000
+            ],
+            "exhibits": [
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/grim-win-demo",
+            "note": "The playable demo of Manny Calavera’s journey through the Land of the Dead. Run GRIMDEMO.EXE from the CD."
+        },
+        {
+            "source": "game/larry-1",
+            "name": "Leisure Suit Larry 1: In the Land of the Lounge Lizards",
+            "gameYear": 1991,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SierraOn-line",
+            "note": "The self-running preview of the VGA remake, which compares it with the 1987 original. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/larry-3",
+            "name": "Leisure Suit Larry 3: Passionate Patti in Pursuit of the Pulsating Pectorals",
+            "gameYear": 1989,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/LeisureSuitLarryIIIPassionatePattiinPursuitofthePulsatingPectorals_1020",
+            "note": "The self-running preview of Larry’s return to Nontoonyt Island. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/larry-5",
+            "name": "Leisure Suit Larry 5: Passionate Patti Does a Little Undercover Work",
+            "gameYear": 1991,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/LeisureSuitLarry5PassionatePattiDoesALittleUndercoverWorkDemo",
+            "note": "The self-running preview of the first Larry game made for VGA. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/larry-7",
+            "name": "Leisure Suit Larry 7: Love for Sail",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/LSL7Demo",
+            "note": "The playable demo of Larry’s cruise. Switch to the CD drive and run LSL7."
+        },
+        {
+            "source": "game/kings-quest-4",
+            "name": "King's Quest IV: The Perils of Rosella",
+            "gameYear": 1988,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/KingsQuestIvThePerilsOfRosellaDemo",
+            "note": "The self-running preview of the first King’s Quest with a heroine. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/kings-quest-6",
+            "name": "King's Quest VI: Heir Today, Gone Tomorrow",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/KingsQuestViHeirTodayGoneTomorrowDemo",
+            "note": "A preview of the most celebrated King’s Quest, with its animated opening. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/space-quest-1",
+            "name": "Space Quest I: The Sarien Encounter",
+            "gameYear": 1991,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SpaceQuestTheSarienEncounterDemo",
+            "note": "The self-running preview of the VGA remake of Roger Wilco’s first adventure. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/space-quest-5",
+            "name": "Space Quest V: The Next Mutation",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SpaceQuestVTheNextMutationDemo",
+            "note": "A narrated preview of Roger Wilco’s first command. Switch to the CD drive, run DEMO, and choose S for no sound."
+        },
+        {
+            "source": "game/space-quest-6",
+            "name": "Space Quest 6: Roger Wilco in the Spinal Frontier",
+            "gameYear": 1995,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1999
+            ],
+            "exhibits": [
+                "msdos-622",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SpaceQuest6RogerWilcointheSpinalFrontier_1020",
+            "note": "A playable demo with its own set of puzzles. Switch to the CD drive and run SIERRA.EXE."
+        },
+        {
+            "source": "game/quest-glory-1",
+            "name": "Quest for Glory I: So You Want to be a Hero",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/QuestForGlorySoYouWantToBeAHeroDemo",
+            "note": "The preview of the VGA remake of Sierra’s adventure and role-playing blend. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/quest-glory-3",
+            "name": "Quest for Glory III: Wages of War",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/QuestForGloryIiiWagesOfWarDemo",
+            "note": "The preview of the hero’s journey to Tarna. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/gabriel-knight",
+            "name": "Gabriel Knight: Sins of the Fathers",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/GabrielKnightSinsoftheFathers_1020",
+            "note": "A playable demo with the whole first day of the New Orleans mystery. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/police-quest-3",
+            "name": "Police Quest III: The Kindred",
+            "gameYear": 1991,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/PoliceQuest3TheKindredDemo",
+            "note": "The self-running preview of Sonny Bonds’ last case. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/freddy-pharkas",
+            "name": "Freddy Pharkas: Frontier Pharmacist",
+            "gameYear": 1993,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/FreddyPharkasFrontierPharmacistDemo",
+            "note": "A playable demo of Al Lowe’s comedy Western, with a minigame and the opening ballad. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/simearth",
+            "name": "SimEarth: The Living Planet",
+            "gameYear": 1990,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SimearthTheLivingPlanetDemo",
+            "note": "The demo of Maxis’ planet simulator, with a guided tour. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/simlife",
+            "name": "SimLife",
+            "gameYear": 1992,
+            "kind": "CD",
+            "families": [
+                "DOS"
+            ],
+            "years": [
+                1994,
+                1994
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SimlifeDemo",
+            "note": "A guided slide show of the genetic playground. Switch to the CD drive and run PLAY."
+        },
+        {
+            "source": "game/simtower",
+            "name": "SimTower: The Vertical Empire",
+            "gameYear": 1994,
+            "kind": "3½-inch floppy",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1992,
+                1999
+            ],
+            "exhibits": [
+                "win-31",
+                "win95",
+                "win98se"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SimTowerTheVerticalEmpire_1020",
+            "note": "The playable demo of the skyscraper simulator. Run SETUP.EXE from the floppy."
+        },
+        {
+            "source": "game/simcopter",
+            "name": "SimCopter",
+            "gameYear": 1996,
+            "kind": "CD",
+            "families": [
+                "Windows"
+            ],
+            "years": [
+                1995,
+                2000
+            ],
+            "exhibits": [
+                "win95",
+                "win98se",
+                "winme"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/SIMCOP8",
+            "note": "The playable demo that flies you over your own SimCity. Run SIMCOPTR.EXE from the CD to install it."
+        },
+        {
+            "source": "game/simcity-3000",
+            "name": "SimCity 3000",
+            "gameYear": 1999,
+            "kind": "CD",
+            "families": [
+                "Windows",
+                "Windows NT"
+            ],
+            "years": [
+                1999,
+                2000
+            ],
+            "exhibits": [
+                "win98se",
+                "winme",
+                "win2000"
+            ],
+            "requiresMedia": true,
+            "url": "https://archive.org/details/Simcity3000Demo",
+            "note": "The playable demo of the third SimCity. Run SC3DEMO.EXE from the CD."
         }
     ],
     "library": [
@@ -3429,6 +3930,18 @@
             "url": "https://www.classicdosgames.com/files/games/id/sodemo.zip",
             "sha256": "28be8071e9eea2ebee31964699f16b2d67f267460df385248afd814a4efe2127",
             "wrap": "iso-archive"
+        },
+        {
+            "software": "game/dune",
+            "name": "Dune · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/msdos_DUNEDEMO_shareware/DUNEDEMO.zip",
+            "sha256": "6348d52df32a46b1c9c751b8477956efd45444cd968794d8a34f3509173e7bbe",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "DUNE",
+                "command": "DUNE.BAT"
+            }
         },
         {
             "software": "game/dune-2",
@@ -4318,6 +4831,431 @@
             "sha256": "76f2a5a84970f2bc867e33f4d45fd9caff461842b18d40baaacb748f8df8c861",
             "wrap": "iso",
             "filename": "MIRC551T.EXE"
+        },
+        {
+            "software": "game/civilization-2",
+            "name": "Sid Meier's Civilization II · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/civnet/Civnet%2C%20Civilization%202%20Demo%2C%20IONA%20Demo%2C%20Thinkin%27%20Thinks%202%2C%20Sammy%27s%20Science%20House%2C%20Trudy%27s%20Time%20and%20Place%20House.rar",
+            "sha256": "57eb56460f71f3468952531f109ead712d67fa27189c6a71b14fece49e41aae2",
+            "wrap": "iso-archive",
+            "format": "raw-cd",
+            "member": "Civnet, Civilization 2 Demo, IONA Demo, Thinkin' Thinks 2, Sammy's Science House, Trudy's Time and Place House.bin",
+            "directory": "CIV2DEMO"
+        },
+        {
+            "software": "game/alpha-centauri",
+            "name": "Sid Meier's Alpha Centauri · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/SidMeiersAlphaCentauri_1020/smac_demo1_1.zip",
+            "sha256": "856c301946692d67728d3ba23b933f70753165416fa0de236b7ef38603337a70",
+            "wrap": "iso-archive",
+            "rename": {
+                "smac_demo1_1.exe": "SMACDEMO.EXE"
+            }
+        },
+        {
+            "software": "game/advanced-civilization",
+            "name": "Advanced Civilization · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/AdvancedCivilization_1020/adcvdemo.zip",
+            "sha256": "10844a88ce7c99116aa0cd02799988a650085f163ecc25617c0aade3372ad542",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "ACIV",
+                "command": "ACIV.EXE"
+            }
+        },
+        {
+            "software": "game/maniac-mansion",
+            "name": "Maniac Mansion · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://archive.org/download/mmdemo-2/MMDEMO2.ZIP",
+            "sha256": "4e36e2612725f504e24f664c9f927f73d19521d38b0b6f15974540e32a3bce42",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/monkey-island-2",
+            "name": "Monkey Island 2: LeChuck's Revenge · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/MonkeyIsland2LechucksRevengeDemo/mi2dem.zip",
+            "sha256": "7435b038bf7c58e83aa3d9b038f4ab073329f91c25bd5c81cd9ef6f95ff95fea",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "MI2DEMO",
+                "command": "MI2DEMO.EXE"
+            }
+        },
+        {
+            "software": "game/full-throttle",
+            "name": "Full Throttle · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/full-throttle-demo-pcgamer-disc-5-april-1995/Full%20Throttle%20Demo%20PCGAMER%20Disc%205%20APRIL%201995.zip",
+            "sha256": "2c919bab71fdf9df4fb4572a7a5c86023ad168f81fd0cc0572471d836a5a2b83",
+            "wrap": "iso-archive",
+            "textFiles": {
+                "PLAY.BAT": [
+                    "@ECHO OFF",
+                    "IF NOT EXIST C:\\THROTTLE\\NUL MD C:\\THROTTLE",
+                    "IF NOT EXIST C:\\THROTTLE\\IMUSE.INI IMUSE.EXE . IMUSE.EXE C:\\THROTTLE\\IMUSE.INI",
+                    "FT.EXE ic:\\THROTTLE\\"
+                ]
+            }
+        },
+        {
+            "software": "game/the-dig",
+            "name": "The Dig · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/TheDig_1020/THEDIG.zip",
+            "sha256": "6c9b8a400088273f0d4729cde66ca9bb1491b6430838a1d3dd369349f62f0223",
+            "wrap": "iso-archive",
+            "directory": "THEDIG",
+            "textFiles": {
+                "PLAY.BAT": [
+                    "@ECHO OFF",
+                    "THEDIG.EXE i.\\"
+                ]
+            }
+        },
+        {
+            "software": "game/grim-fandango",
+            "name": "Grim Fandango · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/grim-win-demo/grim-win-demo1-en.zip",
+            "sha256": "c2e3412f46fadabd23e851ae96f0a39a767ebbb016d9d8265bb37d029ebfe52b",
+            "wrap": "iso-archive",
+            "joliet": true,
+            "directory": "grimdemo"
+        },
+        {
+            "software": "game/larry-1",
+            "name": "Leisure Suit Larry 1: In the Land of the Lounge Lizards · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/SierraOn-line/lsl1demo.zip",
+            "sha256": "8699730472fe36fe153dcfc682516e694e730f4a6ae42718d67098981c656c4e",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "LARRY1",
+                "command": "SIERRA.EXE"
+            },
+            "textFiles": {
+                "RESOURCE.CFG": [
+                    " videoDrv  = VGA320.DRV",
+                    " soundDrv  = STD.DRV",
+                    " joyDrv    = NO",
+                    " kbdDrv    = IBMKBD.DRV",
+                    " mouseDrv  = STDMOUSE.DRV",
+                    " memoryDrv = ARM.DRV"
+                ]
+            }
+        },
+        {
+            "software": "game/larry-3",
+            "name": "Leisure Suit Larry 3: Passionate Patti in Pursuit of the Pulsating Pectorals · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/LeisureSuitLarryIIIPassionatePattiinPursuitofthePulsatingPectorals_1020/LSL3DEMO.zip",
+            "sha256": "5fec0ab271954dde50376353a7fca3412f73ad5efee6fac17d00edde6bffeb5e",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "LARRY3",
+                "command": "SCIV.EXE"
+            }
+        },
+        {
+            "software": "game/larry-5",
+            "name": "Leisure Suit Larry 5: Passionate Patti Does a Little Undercover Work · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/LeisureSuitLarry5PassionatePattiDoesALittleUndercoverWorkDemo/lsl5demo.zip",
+            "sha256": "74bc1ae915a1a5aff61653876b20b50f9cd542bad7723cd5809802bba23be018",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "LARRY5",
+                "command": "SIERRA.EXE"
+            },
+            "textFiles": {
+                "RESOURCE.CFG": [
+                    " videoDrv  = VGA320.DRV",
+                    " soundDrv  = STD.DRV",
+                    " joyDrv    = NO",
+                    " kbdDrv    = IBMKBD.DRV",
+                    " mouseDrv  = STDMOUSE.DRV",
+                    " memoryDrv = ARM.DRV"
+                ]
+            }
+        },
+        {
+            "software": "game/larry-7",
+            "name": "Leisure Suit Larry 7: Love for Sail · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/LSL7Demo/LSL7Demo.zip",
+            "sha256": "6d05a0cc0181588df668ed3dcf86b4eb83418a0f1fd3d9eff60ffa20dc02b0be",
+            "wrap": "iso-archive",
+            "textFiles": {
+                "RESOURCE.CFG": [
+                    " videoDrv  = VESA.DRV",
+                    " soundDrv  = MIDNONE.DRV",
+                    " audioDrv  = DACBLAST.DRV",
+                    " joyDrv    = NO",
+                    " mouseDrv  = NONE",
+                    " memoryDrv = NONE",
+                    " minMemory = 1600k",
+                    " language  = 1",
+                    "audio=.\\MUSIC",
+                    "resSfx=.\\",
+                    "resAud=.\\",
+                    "resMap=.\\",
+                    "patchDir=.\\"
+                ]
+            }
+        },
+        {
+            "software": "game/kings-quest-4",
+            "name": "King's Quest IV: The Perils of Rosella · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/KingsQuestIvThePerilsOfRosellaDemo/kq4.zip",
+            "sha256": "99b5ad09e7198adc4b961231382ed5a8f599d2d51eb481ce34548ffca7a1d2c1",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "KQ4DEMO",
+                "command": "SIERRA.COM"
+            }
+        },
+        {
+            "software": "game/kings-quest-6",
+            "name": "King's Quest VI: Heir Today, Gone Tomorrow · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/KingsQuestViHeirTodayGoneTomorrowDemo/kq6demo.zip",
+            "sha256": "6a1a9f1a5f405e68c55944b64e34a175278ccc0f77e8eb59a6c872a5cca504df",
+            "wrap": "iso-archive",
+            "nested": true,
+            "play": {
+                "directory": "KQ6DEMO",
+                "command": "GAME.EXE"
+            },
+            "textFiles": {
+                "RESOURCE.CFG": [
+                    " videoDrv  = VGA320.DRV",
+                    " soundDrv  = STD.DRV",
+                    " audioDrv  = AUDNONE.DRV",
+                    " joyDrv    = NO",
+                    " kbdDrv    = IBMKBD.DRV",
+                    " mouseDrv  = STDMOUSE.DRV",
+                    " memoryDrv = ARM.DRV",
+                    " minHunk   = 204k",
+                    " language  = 1",
+                    " cmd       = kq6demo",
+                    " patchDir  = .\\",
+                    " sync      = .\\",
+                    " audioSize = 12k"
+                ]
+            }
+        },
+        {
+            "software": "game/space-quest-1",
+            "name": "Space Quest I: The Sarien Encounter · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/SpaceQuestTheSarienEncounterDemo/sq1demo.zip",
+            "sha256": "eb15c6467df76ca9a13a4e02b4e3cda35b8cbf7fabd7b748288f05a960fbd7d0",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "SQ1DEMO",
+                "command": "SIERRA.EXE"
+            },
+            "textFiles": {
+                "RESOURCE.CFG": [
+                    " videoDrv  = VGA320.DRV",
+                    " soundDrv  = STD.DRV",
+                    " joyDrv    = NO",
+                    " kbdDrv    = IBMKBD.DRV",
+                    " mouseDrv  = STDMOUSE.DRV",
+                    " memoryDrv = ARM.DRV"
+                ]
+            }
+        },
+        {
+            "software": "game/space-quest-5",
+            "name": "Space Quest V: The Next Mutation · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/SpaceQuestVTheNextMutationDemo/sq5demo.zip",
+            "sha256": "de16734716b4d025aed41320a210a1fe1ce844dcde49401ae52733faa5289627",
+            "wrap": "iso-archive"
+        },
+        {
+            "software": "game/space-quest-6",
+            "name": "Space Quest 6: Roger Wilco in the Spinal Frontier · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/SpaceQuest6RogerWilcointheSpinalFrontier_1020/SPACEQ.zip",
+            "sha256": "d9efacd353524515e0adfb63925f05f5b9b957f268c8ab690a91268172faf235",
+            "wrap": "iso-archive",
+            "directory": "SPACEQ"
+        },
+        {
+            "software": "game/quest-glory-1",
+            "name": "Quest for Glory I: So You Want to be a Hero · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/QuestForGlorySoYouWantToBeAHeroDemo/qfg1demo.zip",
+            "sha256": "cf8f2a8939d20b4cacf8bc610e6f046c4399cdb7ef865f83bdd13c71a2ef0add",
+            "wrap": "iso-archive",
+            "directory": "sierra/democd",
+            "play": {
+                "directory": "QFG1DEMO",
+                "command": "SCIDHUV.EXE QG1DEMO.CFG -A"
+            },
+            "textFiles": {
+                "QG1DEMO.CFG": [
+                    " videoDrv  = VGA320.DRV",
+                    " soundDrv  = STD.DRV",
+                    " audioDrv  = AUDNONE.DRV",
+                    " joyDrv    = NO",
+                    " kbdDrv    = IBMKBD.DRV",
+                    " mouseDrv  = STDMOUSE.DRV",
+                    " memoryDrv = ARM.DRV",
+                    "language=1",
+                    "patchdir=.\\",
+                    "minhunk=180K"
+                ]
+            }
+        },
+        {
+            "software": "game/quest-glory-3",
+            "name": "Quest for Glory III: Wages of War · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/QuestForGloryIiiWagesOfWarDemo/qfg3demo.zip",
+            "sha256": "16c54c02b2c4dd4482baffd6bac30f3f66e4a9e669457c08165a5c72e1954741",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "QFG3DEMO",
+                "command": "SIERRA.EXE"
+            }
+        },
+        {
+            "software": "game/gabriel-knight",
+            "name": "Gabriel Knight: Sins of the Fathers · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/GabrielKnightSinsoftheFathers_1020/gkdemo.zip",
+            "sha256": "5bada129e64e634485931baaea2368d17217468e67a8e73fb361723767596f68",
+            "wrap": "iso-archive",
+            "directory": "GKDEMO",
+            "play": {
+                "directory": "GKDEMO",
+                "command": "SIERRA.EXE"
+            },
+            "textFiles": {
+                "RESOURCE.CFG": [
+                    " videoDrv  = VGA320.DRV",
+                    " soundDrv  = STD.DRV",
+                    " audioDrv  = AUDNONE.DRV",
+                    " joyDrv    = NO",
+                    " kbdDrv    = IBMKBD.DRV",
+                    " mouseDrv  = STDMOUSE.DRV",
+                    " memoryDrv = ARM.DRV",
+                    " minHunk   = 220k",
+                    " language  = 1"
+                ]
+            }
+        },
+        {
+            "software": "game/police-quest-3",
+            "name": "Police Quest III: The Kindred · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/PoliceQuest3TheKindredDemo/pq3demo.zip",
+            "sha256": "0dfb45a3a385e66f1046905355d3622a4198de784e9162a3cfa7725c85831c9a",
+            "wrap": "iso-archive",
+            "directory": "sierra/democd",
+            "play": {
+                "directory": "PQ3DEMO",
+                "command": "SIERRA.EXE PQ3DEMO.CFG"
+            },
+            "textFiles": {
+                "PQ3DEMO.CFG": [
+                    " videoDrv  = VGA320.DRV",
+                    " soundDrv  = STD.DRV",
+                    " joyDrv    = NO",
+                    " kbdDrv    = IBMKBD.DRV",
+                    " mouseDrv  = STDMOUSE.DRV",
+                    " memoryDrv = ARM.DRV",
+                    "language=1",
+                    "patchdir=.\\",
+                    "minhunk=180K"
+                ]
+            }
+        },
+        {
+            "software": "game/freddy-pharkas",
+            "name": "Freddy Pharkas: Frontier Pharmacist · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/FreddyPharkasFrontierPharmacistDemo/fredphar.zip",
+            "sha256": "0b9776cd7fec2c41daadf08917c1fd99489aa7b220bb8b510c6e61ee25999661",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "FREDDY",
+                "command": "SIERRA.EXE"
+            },
+            "textFiles": {
+                "RESOURCE.CFG": [
+                    " videoDrv  = VGA320.DRV",
+                    " soundDrv  = STD.DRV",
+                    " audioDrv  = AUDNONE.DRV",
+                    " joyDrv    = NO",
+                    " kbdDrv    = IBMKBD.DRV",
+                    " mouseDrv  = STDMOUSE.DRV",
+                    " memoryDrv = ARM.DRV",
+                    " minHunk   = 200k",
+                    " language  = 1",
+                    " patchDir  = ."
+                ]
+            }
+        },
+        {
+            "software": "game/simearth",
+            "name": "SimEarth: The Living Planet · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/SimearthTheLivingPlanetDemo/earthdem.zip",
+            "sha256": "06d3e10bb053efe3b1e96c96bb29695c850cb497cb10b3b0b43d1489b80682ff",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "SIMEARTH",
+                "command": "SIMEARTH.EXE"
+            }
+        },
+        {
+            "software": "game/simlife",
+            "name": "SimLife · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/SimlifeDemo/lifedemo.zip",
+            "sha256": "5feaa053ca6210ee79f463b1304718bd0ffc3b77f115c13ff875ccfc39d2d342",
+            "wrap": "iso-archive",
+            "play": {
+                "directory": "SIMLIFE",
+                "command": "DEMO.BAT"
+            }
+        },
+        {
+            "software": "game/simtower",
+            "name": "SimTower: The Vertical Empire · 3½-inch floppy",
+            "drive": "fda",
+            "url": "https://archive.org/download/SimTowerTheVerticalEmpire_1020/SIMTOWER.zip",
+            "sha256": "e7ce9566ad13172e41c3d0e12beb3399979fbb8825827db611d14bff7c53f2f6",
+            "wrap": "floppy-1440k-zip"
+        },
+        {
+            "software": "game/simcopter",
+            "name": "SimCopter · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/SIMCOP8/SIMCOP~8.EXE",
+            "sha256": "fa1456c03797ac6c18d4764973638378767433e54ffb71f6aeace38cbbe2ff6a",
+            "wrap": "iso",
+            "filename": "SIMCOPTR.EXE"
+        },
+        {
+            "software": "game/simcity-3000",
+            "name": "SimCity 3000 · CD",
+            "drive": "cdrom",
+            "url": "https://archive.org/download/Simcity3000Demo/Simcity3000Demo.zip",
+            "sha256": "3d8f1e949a171487b4827d18c723c5ab37b7084cda81cd33f886a7b1496928be",
+            "wrap": "iso-archive",
+            "joliet": true,
+            "directory": "SC3"
         }
     ]
 }

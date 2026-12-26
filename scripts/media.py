@@ -149,16 +149,25 @@ def unpack_archive(source, output):
 def extract_archive(source, tree, spec, scratch):
     """Unpack a ZIP or self-extracting archive into a CD tree, starting at an optional directory."""
     unpacked = scratch / "unpacked"
-    unpack_archive(source, unpacked)
+    if spec.get("nested") is True:
+        # A game split into self-extracting volumes, packed again as one download.
+        volumes = scratch / "volumes"
+        unpack_archive(source, volumes)
+        for volume in sorted(volumes.iterdir()):
+            unpack_archive(volume, unpacked)
+    else:
+        unpack_archive(source, unpacked)
     root = unpacked / spec.get("directory", "")
     if not root.resolve().is_relative_to(unpacked.resolve()) or not root.is_dir():
         raise ValueError(f"{spec['directory']}: missing archive directory")
     exclude = set(spec.get("exclude", []))
+    rename = spec.get("rename", {})
     joliet = spec.get("joliet") is True
     for item in sorted(root.rglob("*")):
         name = item.relative_to(root).as_posix()
         if name in exclude:
             continue
+        name = rename.get(name, name)
         if item.is_symlink():
             raise ValueError(f"{name}: links are not supported on this CD")
         guest_name = name if joliet else name.upper()
@@ -172,6 +181,10 @@ def extract_archive(source, tree, spec, scratch):
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(item, target)
+    for name, lines in spec.get("textFiles", {}).items():
+        if not re.fullmatch(f"{DOS_NAME}(/{DOS_NAME})*", name):
+            raise ValueError(f"{name}: expected a DOS 8.3 path")
+        (tree / name).write_bytes("".join(f"{line}\r\n" for line in lines).encode("ascii"))
 
 
 def write_launcher(tree, play):
@@ -272,27 +285,34 @@ def decode_pcjs_floppy(source, destination):
             raise ValueError(f"{source}: disk size mismatch")
 
 
-def decode_mode1_cd(source, destination):
+def decode_raw_cd(source, destination):
+    """Keep the 2048 data bytes of each sector in a raw Mode 1 or Mode 2 Form 1 CD."""
     sync = b"\x00" + b"\xff" * 10 + b"\x00"
+    data_offsets = {1: 16, 2: 24}
     size = source.stat().st_size
     with source.open("rb") as image:
         for stride in (2448, 2352):
             image.seek(16 * stride)
-            descriptor = image.read(16 + 2048)
-            if size % stride == 0 and descriptor.startswith(sync) and descriptor[15:23] == b"\x01\x01CD001\x01":
+            descriptor = image.read(stride)
+            if len(descriptor) < stride:
+                continue
+            start = data_offsets.get(descriptor[15])
+            if (size % stride == 0 and descriptor.startswith(sync) and start
+                    and descriptor[start:start + 7] == b"\x01CD001\x01"):
                 break
         else:
-            raise ValueError(f"{source}: expected a Mode 1 data CD with an ISO 9660 descriptor")
-        blocks = struct.unpack_from("<I", descriptor, 16 + 80)[0]
+            raise ValueError(f"{source}: expected a raw data CD with an ISO 9660 descriptor")
+        mode = descriptor[15]
+        blocks = struct.unpack_from("<I", descriptor, start + 80)[0]
         if not 16 < blocks <= size // stride:
             raise ValueError(f"{source}: invalid ISO volume length")
         image.seek(0)
         with destination.open("wb") as output:
             for index in range(blocks):
                 sector = image.read(stride)
-                if not sector.startswith(sync) or sector[15] != 1:
-                    raise ValueError(f"{source}: sector {index} is not Mode 1 data")
-                output.write(sector[16:16 + 2048])
+                if not sector.startswith(sync) or sector[15] != mode:
+                    raise ValueError(f"{source}: sector {index} is not Mode {mode} data")
+                output.write(sector[start:start + 2048])
 
 
 def grow_fat_disk(source, destination, size_mib):
@@ -390,6 +410,12 @@ def external_entry(media, exhibit, spec, base, cache):
                 else:
                     subprocess.run(["7z", "x", "-so", "-spd", "--", source, member], stdout=data, check=True)
             source = extracted
+        if spec.get("format") in {"mode1-cd", "raw-cd"}:
+            if spec["drive"] != "cdrom":
+                raise ValueError("Raw CD conversion expects a CD-ROM entry")
+            converted = scratch / "decoded.iso"
+            decode_raw_cd(source, converted)
+            source = converted
         if spec.get("wrap") in {"iso", "iso-zip", "iso-archive", "iso-fat", "iso-members"}:
             if spec["drive"] != "cdrom":
                 raise ValueError("ISO wrapping requires a CD-ROM entry")
@@ -475,12 +501,6 @@ def external_entry(media, exhibit, spec, base, cache):
             subprocess.run(["mkfs.fat", "--invariant", "-F", "12", wrapped], check=True)
             subprocess.run(["mcopy", "-m", "-i", wrapped, staged, "::"], check=True)
             source = wrapped
-        if spec.get("format") == "mode1-cd":
-            if spec["drive"] != "cdrom":
-                raise ValueError("Mode 1 conversion expects a CD-ROM entry")
-            converted = scratch / "media.iso"
-            decode_mode1_cd(source, converted)
-            source = converted
         if "excludeCDPaths" in spec:
             paths = spec["excludeCDPaths"]
             if (spec["drive"] != "cdrom" or not isinstance(paths, list) or not paths

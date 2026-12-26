@@ -1,5 +1,5 @@
 // Covers live with the private runtime. A title without one gets a printed box in its media's colors.
-const coverIndex = '/runtime/boxart/covers-v2.json';
+const coverIndex = '/runtime/boxart/covers-v3.json';
 const boxColors = ['#1f5f8b', '#a63d2f', '#2f6b4f', '#5b3f8c', '#b0692a', '#1d6d74', '#8b2f5b', '#3b4a63'];
 
 export async function loadCovers() {
@@ -10,6 +10,11 @@ export async function loadCovers() {
 export function coverUrl(covers, source) {
     const file = covers.get(source);
     return file ? `/runtime/boxart/${file}` : '';
+}
+
+// Drawings stand in where no photo of the box was found. The file name tells them apart.
+export function isRecreated(covers, source) {
+    return covers.get(source)?.startsWith('recreated-') ?? false;
 }
 
 export function boxColor(source) {

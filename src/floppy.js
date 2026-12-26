@@ -23,6 +23,12 @@ function setFat(bytes, cluster, next) {
     }
 }
 
+const standardSizes = [160, 180, 320, 360, 720, 1200, 1440, 2880].map(kilobytes => kilobytes * 1024);
+
+export function isFloppySize(size) {
+    return standardSizes.includes(size);
+}
+
 const formats = {
     160: [8, 1, 1, 64, 0xfe, 1],
     360: [9, 2, 2, 112, 0xfd, 2],

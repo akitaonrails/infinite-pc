@@ -131,6 +131,8 @@
 }
 .shelf .box-face.is-generic .media-art { inset: auto 6% 5% 10%; width: auto; height: 56%; }
 
+.software-card .recreated-note { font-size: .8rem; font-style: italic; }
+
 .shelf .media-indicator { position: absolute; inset: 6px 6px auto; }
 
 @media (hover: hover) {

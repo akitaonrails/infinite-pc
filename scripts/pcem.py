@@ -68,6 +68,15 @@ CORE_SHA256 = "26ddc87421a7f7a842e12a76f4e83b578cf6c1c64c40e2893e390d0a47d9e377"
 MOUSE_REPLY_OFFSET = 0x1F1512
 MOUSE_CORE_SHA256 = "5d6cb5caec3cd3a61acaf28edffd98fc94d2e5b3660621c8cc25fe1baca11693"
 
+# A guest that ejects its CD calls image_eject(), which is empty, so the disc stays in the drive.
+# The CD function table gets a new function that clears image_path. The drive then reports that it
+# has no disc, and the page reads the same byte to update its Disk drives drawer.
+IMAGE_PATH_ADDRESS = 0x622A50
+EJECT_SLOT_OFFSET = 0x304B
+FIRST_ADDED_FUNCTION = 6328
+VOID_TYPE = 7
+FUNCTION_SECTION, CODE_SECTION = 3, 10
+
 WEB_FILES = ("index.html", "coi-sw.js", "css", "js", "pcem")
 
 
@@ -95,6 +104,7 @@ def prepare_fast_start(destination):
     atomic_write(destination / "index-fast.html", lambda handle: handle.write(launcher.encode()))
     prepare_cache_launcher(destination)
     prepare_mouse_launcher(destination)
+    prepare_eject_launchers(destination)
 
 
 def prepare_cache_launcher(destination):
@@ -140,6 +150,73 @@ def prepare_mouse_launcher(destination):
     atomic_write(destination / "js/emulator-mouse-v2.js", lambda handle: handle.write(emulator.encode()))
     launcher = launcher.replace(reference, "./js/emulator-mouse-v2.js")
     atomic_write(destination / "index-mouse-v2.html", lambda handle: handle.write(launcher.encode()))
+
+
+def leb128(value):
+    """Encode an unsigned number the way WebAssembly stores sizes and indexes."""
+    encoded = bytearray()
+    while value > 0x7F:
+        encoded.append(value & 0x7F | 0x80)
+        value >>= 7
+    return bytes(encoded + bytes([value]))
+
+
+def read_leb128(core, offset):
+    value = shift = 0
+    while True:
+        byte = core[offset]
+        offset += 1
+        value |= (byte & 0x7F) << shift
+        shift += 7
+        if byte < 0x80:
+            return value, offset
+
+
+def append_to_section(core, section, entry):
+    """Add one entry to the end of a WebAssembly section that starts with its entry count."""
+    offset = 8
+    while core[offset] != section:
+        size, start = read_leb128(core, offset + 1)
+        offset = start + size
+    size, start = read_leb128(core, offset + 1)
+    count, entries = read_leb128(core, start)
+    contents = leb128(count + 1) + core[entries:start + size] + entry
+    return core[:offset + 1] + leb128(len(contents)) + contents + core[start + size:]
+
+
+def eject_from_guest(core):
+    """Point the CD drive's eject entry at a new function that empties the drive."""
+    slot = leb128(FIRST_ADDED_FUNCTION)
+    core = core[:EJECT_SLOT_OFFSET] + slot + core[EJECT_SLOT_OFFSET + len(slot):]
+    # No locals; i32.const image_path; i32.const 0; i32.store8; end.
+    body = b"\x00\x41" + leb128(IMAGE_PATH_ADDRESS) + b"\x41\x00\x3a\x00\x00\x0b"
+    core = append_to_section(core, CODE_SECTION, leb128(len(body)) + body)
+    return append_to_section(core, FUNCTION_SECTION, leb128(VOID_TYPE))
+
+
+def prepare_eject_launchers(destination):
+    """Add launchers whose core empties the CD drive when the guest ejects the disc."""
+    core = (destination / "pcem/pcem.wasm").read_bytes()
+    mouse_core = acknowledge_stream_mode(core)
+    prepare_eject_launcher(destination, "cache-v4", "eject-v1", core, "'pcem/' + f + '?'",
+                           "'pcem/' + f.replace(/^pcem\\.wasm$/, 'pcem-eject-v1.wasm') + '?'")
+    prepare_eject_launcher(destination, "mouse-v2", "mouse-eject-v1", mouse_core,
+                           "'pcem-mouse-v1.wasm'", "'pcem-mouse-eject-v1.wasm'")
+
+
+def prepare_eject_launcher(destination, source, name, core, core_path, patched_path):
+    launcher = (destination / f"index-{source}.html").read_text(encoding="utf-8")
+    emulator = (destination / f"js/emulator-{source}.js").read_text(encoding="utf-8")
+    reference = f"./js/emulator-{source}.js"
+    method = "  cdEject() {"
+    if launcher.count(reference) != 1 or emulator.count(core_path) != 1 or emulator.count(method) != 1:
+        raise ValueError("The pinned PCem core loader changed.")
+    atomic_write(destination / f"pcem/pcem-{name}.wasm", lambda handle: handle.write(eject_from_guest(core)))
+    emulator = emulator.replace(core_path, patched_path).replace(
+        method, f"  cdInserted() {{ return this.Module.HEAPU8[{IMAGE_PATH_ADDRESS:#x}] !== 0; }}\n{method}")
+    atomic_write(destination / f"js/emulator-{name}.js", lambda handle: handle.write(emulator.encode()))
+    launcher = launcher.replace(reference, f"./js/emulator-{name}.js")
+    atomic_write(destination / f"index-{name}.html", lambda handle: handle.write(launcher.encode()))
 
 
 def git(*args, cwd):
@@ -327,6 +404,7 @@ def main():
     update = parser.add_mutually_exclusive_group()
     update.add_argument("--era-profiles-only", action="store_true", help="Prepare era profiles from a staged PCem runtime")
     update.add_argument("--cache-launcher-only", action="store_true", help="Prepare the startup cache launcher")
+    update.add_argument("--eject-launchers-only", action="store_true", help="Prepare the launchers that follow guest CD ejects")
     update.add_argument("--mouse-launcher-only", action="store_true", help="Prepare the Solaris mouse launcher")
     parser.add_argument("--checkout", type=Path, default=ROOT / ".infinite-pc" / "pcem")
     args = parser.parse_args()
@@ -335,6 +413,9 @@ def main():
         return
     if args.cache_launcher_only:
         prepare_cache_launcher(args.runtime / "pcem")
+        return
+    if args.eject_launchers_only:
+        prepare_eject_launchers(args.runtime / "pcem")
         return
     if args.mouse_launcher_only:
         prepare_mouse_launcher(args.runtime / "pcem")

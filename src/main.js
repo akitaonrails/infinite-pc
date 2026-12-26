@@ -12,7 +12,7 @@ import { drawerIcon } from './icons.js';
 import { driveArt, mediaFace, mediaFormat } from './media-drawer.js';
 import { attachShelfFilters, categoryFilterMarkup, mediaFilterMarkup, mediaKinds } from './media-filter.js';
 import { attachCarousel, carouselMarkup } from './carousel.js';
-import { boxColor, coverUrl, loadCovers } from './box-art.js';
+import { boxColor, coverUrl, isRecreated, loadCovers } from './box-art.js';
 import { exhibitPath, pageTitle } from './pages.js';
 import { escapeHtml as escape } from './escape-html.js';
 import { furnish } from './timeline/looks.js';
@@ -235,6 +235,10 @@ function boxFace(item, format) {
     <span class="media-label">${escape(item.name)}</span>`;
 }
 
+function recreatedNote(item) {
+    return isRecreated(covers, item.source) ? '<p class="recreated-note">AI-drawn box, not the original artwork.</p>' : '';
+}
+
 function softwareCard(item, index, { disks, available, entries, defaultFloppy }) {
     const floppies = disks.some(media => media.drive === 'fda' || media.drive === 'fdb');
     const preferred = disks[item.preferredDisk] || disks[0];
@@ -244,7 +248,7 @@ function softwareCard(item, index, { disks, available, entries, defaultFloppy })
         <summary class="media-tab">${boxFace(item, format)}</summary>
         <div class="media-controls">
             <span class="card-year">${escape(softwareLabel(item))}</span>
-            <p>${escape(item.note)}</p>
+            <p>${escape(item.note)}</p>${recreatedNote(item)}
             ${disks.length ? `<div class="software-mount">
                 <label>Disk <select data-software-image data-runtime disabled>
                     ${disks.map(media => `<option data-media-format="${mediaFormat(media)}" value="${entries.indexOf(media)}"${media === preferred ? ' selected' : ''}>${escape(media.name)}</option>`).join('')}
@@ -521,9 +525,9 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     const hasLauncher = name => fetch(runtime + name, { method: 'HEAD' })
         .then(response => response.ok).catch(() => false);
     // The Solaris X server needs a core that answers every PS/2 mouse command.
-    const mouseLauncher = exhibit.id === 'solaris-26' && hasLauncher('index-mouse-v2.html');
-    const cachedLauncher = hasLauncher('index-cache-v4.html');
-    const fastStart = hasLauncher('index-fast.html');
+    const mouseLaunchers = exhibit.id === 'solaris-26' ? ['index-mouse-eject-v1.html', 'index-mouse-v2.html'] : [];
+    const launchers = [...mouseLaunchers, 'index-eject-v1.html', 'index-cache-v4.html', 'index-fast.html'];
+    const available = Promise.all(launchers.map(hasLauncher));
     const eraProfiles = fetch(`${runtime}profiles/${eraVersion}.json`)
         .then(response => response.ok ? response.json() : null).catch(() => null);
     let profiles;
@@ -564,10 +568,7 @@ async function pcemPanel(exhibit, owned, entries, hasSoftware) {
     }
     if (exhibit.id === 'os2-13' && !refresh && !libraryLink(boot)) params.set('disk', runtime + 'profiles/at-type-2.img');
     if (startupCache) params.set('disk-cache', startupCache);
-    let launcher = 'index.html';
-    if (await mouseLauncher) launcher = 'index-mouse-v2.html';
-    else if (await cachedLauncher) launcher = 'index-cache-v4.html';
-    else if (await fastStart) launcher = 'index-fast.html';
+    const launcher = launchers[(await available).indexOf(true)] ?? 'index.html';
     const url = `${runtime}${launcher}?${params}`;
     if (!params.has('fd') && !params.has('cd') && !libraryLink(boot)) {
         return { html: `<p class="notice">Add boot media to this exhibit in <a href="${escape(url + '&autostart=0')}">PCem setup</a>.</p>` };
@@ -778,7 +779,7 @@ function libraryCard(item) {
         <summary class="media-tab">${boxFace(item, format)}</summary>
         <div class="media-controls">
             <span class="card-year">${escape(softwareLabel(item))} / ${escape(item.families.join(', '))}</span>
-            <p>${escape(item.note)}</p>
+            <p>${escape(item.note)}</p>${recreatedNote(item)}
             ${images.length && exhibits.length ? `<div class="library-exhibits">${exhibits.slice(0, 3).map(exhibit =>
                 `<a class="button small" href="${exhibitPath(exhibit)}#software">${escape(exhibit.name)} →</a>`).join('')}</div>` : ''}
             ${images.length ? `<div class="disk-images"><strong>${images.length} disk ${images.length === 1 ? 'image' : 'images'}</strong><ul>${images.map(entry => `<li>

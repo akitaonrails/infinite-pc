@@ -100,6 +100,7 @@ export function attachDriveControls(root, entries, mediaMovement) {
     return {
         approveMount,
         show,
+        mounted: drive => mounted.get(drive),
         snapshot() {
             return {
                 names: removableDrives.map(drive => mounted.get(drive)?.name || 'Empty'),

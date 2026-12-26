@@ -25,6 +25,9 @@ Use [the example manifest](../deploy/examples/private-media.json) as a template.
 - Use `wrap: "floppy-1440k-zip"` for a flat ZIP with DOS 8.3 names. Use `exclude` to omit redundant files and `replaceText` to set a plain-text configuration file’s guest paths. The Print Shop entry shows both options.
 - Use `wrap: "iso-archive"` to unpack a ZIP or self-extracting archive onto a CD. This requires 7-Zip and xorriso. `directory` starts from a folder inside the archive, `exclude` leaves files out, and `joliet: true` keeps long filenames for Windows.
 - Add `play` with a `directory` and `command` to put a `PLAY.BAT` on that CD. It copies a DOS game to `C:` once and starts it there, for games that write to their own folder.
+- Add `textFiles` with `{"NAME.CFG": ["line", "line"]}` to write a DOS text file onto that CD or replace one that is there, such as a game's sound settings. `rename` maps an archive path to a DOS 8.3 name.
+- Set `nested: true` with `wrap: "iso-archive"` when the download is an archive of self-extracting volumes.
+- Set `format: "raw-cd"` for a CD image with 2352-byte or 2448-byte sectors, in Mode 1 or Mode 2 Form 1. Add `wrap` to build a smaller CD from one of its folders. Older manifests call this `mode1-cd`.
 - Set `format` to a `qemu-img` input format such as `vpc` for VHD or `qcow2` to convert a non-raw hard disk during import.
 
 ```sh
@@ -100,7 +103,15 @@ Software cards show a cover when the runtime has one, and a drawn box with a flo
 python3 scripts/fetch-box-art.py "$root/web/private/runtime/boxart"
 ```
 
-The site reads `runtime/boxart/covers-v2.json`, which maps each software `source` to its image. Covers belong to their publishers. Keep them with the private runtime and out of Git. Published files are immutable, so pass a new name with `--index` and update `src/box-art.js` when covers change after a release.
+Titles without a photo get a box drawn by a Gemini image model from the descriptions in [deploy/box-art-recreated.json](../deploy/box-art-recreated.json). Run this after `fetch-box-art.py`, with `GEMINI_API_KEY` set. Every new picture is a paid request. Look at each result: redo misspelled lettering and any likeness of a real person. To redo one, delete its file and run the script again.
+
+```sh
+python3 scripts/generate-box-art.py "$root/web/private/runtime/boxart"
+```
+
+These files start with `recreated-`, and the site labels them as AI-drawn. A photo added to `deploy/box-art.json` later replaces the drawing.
+
+The site reads `runtime/boxart/covers-v3.json`, which maps each software `source` to its image. Covers belong to their publishers. Keep them with the private runtime and out of Git. Published files are immutable, so pass a new name with `--index` and update `src/box-art.js` when covers change after a release.
 
 ## Update the exploded views
 
@@ -190,6 +201,8 @@ python3 scripts/pcem.py --runtime "$root/private/runtime" --mouse-launcher-only
 ```
 
 Publish `pcem/pcem-mouse-v1.wasm` and `js/emulator-mouse-v2.js` before `index-mouse-v2.html`.
+
+The pinned PCem core ignores a CD eject from inside the guest. `--eject-launchers-only` adds `index-eject-v1.html` and `index-mouse-eject-v1.html`, whose core empties the drive so the **Disk drives** drawer can follow. A full run prepares them as well. Run it after the two commands above, and publish the `.wasm` and `.js` files before the launchers.
 
 Publish the files ending in `-era-v2.json` and `-era-v2.nvr` before `runtime/pcem/profiles/era-v2.json`. The manifest lets the app select the verified profile and older runtimes continue to use the original profiles. Personal disk identities stay tied to the installed image. Existing v86 checkpoints restore with the RAM they were saved with. New sessions use the catalog default.
 

@@ -8,5 +8,7 @@
 - Run `npm test`, `npm run build`, and `git diff --check`. For media changes, verify a real v86 and PCem mount-and-eject flow. Include checkpoint resume when the change affects saved state. Use unit tests for disk validation, mount selection, and backward compatibility.
 - Keep the software shelves in the drawer and on `/library` on the shared `carousel.js` and `media-filter.js`. A title without a cover must still show its drawn box.
 - Insert v86 floppies through the player’s `insertFloppy`, which corrects the layout v86 picks for 360 KB disks.
+- PCem does not report images it rejects, and it reopens floppy files by path on a restart. Check local images before mounting them, and give each drive its own file.
+- A resumed session must relink saved floppies through `floppies.resume`, or later guest writes never reach My Floppies.
 - Give each new software title a category in `software-categories.js`. Each exhibit needs an exploded view: see [the media guide](../docs/media.md#update-the-exploded-views).
 - Keep the CRT effects in `monitor.js` and `style.css` subtle. Check that small DOS and Windows text stays readable at 1× and 2× pixel density before changing scanline, stripe, or glow strength.

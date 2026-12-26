@@ -3,7 +3,7 @@ import { attachMyFloppies } from './my-floppies.js';
 import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk, machineStates } from './storage.js';
-import { transferFiles, transferFloppy, skipVerifyTransfers, useTwoSidedLayout } from './floppy.js';
+import { isFloppySize, transferFiles, transferFloppy, skipVerifyTransfers, useTwoSidedLayout } from './floppy.js';
 import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
 import { cacheHostedReads, finishAfterCommand, readCompressedMedia, readDiskImage, readDiskRange } from './disk-reads.js';
 import { cacheHostedCd } from './optical-reads.js';
@@ -12,10 +12,10 @@ import { attachMonitorMenu, fitDisplay, needsSmoothing, returnToCatalog, scaleMo
 import { onCatalogReturn, warnBeforeUnload } from './workbench.js';
 import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
+import { holdVerticalRetrace } from './vga-retrace.js';
 
 const MIB = 1024 * 1024;
 const bootOrders = { fda: 0x231, cdrom: 0x213, hda: 0x132 };
-const floppySizes = new Set([160, 180, 320, 360, 720, 1200, 1440, 2880].map(kb => kb * 1024));
 
 function hasLegacyPixelAspect(canvas) {
     // CGA, EGA and VGA rasters with non-square pixels filled a 4:3 monitor.
@@ -24,7 +24,7 @@ function hasLegacyPixelAspect(canvas) {
 
 function localImage(file, drive) {
     if (!file.size || (drive === 'cdrom' ? file.size % 2048
-        : drive === 'hda' ? file.size % 512 : !floppySizes.has(file.size))) {
+        : drive === 'hda' ? file.size % 512 : !isFloppySize(file.size))) {
         throw new Error(drive === 'cdrom' ? 'Choose a raw ISO image.'
             : drive === 'hda' ? 'Choose a sector-aligned raw hard disk image.' : 'Choose a standard raw floppy image.');
     }
@@ -279,6 +279,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     fda: floppy('fda'),
                     fdb: floppy('fdb'),
                     cd: mountedCD,
+                    savedFloppies: floppies.mountedIds(),
                     ...drives.snapshot(),
                 };
             }
@@ -446,7 +447,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                 } : undefined;
                 // v86 types a drive from its first disk, and a 360 KB drive cannot read 1.44 MB disks.
                 // A drive that starts empty is a 1.44 MB one, so the first disk goes in before power-on.
-                const firstFloppy = !checkpoint && floppy;
+                const firstFloppy = !checkpoint && (floppy?.url
+                    ? { buffer: await readDiskImage(floppy.url, bootFloppy) } : floppy);
                 emulator = new V86({
                     wasm_path: wasm,
                     bios: { url: '/runtime/seabios.bin' },
@@ -476,6 +478,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     });
                 });
                 skipVerifyTransfers(emulator.v86.cpu.devices.dma);
+                holdVerticalRetrace(emulator.v86.cpu);
                 if (firstFloppy) await insertFloppy('fda', firstFloppy);
                 persistentDisk = ideDisk(emulator);
                 cacheHostedReads(persistentDisk, hda, true);
@@ -549,6 +552,11 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     originDisk?.dosDevices ? 'CD-ROM (E:)' : 'CD-ROM';
                 if (checkpoint) {
                     drives.restore(checkpoint);
+                    for (const [drive, id] of Object.entries(checkpoint.savedFloppies ?? {})) {
+                        if (await floppies.resume(drive, id)) continue;
+                        const { name } = drives.mounted(drive);
+                        displayMounted(drive, `${name} (session copy, not saved to My Floppies)`);
+                    }
                 } else {
                     displayMounted('fda', selected.fda?.size ? selected.fda.name : floppy && bootFloppy?.name,
                         !selected.fda?.size && floppy ? bootFloppy : undefined);
@@ -600,6 +608,15 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         await emulator[`set_${drive}`](image);
         useTwoSidedLayout(emulator.v86.cpu.devices.fdc.drives[drive === 'fda' ? 0 : 1]);
     }
+
+    // v86 empties the drive when the guest ejects its CD, for example from Explorer, but sends no event.
+    setInterval(() => {
+        const drive = emulator?.v86?.cpu?.devices?.cdrom;
+        if (!drives.mounted('cdrom') || !drive || drive.has_disk()) return;
+        mountedCD = undefined;
+        displayMounted('cdrom', undefined, undefined, true);
+        text('CD ejected by the guest.');
+    }, 500);
 
     async function insertDisk(drive, image, name, entry) {
         await floppies.detach(drive, { movement: true });

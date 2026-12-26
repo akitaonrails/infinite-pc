@@ -38,5 +38,18 @@ class MouseLauncherTests(unittest.TestCase):
         self.assertFalse((self.runtime / "index-mouse-v2.html").exists())
 
 
+class GuestEjectTests(unittest.TestCase):
+    def test_numbers_use_the_webassembly_encoding(self):
+        for value, encoded in ((7, b"\x07"), (6328, b"\xb8\x31"), (pcem.IMAGE_PATH_ADDRESS, b"\xd0\xd4\x88\x03")):
+            self.assertEqual(pcem.leb128(value), encoded)
+            self.assertEqual(pcem.read_leb128(encoded, 0), (value, len(encoded)))
+
+    def test_an_entry_goes_to_the_end_of_its_section(self):
+        header = b"\0asm\x01\0\0\0"
+        core = header + b"\x01\x02\x01\xaa" + b"\x03\x02\x01\x05" + b"\x0a\x01\x00"
+        self.assertEqual(pcem.append_to_section(core, 3, b"\x07"),
+                         header + b"\x01\x02\x01\xaa" + b"\x03\x03\x02\x05\x07" + b"\x0a\x01\x00")
+
+
 if __name__ == "__main__":
     unittest.main()

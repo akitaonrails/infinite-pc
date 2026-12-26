@@ -885,6 +885,90 @@
       "sha256": "72e09ee618bdfcfa111573b51d4c21a5501cc23eb2df2c6ccd1f13f983ba4be3",
       "member": "2001-04_X08-19638_X06-05317_SQL2000_PER/image/SQL2000_PER.mdf",
       "format": "mode1-cd"
+    },
+    {
+      "software": "borland-c/31",
+      "name": "Borland C++ 3.1 program CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/bcpp31/BCPP31.ZIP",
+      "sha256": "ceaa8852dd2ee33aedd471595051931bf96b44efee2aa2cd3706e41e38426f84",
+      "wrap": "iso-archive",
+      "textFiles": {
+        "BIN/TURBOC.CFG": [
+          "-IE:\\INCLUDE",
+          "-LE:\\LIB"
+        ],
+        "BIN/TLINK.CFG": [
+          "-LE:\\LIB"
+        ]
+      }
+    },
+    {
+      "software": "borland-c/50",
+      "name": "Borland C++ Development Suite 5.02 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/Borland_C_Builder_Developers_Suite_V5/Borland_C%2B%2B_Builder_Developers_Suite_V5.iso",
+      "sha256": "c944d5d34db5072146c3852261b1837d6833c9664805af70f8bbb7b1c78abad5"
+    },
+    {
+      "software": "borland-c-builder/1x",
+      "name": "Borland C++Builder 1.0 Professional installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/borland-c-builder-professional-v-1.0-1997-cbp-10/Borland%20C%2B%2B%20Builder%20Professional%20V1.0%201997%20%5BCBP10%5D.ISO",
+      "sha256": "4de94c29e3ddb5508249fb9deebde73a83d56336c1cd8623585d75acea937c52"
+    },
+    {
+      "software": "borland-c-builder/5x",
+      "name": "Borland C++Builder 5 Standard installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/borland-c-builder-5.0-standard-edition/Borland%20-%20C%2B%2B%20Builder%205.0%20Standard%20Edition%20%282001%29.bin",
+      "sha256": "c9e5bcf2b39b96696207cbc57e1f0124b38763d6137ae0372b15dde40b9292f3",
+      "format": "raw-cd"
+    },
+    {
+      "software": "delphi/5x",
+      "name": "Borland Delphi 5 installation CD",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/delphi-5-archive/Delphi5.zip",
+      "sha256": "405b088ac74ee1980c1b4f1f843ad654667ac0adc221b74749ab161fa9311082",
+      "wrap": "iso-archive",
+      "directory": "Delphi5/DISK 1",
+      "joliet": true
+    },
+    {
+      "software": "microsoft-visual-studio/97",
+      "name": "Visual Studio 97 Professional \u2014 CD 1",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/microsoft-visual-studio-97-professional-edition-disc-1/Microsoft%20Visual%20Studio%2097%20Professional%20Edition%20-%20Disc%201.iso",
+      "sha256": "eb8dc4df9aa618749ddffe59114586adbe0d0c4f89e543afe4addae6fef9d438"
+    },
+    {
+      "software": "microsoft-visual-studio/97",
+      "name": "Visual Studio 97 Professional \u2014 CD 2",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/microsoft-visual-studio-97-professional-edition-disc-2/Microsoft%20Visual%20Studio%2097%20Professional%20Edition%20-%20Disc%202.iso",
+      "sha256": "488480e0313659bc47a43931597cc8303441a8825aec42baa8bc14caa9b0d5c3"
+    },
+    {
+      "software": "microsoft-visual-studio/97",
+      "name": "Visual Studio 97 Professional \u2014 CD 3",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/microsoft-visual-studio-97-professional-edition-disc-3/Microsoft%20Visual%20Studio%2097%20Professional%20Edition%20-%20Disc%203.iso",
+      "sha256": "99101fb01f564ba9cc50cbcbf862c334cd1be16a2e8c277cb81f9a500cb6413f"
+    },
+    {
+      "software": "microsoft-visual-studio/60",
+      "name": "Visual Studio 6.0 Professional \u2014 CD 1",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/vsp600enu/VSP600ENU1.iso",
+      "sha256": "2634ca448163539878b7c405c11ef359bf0ddc4f05d26b9575e0b9f819f6427f"
+    },
+    {
+      "software": "microsoft-visual-studio/60",
+      "name": "Visual Studio 6.0 Professional \u2014 CD 2",
+      "drive": "cdrom",
+      "url": "https://archive.org/download/vsp600enu/VSP600ENU2.iso",
+      "sha256": "5ea2ed54abade31a19981a29f005b384c84582c58b1bb7594c8d693cf70ea1ed"
     }
   ]
 }
