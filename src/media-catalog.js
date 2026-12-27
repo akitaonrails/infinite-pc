@@ -1,4 +1,5 @@
 export const mediaIndexPaths = [
+    '/media/index-software-library-v5.json',
     '/media/index-software-library-v4.json',
     '/media/index-software-library-v3.json',
     '/media/index-guest-performance-v6.json',

@@ -492,6 +492,8 @@ Boot each disk and run `TYPE C:\NET\MTCP.CFG`. Open a second guest and ping its 
 
 Boot a copy of the prepared Windows Me disk using `winme-pci.json`. The matching inbox adapter is **Realtek RTL8029(AS) PCI Ethernet Adapter**. Let Plug and Play finish and restart when prompted. If asked for installation files, use the original Windows Me `WIN9X` media. Run `WINIPCFG` to check the Realtek adapter and confirm it obtained a browser LAN address. Shut down from the Start menu, export the disk, and verify that it starts without a hardware wizard. The previous disk uses `winme.json` with the original ISA configuration.
 
+The default Windows Me disk uses the 32-bit IDE driver, which gives Windows its CD-ROM drive. Older entries have that driver renamed to `C:\WINDOWS\SYSTEM\IOSUBSYS\ESDI_506.BAK`, so they show no CD drive and read the hard disk through the BIOS. To repair one, rename the file to `ESDI_506.PDR` and restart. Then open **Device Manager → Disk drives → GENERIC IDE DISK TYPE47 → Settings**, tick **DMA**, and restart again. Without DMA, the desktop took about 50 seconds to appear instead of 28 on the test computer. Shut down from the Start menu before importing the disk.
+
 ### Windows 98 SE display driver
 
 The default Windows 98 disk uses the QEMU driver from [VMDisp9x 1.2025.0.119](https://github.com/JHRobotics/vmdisp9x/releases/tag/v1.2025.0.119) (MIT) at 800×600 in 16-bit color. To add it to another disk, copy `qemumini.drv`, `qemumini.vxd`, `vmdisp9x.dll`, `vmdisp9x.inf`, `vmhal9x.dll`, `vmhal486.dll`, and `license.txt` to `C:\VMDISP9X`. In the guest, open **Display Properties → Settings → Advanced → Adapter → Change** and choose **Have Disk**. Restart, set the resolution, and shut down from the Start menu before archiving the disk.

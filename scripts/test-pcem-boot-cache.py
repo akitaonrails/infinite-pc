@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the later read list added to a PCem startup cache."""
+"""Check which reads go in a PCem startup cache and which go in its later read list."""
 
 import importlib.util
 import json
@@ -47,6 +47,16 @@ class LaterReads(unittest.TestCase):
 
     def test_ignores_reads_from_other_disks(self):
         self.assertEqual(self.add([[4 * BLOCK, BLOCK]], "b" * 64 + ".img")["later"], [])
+
+
+class StartupReads(unittest.TestCase):
+    def test_merges_reads_that_touch(self):
+        self.assertEqual(boot_cache.earliest_spans([[4, 2], [0, 2], [2, 1], [5, 3]]), [[0, 3], [4, 8]])
+
+    def test_keeps_the_earliest_reads_when_the_cache_is_full(self):
+        half = boot_cache.MAX_BYTES // 2
+        reads = [[4 * half, half], [0, half], [2 * half, 1]]
+        self.assertEqual(boot_cache.earliest_spans(reads), [[0, half], [4 * half, 5 * half]])
 
 
 if __name__ == "__main__":

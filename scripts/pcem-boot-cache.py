@@ -43,6 +43,27 @@ def add_later_reads(media, index, trace, output):
     print(f"{report['id']}: {len(later)} later blocks")
 
 
+def merge_spans(ranges):
+    spans = []
+    for start, length in sorted(ranges):
+        end = start + length
+        if spans and start <= spans[-1][1]:
+            spans[-1][1] = max(spans[-1][1], end)
+        else:
+            spans.append([start, end])
+    return spans
+
+
+def earliest_spans(ranges):
+    """Merge the reads that fit in the cache, in the order the guest made them. The rest belong in the later list."""
+    spans = merge_spans(ranges)
+    kept = len(ranges)
+    while sum(end - start for start, end in spans) > MAX_BYTES:
+        kept -= 1
+        spans = merge_spans(ranges[:kept])
+    return spans
+
+
 def prepare(media, index, trace, output):
     catalog = json.loads(index.read_text())
     report = json.loads(trace.read_text())
@@ -54,16 +75,10 @@ def prepare(media, index, trace, output):
     if not re.fullmatch(r"[a-f0-9]{64}\.img", image):
         raise ValueError("Use a content-addressed PCem hard disk.")
     size = master["size"]
-    ranges = sorted(profile["diskReadTrace"][image])
-    spans = []
-    for start, length in ranges:
-        end = start + length
-        if start < 0 or length <= 0 or end > size:
-            raise ValueError("The trace contains a range beyond the master disk.")
-        if spans and start <= spans[-1][1]:
-            spans[-1][1] = max(spans[-1][1], end)
-        else:
-            spans.append([start, end])
+    ranges = profile["diskReadTrace"][image]
+    if any(start < 0 or length <= 0 or start + length > size for start, length in ranges):
+        raise ValueError("The trace contains a range beyond the master disk.")
+    spans = earliest_spans(ranges)
     total = sum(end - start for start, end in spans)
     if not 0 < total <= MAX_BYTES or len(spans) > 1024:
         raise ValueError("The trace exceeds the PCem startup cache limits.")
