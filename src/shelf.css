@@ -90,6 +90,38 @@
     overflow: hidden;
 }
 .shelf .media-card[open] .media-label { color: var(--dark-ink); }
+.shelf .media-caption { position: relative; padding-inline: 24px; text-align: center; }
+.share-button {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--cream);
+    opacity: .5;
+}
+.media-card[open] .share-button { color: var(--dark-ink); }
+.media-card:hover .share-button { opacity: .75; }
+.shelf .share-button:hover, .shelf .share-button:focus-visible { background: rgb(169 104 60 / .35); opacity: 1; }
+.share-button svg { width: 15px; fill: currentColor; stroke: currentColor; }
+.share-button [role=status]:not(:empty) {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 4px);
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--lime);
+    color: var(--dark-ink);
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
 .shelf .media-controls {
     max-height: calc(var(--card) * 4 / 3 + 48px);
     margin: 0;

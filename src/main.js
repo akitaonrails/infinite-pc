@@ -1,6 +1,7 @@
 import catalog from './catalog.json' with { type: 'json' };
 import { softwareCategory } from './software-categories.js';
-import { collectLibraryMedia, compatibleLibraryMedia, software, softwareFor, visibleSoftwareTitles } from './software.js';
+import { collectLibraryMedia, compatibleLibraryMedia, releaseYear, software, softwareFor, visibleSoftwareTitles } from './software.js';
+import { attachShareButtons, exhibitForSoftware, linkedSoftware, shareButton } from './software-links.js';
 import { attachDrawerDock, attachPowerSwitch } from './workbench.js';
 import { floppyDrawer, savedFloppyPicker } from './my-floppies.js';
 import { serveBrowserLan } from './network.js';
@@ -21,6 +22,7 @@ import './media-drawer.css';
 import './shelf.css';
 
 const app = document.querySelector('#app');
+attachShareButtons(app);
 const hostname = 'https://winworldpc.com/product/';
 const custom = {
     id: 'custom', name: 'Custom PC', family: 'Custom', engine: 'v86', machine: 'Generic x86 PC',
@@ -54,6 +56,7 @@ function libraryLink(entry) {
     return entry?.url?.startsWith('/media/objects/') ? mediaUrl(entry.url) : '';
 }
 
+const isInstalled = exhibit => Boolean(media[exhibit.id]?.some(item => item.drive === 'hda'));
 const exhibitNetwork = exhibit => media[exhibit.id]?.find(item => item.drive === 'hda')?.network;
 const mark = '<span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>';
 const navigation = [['/catalog', 'Catalog'], ['/library', 'Software'], ['/run', 'Custom PC'], ['/about', 'About']];
@@ -77,7 +80,7 @@ function layout(content, current = '') {
 function state(exhibit) {
     if (exhibit.engine === 'archive') return ['Archive entry', 'archive'];
     if (exhibit.engine === 'pcem' && !media[exhibit.id]?.length) return ['Private setup', 'archive'];
-    if (media[exhibit.id]?.some(item => item.drive === 'hda')) return ['Ready to boot', 'ready'];
+    if (isInstalled(exhibit)) return ['Ready to boot', 'ready'];
     if (media[exhibit.id]?.some(item => item.drive === 'fda' || item.drive === 'cdrom')) {
         return exhibit.desktopFirst ? ['Installer only', 'installer'] : ['Ready to boot', 'ready'];
     }
@@ -221,9 +224,7 @@ function softwareLabel(item) {
     return item.gameYear ? `${item.gameYear} / Game / ${item.kind}` : item.kind;
 }
 
-const releaseYear = item => item.gameYear ?? item.years[0];
-
-function boxFace(item, format) {
+function boxFace(item, format, sharedOn) {
     const cover = coverUrl(covers, item.source);
     const front = cover
         ? `<img src="${escape(cover)}" alt="" loading="lazy" decoding="async">`
@@ -232,20 +233,20 @@ function boxFace(item, format) {
         ${front}${mediaFace(format)}
         <span class="media-indicator" data-media-indicator hidden></span>
     </span>
-    <span class="media-label">${escape(item.name)}</span>`;
+    <span class="media-caption"><span class="media-label">${escape(item.name)}</span>${sharedOn ? shareButton(sharedOn, item) : ''}</span>`;
 }
 
 function recreatedNote(item) {
     return isRecreated(covers, item.source) ? '<p class="recreated-note">AI-drawn box, not the original artwork.</p>' : '';
 }
 
-function softwareCard(item, index, { disks, available, entries, defaultFloppy }) {
+function softwareCard(item, index, { exhibit, disks, available, entries, defaultFloppy }) {
     const floppies = disks.some(media => media.drive === 'fda' || media.drive === 'fdb');
     const preferred = disks[item.preferredDisk] || disks[0];
     const format = preferred ? mediaFormat(preferred) : 'pending';
     const url = archiveSource(item);
     return `<details class="software-card media-card" name="software-media" data-media-disk="${index}">
-        <summary class="media-tab">${boxFace(item, format)}</summary>
+        <summary class="media-tab">${boxFace(item, format, disks.length && exhibit !== custom && exhibit)}</summary>
         <div class="media-controls">
             <span class="card-year">${escape(softwareLabel(item))}</span>
             <p>${escape(item.note)}</p>${recreatedNote(item)}
@@ -292,6 +293,24 @@ function attachSoftwareShelf(drawer, shelf) {
     }
     search.addEventListener('input', filter);
     filter();
+}
+
+// Opens the card of the title a link names and explains how to start it. Returns the card's mount button.
+function showLinkedSoftware(root, shelf, source) {
+    const index = shelf.findIndex(({ item, disks }) => item.source === source && disks.length);
+    const hint = document.createElement('p');
+    hint.className = 'player-status linked-software';
+    root.querySelector('.player-stage').append(hint);
+    if (index < 0) {
+        hint.textContent = 'The software in this link is not available on this PC.';
+        return undefined;
+    }
+    const { item } = shelf[index];
+    hint.innerHTML = `<strong>${escape(item.name)}:</strong> ${escape(item.note)}`;
+    const card = root.querySelector(`#software [data-media-disk="${index}"]`);
+    card.open = true;
+    root.querySelector('#software').addEventListener('toggle', () => card.scrollIntoView({ block: 'nearest' }), { once: true });
+    return card.querySelector('[data-action=mount-software]');
 }
 
 function driveFace(drive, label, initial) {
@@ -635,7 +654,7 @@ async function player(exhibit) {
     const installer = desktopFirst && new URLSearchParams(location.search).get('install') === '1';
     const cleanBoot = exhibit.id === 'win95' && !installer && new URLSearchParams(location.search).get('clean') === '1';
     const savedHD = !cleanBoot && workbench.savedHD && (isCustom || exhibit.year >= 1990 && exhibit.disk >= 64);
-    const installed = owned.some(item => item.drive === 'hda');
+    const installed = isInstalled(exhibit);
     if (['chicago-58s', 'winme'].includes(exhibit.id) && installed && !installer) exhibit = { ...exhibit, engine: 'pcem' };
     const canBoot = exhibit.engine === 'v86';
     const chicagoSetup = installer && exhibit.id === 'chicago-58s';
@@ -713,7 +732,9 @@ async function player(exhibit) {
         ${exhibit.id === 'win95' ? '<p>In Windows 95, open <strong>Start → Run</strong>, enter <code>winipcfg</code>, and select the Ethernet adapter. An address in <code>192.168.77.x</code> means it is connected to the browser LAN.</p>' : ''}
         <p>For manual setup, choose a unique address from <code>192.168.77.10</code> to <code>192.168.77.99</code> with subnet mask <code>255.255.255.0</code>. Leave the gateway and DNS blank.</p>`, { id: 'network' }) : '';
     const shelf = softwareShelf(suggested, entries, canBoot ? ['fda', 'fdb', 'cdrom'] : alternate.drives || []);
-    const defaultFloppy = exhibit.family === 'DOS' && !exhibit.disk ? 'fdb' : 'fda';
+    // A PC that starts from a floppy keeps it in A:.
+    const startsFromFloppy = !exhibit.disk || (!installed && owned.some(item => item.drive === 'fda'));
+    const defaultFloppy = startsFromFloppy ? 'fdb' : 'fda';
     const programs = suggested.length ? drawer('Software library',
         `<div class="shelf-tools">
             <label class="drawer-search"><span class="sr-only">Search software</span>
@@ -722,7 +743,7 @@ async function player(exhibit) {
             ${mediaFilterMarkup()}
             ${categoryFilterMarkup(suggested)}
         </div>
-        ${carouselMarkup(shelf.map((title, index) => softwareCard(title.item, index, { ...title, entries, defaultFloppy })).join(''),
+        ${carouselMarkup(shelf.map((title, index) => softwareCard(title.item, index, { ...title, exhibit, entries, defaultFloppy })).join(''),
             { id: 'drawer-software-results', label: 'Software' })}
         <p aria-live="polite" data-software-empty></p>
         ${exhibit.family === 'DOS' && !exhibit.disk ? '<p>Mount program disks in <strong>B:</strong> and type <code>B:</code> at the DOS prompt. Keep the DOS disk in A:.</p>'
@@ -747,6 +768,8 @@ async function player(exhibit) {
     attachExplodedView(root, exhibit.id);
     const softwareDrawer = root.querySelector('#software');
     if (softwareDrawer) attachSoftwareShelf(softwareDrawer, shelf);
+    const linked = showMonitor && !installer && !installerOnly && linkedSoftware(location.search);
+    const linkedMount = linked ? showLinkedSoftware(root, shelf, linked) : undefined;
     function showSoftware() {
         if (location.hash !== '#software' || !softwareDrawer) return;
         softwareDrawer.open = true;
@@ -761,10 +784,10 @@ async function player(exhibit) {
     try {
         if (alternate.url) {
             const { attachPCem } = await import('./pcem-player.js');
-            attachPCem(root, exhibit, alternate, entries);
+            attachPCem(root, exhibit, alternate, entries, linkedMount);
         } else if (canBoot) {
             const { attachPlayer } = await import('./player.js');
-            attachPlayer(root, exhibit, entries, media.blank || {}, workbench, { installer, installerBase, libraryCD, cleanBoot });
+            attachPlayer(root, exhibit, entries, media.blank || {}, workbench, { installer, installerBase, libraryCD, cleanBoot, linkedMount });
         }
     } catch {
         root.querySelector('.player-status').textContent = 'The emulator could not be loaded.';
@@ -776,7 +799,7 @@ function libraryCard(item) {
     const exhibits = catalog.filter(exhibit => softwareFor(exhibit, [item], exhibitNetwork(exhibit)).length && state(exhibit)[1] === 'ready');
     const format = images.length ? mediaFormat(images[item.preferredDisk] || images[0]) : 'pending';
     return `<details class="software-card media-card" name="software-media">
-        <summary class="media-tab">${boxFace(item, format)}</summary>
+        <summary class="media-tab">${boxFace(item, format, images.length && exhibitForSoftware(item, exhibits, isInstalled))}</summary>
         <div class="media-controls">
             <span class="card-year">${escape(softwareLabel(item))} / ${escape(item.families.join(', '))}</span>
             <p>${escape(item.note)}</p>${recreatedNote(item)}

@@ -28,10 +28,15 @@ export function checkpointMedia(checkpoint, entries) {
     });
 }
 
-export function mountDecision(current, { entry, nextFrom } = {}) {
+// Catalog disks that a shared link may take out of a drive without asking. The site put them there itself, but
+// a floppy in a resumed session can hold changes.
+export const linkedMountOptions = { fresh: { replaceable: removableDrives }, resumed: { replaceable: ['cdrom'] } };
+
+export function mountDecision(current, { entry, nextFrom, replaceable = [] } = {}) {
     if (!current) return 'insert';
     if (entry && current.entry === entry) return 'already-mounted';
     if (entry && nextFrom && current.entry === nextFrom) return 'insert';
+    if (current.entry && replaceable.includes(current.entry.drive)) return 'insert';
     return 'confirm';
 }
 
@@ -117,7 +122,7 @@ export function attachDriveControls(root, entries, mediaMovement) {
     };
 }
 
-export async function mountSoftwareDisk(button, entries, mount) {
+export async function mountSoftwareDisk(button, entries, mount, options) {
     const controls = button.closest('.software-mount');
     const disks = controls.querySelector('[data-software-image]');
     const floppy = controls.querySelector('[data-software-drive]');
@@ -136,6 +141,7 @@ export async function mountSoftwareDisk(button, entries, mount) {
         : undefined;
     try {
         const result = await mount(drive, entry, {
+            ...options,
             nextFrom,
             onInsert() {
                 status.dataset.mountState = 'loading';

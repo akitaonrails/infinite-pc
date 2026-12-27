@@ -149,7 +149,7 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-
     --screen-edge: clamp(4px, .8vmin, 9px);
     --screen-surround: calc(2 * (var(--crt-padding) + var(--bezel-padding) + var(--screen-edge)) + 6px);
     width: min(calc(100% - 24px), 1440px,
-        max(240px, calc((100dvh - var(--dock-height) - var(--screen-surround) - 100px - var(--leave-space) - var(--sign-in-space, 0px))
+        max(240px, calc((100dvh - var(--dock-height) - var(--screen-surround) - 100px - var(--leave-space) - var(--sign-in-space, 0px) - var(--linked-space, 0px))
             * var(--guest-aspect) + var(--screen-surround))));
     min-height: 100dvh;
     margin: 0 auto;
@@ -159,7 +159,8 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; flex: none; accent-
 }
 /* Wide windows leave room beside the monitor, squarer ones need it above. */
 @media (max-aspect-ratio: 27 / 20) { #player { --leave-space: 60px; } }
-#player:has(.player-status + .player-status) { --sign-in-space: 28px; }
+#player:has(.linked-software) { --linked-space: 44px; }
+#player:has(.player-status + .player-status:not(.linked-software)) { --sign-in-space: 28px; }
 #player:has(.sign-in-card) { --sign-in-space: 34px; }
 #player:has(.sign-in-card[open]) { --sign-in-space: 82px; }
 .player-stage { min-width: 0; }

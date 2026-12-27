@@ -11,6 +11,7 @@ Inspired by [Infinite Mac](https://infinitemac.org/), Infinite PC organizes mach
 - **27 machines from 1981 to 2000:** DOS, Windows, OS/2, GEM, GeoWorks, Linux, and Unix, each on a computer of its time.
 - **A 3D timeline and a shelf** to browse by mouse, keyboard, touch, or a searchable catalog.
 - **Software library** with box art, search, and categories: games, office suites, developer tools, and more. Mount a title with one click.
+- **Links to software:** share a link that starts the right PC with the title’s disk already in the drive.
 - **Drives that behave like drives:** swap floppies and CDs while the PC runs, eject from the guest, attach your own images, and move files on a transfer floppy.
 - **Your changes are kept** in the browser: personal hard disks, My Floppies, a shared Saved HD, and saved sessions you can resume.
 - **Copy and paste** between your computer and the guest, with accents translated for the old system.
@@ -31,6 +32,8 @@ Move along the timeline with the on-screen arrows, the mouse wheel, a swipe, or 
 | I | Show or hide the machine details |
 
 **Leave PC** returns to the timeline, and `/catalog` lists the same exhibits in a searchable grid. The bezel menu opens display settings, fullscreen, and guest screenshots. Use the bottom drawers to mount a floppy or CD, search the software library, or create a writable floppy under **My Floppies**. Multi-disk installers can use **Mount next disk** to swap media in the same drive.
+
+Use the share icon beside a title to copy its link, such as `/1994/msdos-622?software=game/dune-2`. Opening it turns on that PC, mounts the title's first disk, and shows how to start it. You still run the program or installer inside the guest. A link copied from a PC's **Software library** drawer opens that PC. On `/library`, the site picks an installed PC from the title's time.
 
 ### Copy and paste
 

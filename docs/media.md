@@ -91,6 +91,8 @@ Install dosfstools, mtools, Info-ZIP `unzip`, 7-Zip, and xorriso before provisio
 
 Open **Software library** and choose a category: games, productivity, development, utilities, graphics, internet, or systems. Filter the shelf by **Floppy** or **CD-ROM**. Move along it with the mouse wheel, the arrow keys, Page Up, Page Down, Home, or End. On a running exhibit, open its **Software library** drawer, choose **Games**, and mount the game's disk. New titles get their category from `src/software-categories.js`. The year on a card describes the game edition. The operating-system filter describes the guest that can use the media. Copy DOS games that write files to your personal `C:` drive before running them. From the MS-DOS 6.22 exhibit, the virtual CD is normally `E:`.
 
+Shared links use the title's `source`, as in `/1994/msdos-622?software=game/dune-2`. Keep a title's `source` and an exhibit's path once they are published, or links to them stop working. Put the platform that runs a title best first in `families`, because `/library` links prefer it. To check that links start each PC and mount the disk, run `scripts/check-software-links.mjs`.
+
 The installed Windows 3.1 disk has no CD driver, so list its games on floppies. The Windows 98 disk runs in high color and plays DirectDraw games. To list a game on selected PCs only, use `exhibits`.
 
 The collection uses preserved downloads from [RGB Classic Games](https://www.classicdosgames.com/), [DOS Games](https://dosgames.com/), and the Internet Archive’s [Age of Kings](https://archive.org/details/ao-e-2demo) and [The Conquerors](https://archive.org/details/AgeOfEmpiresIiTheConquerorsDemo) items.

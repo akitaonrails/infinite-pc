@@ -8,6 +8,11 @@ const recordings = {
     'optical-eject': { file: 'cdrom-eject.wav', volume: 0.8, takes: 1, setting: 'optical' },
 };
 
+// Calls `resume` on input that lets a page play sound.
+export function onSoundAllowed(page, resume) {
+    for (const type of ['pointerup', 'keydown']) page.addEventListener(type, resume, { capture: true });
+}
+
 export function diskActivity(root) {
     const lamp = root.querySelector('.disk-light');
     const tracks = Object.fromEntries(Object.keys(recordings).map(kind => [kind, {
@@ -72,6 +77,10 @@ export function diskActivity(root) {
             } catch {
                 // Drive indicators still work when browser audio is unavailable.
             }
+        },
+        // Browsers keep sound off until the first click or key press, which can come after power-on.
+        resumeSound() {
+            if (audio?.state === 'suspended') audio.resume().catch(() => {});
         },
         pulse(kind = 'hard') {
             if (kind === 'hard') {

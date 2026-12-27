@@ -1,10 +1,10 @@
-import { diskActivity } from './drive-audio.js';
+import { diskActivity, onSoundAllowed } from './drive-audio.js';
 import { attachMyFloppies } from './my-floppies.js';
 import { V86 } from 'v86';
 import wasm from '../node_modules/v86/build/v86.wasm?url';
 import { diskStore, download, ideDisk, machineStates } from './storage.js';
 import { isFloppySize, transferFiles, transferFloppy, skipVerifyTransfers, useTwoSidedLayout } from './floppy.js';
-import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
+import { attachDriveControls, linkedMountOptions, mountSoftwareDisk } from './drive-controls.js';
 import { cacheHostedReads, finishAfterCommand, readCompressedMedia, readDiskImage, readDiskRange } from './disk-reads.js';
 import { cacheHostedCd } from './optical-reads.js';
 import { connectBrowserLan } from './network.js';
@@ -94,7 +94,7 @@ async function exportRemoteDisk(entry, blocks, file = 'personal-disk.img') {
     }
 }
 
-export function attachPlayer(root, exhibit, entries, blank, workbench, { installer, installerBase, libraryCD, cleanBoot }) {
+export function attachPlayer(root, exhibit, entries, blank, workbench, { installer, installerBase, libraryCD, cleanBoot, linkedMount }) {
     const form = root.querySelector('#boot-options');
     const powerButton = root.querySelector('[data-power]');
     const screen = root.querySelector('.guest-screen');
@@ -397,6 +397,11 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         for (const release of releases.splice(0)) release();
     }
 
+    onSoundAllowed(document, () => {
+        disk.resumeSound();
+        const context = emulator?.speaker_adapter?.audio_context;
+        if (context?.state === 'suspended' && emulator.is_running()) context.resume().catch(() => {});
+    });
     if (powerButton) {
         powerButton.addEventListener('click', () => form.requestSubmit());
         powerButton.disabled = false;
@@ -613,6 +618,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
                     : 'Click the screen to use the keyboard.';
                 text(`${running} ${input}`);
                 fit();
+                if (linkedMount) serial(() => mountSoftwareDisk(linkedMount, entries, mountCatalogDisk,
+                    checkpoint ? linkedMountOptions.resumed : linkedMountOptions.fresh));
             } catch (error) {
                 disconnectLan();
                 await emulator?.destroy().catch(() => {});
@@ -662,8 +669,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
         if (drives.approveMount(drive, name) === 'insert') await insertDisk(drive, image, name);
     }
 
-    async function mountCatalogDisk(drive, entry, { nextFrom, onInsert } = {}) {
-        const decision = drives.approveMount(drive, entry.name, { entry, nextFrom });
+    async function mountCatalogDisk(drive, entry, { onInsert, ...options } = {}) {
+        const decision = drives.approveMount(drive, entry.name, { entry, ...options });
         if (decision !== 'insert') return decision;
         onInsert?.();
         const hosted = hostedImage(entry);
@@ -792,7 +799,8 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
 
     onCatalogReturn(root, () => Boolean(emulator), () => serial(() => finish(true)));
     warnBeforeUnload(() => emulator && !finishing);
-    if (defaultMaster && statesEnabled()) {
+    if (linkedMount) form.requestSubmit();
+    else if (defaultMaster && statesEnabled()) {
         diskStore(checkpointKeyFor(defaultMaster), 'readonly').then(checkpoint => {
             if (!checkpoint || !statesEnabled() || starting || emulator || closing) return;
             form.requestSubmit();

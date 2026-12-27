@@ -1,9 +1,9 @@
-import { diskActivity } from './drive-audio.js';
+import { diskActivity, onSoundAllowed } from './drive-audio.js';
 import { attachMyFloppies } from './my-floppies.js';
 import screenStyles from './pcem-screen.css?inline';
 import { attachMonitorMenu, fitDisplay, needsSmoothing, os2ShutdownScreen, returnToCatalog, scaleMouseMotion, setScanlineRaster } from './monitor.js';
 import { openPCemDisk } from './pcem-disk.js';
-import { attachDriveControls, mountSoftwareDisk } from './drive-controls.js';
+import { attachDriveControls, linkedMountOptions, mountSoftwareDisk } from './drive-controls.js';
 import { isIsoImage, readDiskImage } from './disk-reads.js';
 import { isFloppySize } from './floppy.js';
 import { reportSkippedChanges, retryChange } from './pcem-media.js';
@@ -26,9 +26,13 @@ async function checkLocalImage(drive, file) {
     }
 }
 
+// A period BIOS tries to start from a floppy or CD it finds, so a linked disk waits until the installed system
+// writes to its hard disk. A saved disk may hold no new blocks for a long time, which the limit covers.
+const LINKED_MOUNT_LIMIT = 120_000;
+
 // The standalone PCem UI stays available. In an exhibit, its engine runs
 // in a same-origin frame and the exhibit owns the visible controls.
-export function attachPCem(root, exhibit, config, entries) {
+export function attachPCem(root, exhibit, config, entries, linkedMount) {
     const screen = root.querySelector('.pcem-screen');
     const power = root.querySelector('[data-power]');
     const lamp = root.querySelector('.power');
@@ -131,6 +135,12 @@ export function attachPCem(root, exhibit, config, entries) {
         }
     }
 
+    function resumeSound() {
+        disk.resumeSound();
+        if (pc?.emu.audioCtx?.state === 'suspended') pc.emu.resumeAudio();
+    }
+    onSoundAllowed(document, resumeSound);
+
     if (power) power.disabled = false;
     power?.addEventListener('click', async () => {
         disk.prepareSound();
@@ -165,6 +175,7 @@ export function attachPCem(root, exhibit, config, entries) {
             doc.head.append(style);
             applyMonitorSettings();
             clipboard.watch(session.contentWindow);
+            onSoundAllowed(doc, resumeSound);
             const canvas = doc.getElementById('screen');
             if (canvas) {
                 const fit = () => {
@@ -247,7 +258,15 @@ export function attachPCem(root, exhibit, config, entries) {
                         }
                         originalState(state);
                     };
-                    let dirty = 0;
+                    const running = performance.now();
+                    let waitingMount = linkedMount;
+                    function mountLinked() {
+                        const button = waitingMount;
+                        waitingMount = undefined;
+                        run(() => mountSoftwareDisk(button, entries, mountEntry, linkedMountOptions.fresh));
+                    }
+                    if (waitingMount && !config.installed) mountLinked();
+                    let dirty;
                     let safe = 0;
                     const monitor = setInterval(() => {
                         if (frame !== session || emu.state() === 0) {
@@ -269,6 +288,7 @@ export function attachPCem(root, exhibit, config, entries) {
                                 if (module._wasm_diskio_block_state(diskId, block) === 2) changed++;
                             }
                             if (changed !== dirty) disk.pulse();
+                            if (waitingMount && (changed > dirty || performance.now() - running > LINKED_MOUNT_LIMIT)) mountLinked();
                             dirty = changed;
                         }
                         if (!config.os2 || emu.state() !== 1) return;
@@ -316,11 +336,11 @@ export function attachPCem(root, exhibit, config, entries) {
         }
     }
 
-    async function mount(drive, entry, files, { nextFrom, onInsert } = {}) {
+    async function mount(drive, entry, files, { onInsert, ...options } = {}) {
         const incoming = entry?.name || files[0]?.name;
         if (files.length) await checkLocalImage(drive, files[0]);
         if (incoming) {
-            const decision = drives.approveMount(drive, incoming, { entry, nextFrom });
+            const decision = drives.approveMount(drive, incoming, { entry, ...options });
             if (decision !== 'insert') return decision;
             onInsert?.();
         }
@@ -352,6 +372,8 @@ export function attachPCem(root, exhibit, config, entries) {
             throw error;
         }
     }
+
+    const mountEntry = (drive, entry, options) => mount(drive, entry, [], options);
 
     function run(action) {
         if (!pc || finishing) return;
@@ -394,7 +416,7 @@ export function attachPCem(root, exhibit, config, entries) {
             const entry = entries[Number(button.dataset.index)];
             run(() => mount(entry.drive, entry, []));
         } else if (action === 'mount-software' || action === 'mount-software-next') {
-            run(() => mountSoftwareDisk(button, entries, (target, entry, options) => mount(target, entry, [], options)));
+            run(() => mountSoftwareDisk(button, entries, mountEntry));
         } else if (action === 'save-pcem') {
             run(async () => {
                 const diskId = pc.emu.diskPathId(pc.ui.runningProfile.hdd?.[0]?.file);
@@ -460,4 +482,6 @@ export function attachPCem(root, exhibit, config, entries) {
             if (files.length) run(() => mount(drive.dataset.pcemDrive, null, files));
         });
     }
+
+    if (linkedMount) power?.click();
 }

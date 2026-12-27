@@ -89,6 +89,8 @@ export const software = [
     { name: 'GeoWrite and GeoDraw', families: ['Other'], years: [1993, 1993], kind: 'Floppy', source: 'geoworks', bundledWith: 'geos', note: 'These applications come with GeoWorks Ensemble. Use the installation floppies to reinstall them.' },
 ];
 
+export const releaseYear = item => item.gameYear ?? item.years[0];
+
 export function softwareFor(exhibit, titles = software, network) {
     return titles.filter(item => item.families.includes(exhibit.family)
         && (!item.requiresNetwork || item.requiresNetwork === network)
