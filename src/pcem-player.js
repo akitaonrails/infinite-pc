@@ -10,6 +10,9 @@ import { reportSkippedChanges, retryChange } from './pcem-media.js';
 import { onCatalogReturn, warnBeforeUnload } from './workbench.js';
 import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
+import { attachGuestClipboard } from './guest-clipboard.js';
+import { pasteCharset } from './paste-keys.js';
+import { pcemKeyboard, readTextScreen } from './pcem-guest.js';
 
 // PCem also reads the extended DMF and XDF disks of late Microsoft and IBM software.
 const extendedFloppySizes = [1720320, 1763328, 1884160];
@@ -40,15 +43,16 @@ export function attachPCem(root, exhibit, config, entries) {
     let finishing = false;
     let pending = Promise.resolve();
     const motion = scaleMouseMotion();
+    async function captureScreen() {
+        const canvas = frame?.contentDocument?.getElementById('screen');
+        if (!canvas?.width || !canvas.height) throw new Error('The guest has no screen to capture yet.');
+        return new Promise((resolve, reject) => canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error('Could not capture the guest screen.'));
+        }, 'image/png'));
+    }
     const applyMonitorSettings = attachMonitorMenu(root, exhibit.id, {
-        async capture() {
-            const canvas = frame?.contentDocument?.getElementById('screen');
-            if (!canvas?.width || !canvas.height) throw new Error('The guest has no screen to capture yet.');
-            return new Promise((resolve, reject) => canvas.toBlob(blob => {
-                if (blob) resolve(blob);
-                else reject(new Error('Could not capture the guest screen.'));
-            }, 'image/png'));
-        },
+        capture: captureScreen,
         async sendKeys() {
             if (pc?.emu.state() !== 1) throw new Error('Resume the PC before sending keys.');
             // PCem uses bit 7 for extended keys. The PC and XT use keypad Delete.
@@ -72,6 +76,15 @@ export function attachPCem(root, exhibit, config, entries) {
     });
 
     const say = message => { status.textContent = message; };
+    const readScreen = () => readTextScreen(pc.emu.Module.HEAPU8, pc.ui.runningProfile.gfxcard);
+    const clipboard = attachGuestClipboard({
+        surface: screen,
+        keyboard: pcemKeyboard(() => pc?.emu),
+        charset: () => pasteCharset(exhibit.family, Boolean(readScreen())),
+        readScreen,
+        capture: captureScreen,
+        say,
+    });
     const enabled = value => controls.forEach(control => { control.disabled = !value; });
     function showDisk(drive, name, entry, movement) {
         drives.show(drive, { name, entry, movement, running: Boolean(pc) });
@@ -151,6 +164,7 @@ export function attachPCem(root, exhibit, config, entries) {
             style.textContent = screenStyles;
             doc.head.append(style);
             applyMonitorSettings();
+            clipboard.watch(session.contentWindow);
             const canvas = doc.getElementById('screen');
             if (canvas) {
                 const fit = () => {

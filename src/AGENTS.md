@@ -10,5 +10,6 @@
 - Insert v86 floppies through the player’s `insertFloppy`, which corrects the layout v86 picks for 360 KB disks.
 - PCem does not report images it rejects, and it reopens floppy files by path on a restart. Check local images before mounting them, and give each drive its own file.
 - A resumed session must relink saved floppies through `floppies.resume`, or later guest writes never reach My Floppies.
+- Shortcuts, typing speed, and characters for copy and paste live in `guest-clipboard.js` and `paste-keys.js`. Keep Ctrl+C and Ctrl+V for the guest. After a change to them, to guest keyboard input, or to the PCem core, run `scripts/check-clipboard.mjs`. A new core also needs new addresses in `pcem-guest.js`.
 - Give each new software title a category in `software-categories.js`. Each exhibit needs an exploded view: see [the media guide](../docs/media.md#update-the-exploded-views).
 - Keep the CRT effects in `monitor.js` and `style.css` subtle. Check that small DOS and Windows text stays readable at 1× and 2× pixel density before changing scanline, stripe, or glow strength.

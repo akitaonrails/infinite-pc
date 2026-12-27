@@ -12,9 +12,12 @@ import { attachMonitorMenu, fitDisplay, needsSmoothing, returnToCatalog, scaleMo
 import { onCatalogReturn, warnBeforeUnload } from './workbench.js';
 import { machineMediaCache, mediaUrl } from './media-url.js';
 import { attachTouchMouse } from './touch-mouse.js';
+import { attachGuestClipboard } from './guest-clipboard.js';
+import { pasteCharset } from './paste-keys.js';
 import { holdVerticalRetrace } from './vga-retrace.js';
 
 const MIB = 1024 * 1024;
+const BIOS_KEY_BUFFER = 0x41a;
 const bootOrders = { fda: 0x231, cdrom: 0x213, hda: 0x132 };
 
 function hasLegacyPixelAspect(canvas) {
@@ -134,6 +137,22 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
     const text = message => { status.textContent = message; };
     const update = enabled => controls.forEach(control => { control.disabled = !enabled; });
     const motion = scaleMouseMotion();
+    async function captureScreen() {
+        const image = emulator?.screen_make_screenshot();
+        if (!image?.src) throw new Error('The guest has no screen to capture yet.');
+        const display = screen.querySelector('canvas');
+        if (display.offsetWidth && hasLegacyPixelAspect(display)) {
+            await image.decode();
+            const corrected = document.createElement('canvas');
+            corrected.width = image.naturalWidth;
+            corrected.height = corrected.width * 3 / 4;
+            const context = corrected.getContext('2d');
+            context.imageSmoothingEnabled = root.querySelector('.crt').dataset.scaling === 'smooth';
+            context.drawImage(image, 0, 0, corrected.width, corrected.height);
+            return (await fetch(corrected.toDataURL('image/png'))).blob();
+        }
+        return (await fetch(image.src)).blob();
+    }
     const applyMonitorSettings = attachMonitorMenu(root, exhibit.id, {
         mediaCache,
         session: {
@@ -147,22 +166,7 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             hasStates: () => machineStates(exhibit.id),
             clearStates: () => machineStates(exhibit.id, true),
         },
-        async capture() {
-            const image = emulator?.screen_make_screenshot();
-            if (!image?.src) throw new Error('The guest has no screen to capture yet.');
-            const display = screen.querySelector('canvas');
-            if (display.offsetWidth && hasLegacyPixelAspect(display)) {
-                await image.decode();
-                const corrected = document.createElement('canvas');
-                corrected.width = image.naturalWidth;
-                corrected.height = corrected.width * 3 / 4;
-                const context = corrected.getContext('2d');
-                context.imageSmoothingEnabled = root.querySelector('.crt').dataset.scaling === 'smooth';
-                context.drawImage(image, 0, 0, corrected.width, corrected.height);
-                return (await fetch(corrected.toDataURL('image/png'))).blob();
-            }
-            return (await fetch(image.src)).blob();
-        },
+        capture: captureScreen,
         sendKeys() {
             if (!emulator?.is_running()) throw new Error('Resume the PC before sending keys.');
             return emulator.keyboard_send_scancodes([0x1d, 0x38, 0xe0, 0x53, 0xe0, 0xd3, 0xb8, 0x9d]);
@@ -234,6 +238,29 @@ export function attachPlayer(root, exhibit, entries, blank, workbench, { install
             emulator.mouse_set_enabled(false);
         });
     }
+
+    const inTextMode = () => !emulator.v86.cpu.devices.vga.graphical_mode;
+    attachGuestClipboard({
+        surface: screen,
+        keyboard: {
+            running: () => Boolean(emulator?.is_running()),
+            key(scan, down) {
+                emulator.keyboard_send_scancodes([...scan > 0xff ? [scan >> 8] : [], scan & 0x7f | (down ? 0 : 0x80)]);
+            },
+            settled: () => !emulator.v86.cpu.devices.ps2.kbd_buffer.length,
+            biosBuffer: () => emulator.read_memory(BIOS_KEY_BUFFER, 4),
+            // DOS reads its keys through SeaBIOS, which has no Alt codes. Windows has a keyboard driver that does.
+            enterCode: exhibit.family === 'DOS' && ((code, tail) => {
+                const next = tail === 0x3c ? 0x1e : tail + 2;
+                emulator.write_memory([code, 0], 0x400 + tail);
+                emulator.write_memory([next, 0], BIOS_KEY_BUFFER + 2);
+            }),
+        },
+        charset: () => pasteCharset(exhibit.family, inTextMode()),
+        readScreen: () => inTextMode() ? emulator.screen_adapter.get_text_screen() : undefined,
+        capture: captureScreen,
+        say: text,
+    });
 
     function serial(action) {
         const task = pending.then(() => closing ? undefined : action());

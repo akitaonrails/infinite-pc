@@ -6,6 +6,18 @@ Inspired by [Infinite Mac](https://infinitemac.org/), Infinite PC organizes mach
 
 ![The Infinite PC timeline showing Windows 95 on a desk in a 1995 room](docs/screenshots/catalog.webp)
 
+## Features
+
+- **27 machines from 1981 to 2000:** DOS, Windows, OS/2, GEM, GeoWorks, Linux, and Unix, each on a computer of its time.
+- **A 3D timeline and a shelf** to browse by mouse, keyboard, touch, or a searchable catalog.
+- **Software library** with box art, search, and categories: games, office suites, developer tools, and more. Mount a title with one click.
+- **Drives that behave like drives:** swap floppies and CDs while the PC runs, eject from the guest, attach your own images, and move files on a transfer floppy.
+- **Your changes are kept** in the browser: personal hard disks, My Floppies, a shared Saved HD, and saved sessions you can resume.
+- **Copy and paste** between your computer and the guest, with accents translated for the old system.
+- **Networking:** guests can reach each other, browse through FrogFind, and call a BBS from DOS.
+- **Period look and sound:** a curved CRT with scanlines, glow, and phosphor colors, plus drive sounds.
+- **Exploded views** that show and explain the parts inside each computer.
+
 ## Use a machine
 
 Move along the timeline with the on-screen arrows, the mouse wheel, a swipe, or the keyboard. You don't need to click the desk first.
@@ -19,6 +31,17 @@ Move along the timeline with the on-screen arrows, the mouse wheel, a swipe, or 
 | I | Show or hide the machine details |
 
 **Leave PC** returns to the timeline, and `/catalog` lists the same exhibits in a searchable grid. The bezel menu opens display settings, fullscreen, and guest screenshots. Use the bottom drawers to mount a floppy or CD, search the software library, or create a writable floppy under **My Floppies**. Multi-disk installers can use **Mount next disk** to swap media in the same drive.
+
+### Copy and paste
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+Shift+V, Super+V, or Cmd+V | Type the clipboard text into the guest. Esc stops a long paste. |
+| Ctrl+Shift+C, Super+C, or Cmd+C | Copy the text of a text screen, such as DOS or a Unix console. On a graphical screen, copy a picture of it. |
+
+Ctrl+C and Ctrl+V still go to the guest, so you can use its own clipboard. Pasting works at the speed the guest reads its keyboard. Accents arrive as é or ã where the system has them and as plain letters elsewhere. A Super+V that reaches the browser unchanged may ask for permission to read the clipboard.
+
+### Sound, storage, and network
 
 In the bezel’s **Settings**, you can turn off hard drive or removable drive sounds independently. Floppy seeks and CD spin sounds play when a v86 guest accesses the drive.
 
